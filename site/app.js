@@ -303,10 +303,55 @@ function downloadFile(filename, content) {
   showToast(`Downloaded ${filename}`);
 }
 
+const GISCUS_CONFIG = {
+  repo: "amitbhakt/voice-agent-prompts",
+  repoId: "R_kgDOWalYuA",
+  category: "General",
+  categoryId: "DIC_kwDOWalYuM4DN7Hm",
+};
+
+function currentGiscusTheme() {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark_dimmed";
+}
+
+function renderComments(agentId) {
+  const host = el("comments-host");
+  if (!host) return;
+  host.innerHTML = "";
+  const script = document.createElement("script");
+  script.src = "https://giscus.app/client.js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.dataset.repo = GISCUS_CONFIG.repo;
+  script.dataset.repoId = GISCUS_CONFIG.repoId;
+  script.dataset.category = GISCUS_CONFIG.category;
+  script.dataset.categoryId = GISCUS_CONFIG.categoryId;
+  script.dataset.mapping = "specific";
+  script.dataset.term = `prompt:${agentId}`;
+  script.dataset.strict = "0";
+  script.dataset.reactionsEnabled = "1";
+  script.dataset.emitMetadata = "0";
+  script.dataset.inputPosition = "top";
+  script.dataset.theme = currentGiscusTheme();
+  script.dataset.lang = "en";
+  script.dataset.loading = "lazy";
+  host.appendChild(script);
+}
+
+function syncGiscusTheme() {
+  const iframe = document.querySelector("iframe.giscus-frame");
+  if (!iframe?.contentWindow) return;
+  iframe.contentWindow.postMessage(
+    { giscus: { setConfig: { theme: currentGiscusTheme() } } },
+    "https://giscus.app"
+  );
+}
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   el("theme-icon").textContent = theme === "light" ? "☾" : "☀";
   localStorage.setItem("vap-theme", theme);
+  syncGiscusTheme();
 }
 
 function initTheme() {
@@ -694,6 +739,7 @@ function openAgentModal(agent) {
   renderSidebar(agent);
   renderModalStats(agent.id);
   renderCode();
+  renderComments(agent.id);
 
   el("modal-backdrop").classList.remove("hidden");
   document.body.style.overflow = "hidden";
@@ -705,6 +751,8 @@ function closeModal() {
   el("modal-backdrop").classList.add("hidden");
   document.body.style.overflow = "";
   state.activeAgent = null;
+  const host = el("comments-host");
+  if (host) host.innerHTML = "";
   if (location.hash.startsWith("#agent/")) {
     history.replaceState(null, "", location.pathname + location.search);
   }

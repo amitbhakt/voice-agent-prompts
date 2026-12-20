@@ -914,6 +914,34 @@ select {
 
 [data-theme="light"] .chip-cache { color: #15803d; }
 
+.comments-section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.comments-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.comments-head span {
+  font-size: 0.8rem;
+}
+
+.comments-host {
+  min-height: 120px;
+}
+
 /* Toast */
 .toast {
   position: fixed;
