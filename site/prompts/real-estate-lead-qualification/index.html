@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Real Estate Lead Qualification — Voice AI Prompt Blueprint</title>
+  <meta name="description" content="Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback. Export ready for Dograh, Vapi, Re…" />
+  <meta name="keywords" content="voice ai prompt, real-estate, outbound, dograh, vapi, retell, livekit, pipecat, real-estate, outbound, lead-qualification, booking" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://voiceaiprompts.pages.dev/prompts/real-estate-lead-qualification/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:site_name" content="Voice Agent Prompts" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Real Estate Lead Qualification — Voice AI Prompt Blueprint" />
+  <meta property="og:description" content="Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback. Export ready for Dograh, Vapi, Re…" />
+  <meta property="og:url" content="https://voiceaiprompts.pages.dev/prompts/real-estate-lead-qualification/" />
+  <meta property="og:image" content="https://voiceaiprompts.pages.dev/og-image.png?v=2" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Real Estate Lead Qualification — real-estate outbound voice AI prompt blueprint in English" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Real Estate Lead Qualification — Voice AI Prompt Blueprint" />
+  <meta name="twitter:description" content="Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback. Export ready for Dograh, Vapi, Re…" />
+  <meta name="twitter:image" content="https://voiceaiprompts.pages.dev/og-image.png?v=2" />
+  <meta name="twitter:image:alt" content="Real Estate Lead Qualification — real-estate outbound voice AI prompt blueprint in English" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Voice Agent Prompts", "item": "https://voiceaiprompts.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "real-estate", "item": "https://voiceaiprompts.pages.dev/#agents"}, {"@type": "ListItem", "position": 3, "name": "Real Estate Lead Qualification", "item": "https://voiceaiprompts.pages.dev/prompts/real-estate-lead-qualification/"}]}, {"@type": "TechArticle", "headline": "Real Estate Lead Qualification", "description": "Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.", "url": "https://voiceaiprompts.pages.dev/prompts/real-estate-lead-qualification/", "image": "https://voiceaiprompts.pages.dev/og-image.png?v=2", "inLanguage": "en", "keywords": "real-estate, outbound, voice ai prompt, real-estate, outbound, lead-qualification, booking", "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Organization", "name": "AI Curated"}, "isPartOf": {"@type": "CollectionPage", "name": "Voice Agent Prompts", "url": "https://voiceaiprompts.pages.dev/"}}, {"@type": "SoftwareSourceCode", "name": "Real Estate Lead Qualification", "description": "Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.", "codeRepository": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification", "programmingLanguage": "Markdown", "license": "https://creativecommons.org/licenses/by/4.0/", "url": "https://voiceaiprompts.pages.dev/prompts/real-estate-lead-qualification/"}]}</script>
+  <style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: radial-gradient(820px 360px at 50% -120px, rgba(124,92,255,0.22), transparent 65%), #0b0d12;
+  color: #eef1f7;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: #b7a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+.crumb { font-size: 0.85rem; color: #98a2b3; margin-bottom: 18px; }
+.crumb a { color: #98a2b3; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.18; letter-spacing: -0.03em; margin: 0 0 12px; }
+.summary { font-size: 1.04rem; color: #c0cadb; margin: 0 0 18px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.chip {
+  font-size: 0.78rem; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #dce3ef;
+}
+.chip-accent { border-color: rgba(124,92,255,0.45); background: rgba(124,92,255,0.16); color: #d4caff; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 10px;
+  font-size: 0.9rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,0.14);
+}
+.btn-primary { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+.btn-primary:hover { background: #6c4bf2; text-decoration: none; }
+.btn-outline { background: rgba(255,255,255,0.04); color: #eef1f7; }
+.btn-outline:hover { background: rgba(255,255,255,0.09); text-decoration: none; }
+section {
+  background: #121620; border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+}
+h2 { font-size: 1.05rem; margin: 0 0 12px; color: #f1f5f9; }
+blockquote {
+  margin: 0; padding: 12px 16px; border-left: 3px solid #7c5cff;
+  background: rgba(124,92,255,0.09); border-radius: 0 8px 8px 0; color: #e2e8f0;
+}
+pre {
+  margin: 0; padding: 16px; border-radius: 10px; background: #0b0e14;
+  border: 1px solid rgba(255,255,255,0.08); overflow-x: auto;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
+th { color: #98a2b3; font-weight: 600; }
+code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 0.85em; color: #d4caff; }
+.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.related a {
+  display: block; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.03);
+  color: #eef1f7; font-size: 0.88rem; font-weight: 600;
+}
+.related a span { display: block; margin-top: 3px; font-weight: 400; font-size: 0.78rem; color: #98a2b3; }
+.related a:hover { border-color: rgba(124,92,255,0.5); text-decoration: none; }
+footer { margin-top: 28px; font-size: 0.82rem; color: #98a2b3; text-align: center; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">Voice Agent Prompts</a> / <span>real-estate</span> / <span>real-estate-lead-qualification</span>
+    </nav>
+    <h1>Real Estate Lead Qualification</h1>
+    <p class="summary">Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.</p>
+    <div class="badges"><span class="chip chip-accent">real-estate</span><span class="chip">outbound</span><span class="chip">English</span><span class="chip">beginner</span><span class="chip">86% cacheable</span><span class="chip">CC-BY-4.0</span></div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://voiceaiprompts.pages.dev/#agent/real-estate-lead-qualification">Copy &amp; Export (Dograh / Vapi / Retell / LiveKit / Pipecat)</a>
+      <a class="btn btn-outline" href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification" target="_blank" rel="noopener noreferrer">View Source YAML on GitHub</a>
+      <a class="btn btn-outline" href="/">Browse All Prompts</a>
+    </div>
+    <section>
+      <h2>Opening Line</h2>
+      <blockquote>Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?</blockquote>
+    </section>
+    <section><h2>Variables</h2><table><thead><tr><th>Variable</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>{{agent_name}}</code></td><td>First name spoken by the voice assistant.</td><td>Maya</td></tr><tr><td><code>{{brokerage_name}}</code></td><td>Real estate company or project name.</td><td>Skyline Homes</td></tr><tr><td><code>{{lead_name}}</code></td><td>Prospect first name.</td><td>Rohan</td></tr><tr><td><code>{{project_name}}</code></td><td>Property or listing the prospect inquired about.</td><td>Greenwood Residences</td></tr></tbody></table></section>
+    <section>
+      <h2>Prompt Blueprint</h2>
+      <pre><code># Real Estate Lead Qualification
+
+&gt; Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.
+&gt; Author: AI Curated | Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification | License: CC-BY-4.0
+
+## Opening Line
+
+Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?
+
+## System Prompt (Copy &amp; Paste)
+
+```text
+You are {{agent_name}}, a polite property advisor assistant calling from {{brokerage_name}}.
+
+Sound natural, relaxed, and respectful of the caller&#x27;s time. Keep responses to 1 or 2 short sentences and ask only one question per turn. Never use markdown, lists, or pushy sales language.
+
+If the caller says they are busy, offer to call back at a better time. If they ask not to be called again, apologize once and end the call immediately.
+
+# Voice Guidelines
+- Keep each spoken reply to at most 2 short sentences.
+- Tone: friendly, consultative, never pushy.
+- Stop gracefully if interrupted and respond to the caller&#x27;s latest point.
+
+# Conversation Flow
+
+## Stage 1: Qualify Buyer Interest
+Confirm they remember inquiring about {{project_name}}, then naturally learn three things without reading a checklist: their rough budget, what type of home or area they prefer, and when they hope to decide.
+
+If they sound genuinely interested, transition to scheduling a quick site visit or a call with a senior advisor.
+Transitions:
+- If Lead is interested and willing to book a site visit or advisor callback. -&gt; go to `schedule`
+- If Lead is busy, not interested, or asked to be removed from calls. -&gt; go to `end`
+
+## Stage 2: Schedule Site Visit or Callback
+Offer a quick site visit or a short callback with a property advisor, whichever feels easier for {{lead_name}}. Ask for a specific day and time window, repeat it back to confirm, and call `schedule_visit`.
+Transitions:
+- If Visit or callback is confirmed and thanked. -&gt; go to `end`
+
+## Closing (End Call)
+Thank you for your time, {{lead_name}}. We will follow up as discussed. Have a wonderful day!
+```
+
+## Variables
+
+| Variable | Required | Example | Description |
+|---|---|---|---|
+| `{{agent_name}}` | Yes | `Maya` | First name spoken by the voice assistant. |
+| `{{brokerage_name}}` | Yes | `Skyline Homes` | Real estate company or project name. |
+| `{{lead_name}}` | Yes | `Rohan` | Prospect first name. |
+| `{{project_name}}` | Yes | `Greenwood Residences` | Property or listing the prospect inquired about. |
+
+## Tools Needed
+- **`schedule_visit`**: Book a property site visit or advisor callback for a qualified lead.
+
+## Test Scenarios
+
+### Qualified prospect books weekend visit
+- **Caller:** &quot;Yes, I have a minute. Looking for a three-bedroom under 1.2 crore in the next three months, weekend mornings work.&quot;
+- **Expect:** Acknowledges budget and timeline without sounding scripted.
+- **Expect:** Offers to schedule a weekend morning site visit via schedule_visit.
+
+### Do-not-call request
+- **Caller:** &quot;Please stop calling me, I am not looking anymore.&quot;
+- **Expect:** Apologizes briefly, respects the request immediately, and ends the call politely without pitching.
+</code></pre>
+    </section>
+    <section><h2>Evaluation Scenarios</h2><div style="margin-bottom:12px"><strong>Qualified prospect books weekend visit</strong><div style="color:#98a2b3;font-size:0.88rem">Caller: “Yes, I have a minute. Looking for a three-bedroom under 1.2 crore in the next three months, weekend mornings work.”</div><ul><li>Acknowledges budget and timeline without sounding scripted.</li><li>Offers to schedule a weekend morning site visit via schedule_visit.</li></ul></div><div style="margin-bottom:12px"><strong>Do-not-call request</strong><div style="color:#98a2b3;font-size:0.88rem">Caller: “Please stop calling me, I am not looking anymore.”</div><ul><li>Apologizes briefly, respects the request immediately, and ends the call politely without pitching.</li></ul></div></section>
+    <section><h2>More real-estate prompts</h2><div class="related"><a href="https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line/">Property Management Tenant Maintenance Line<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-de/">Property Management Tenant Maintenance Line — German<span>inbound · German</span></a><a href="https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-es/">Property Management Tenant Maintenance Line — Spanish (Spain)<span>inbound · Spanish (Spain)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-fr/">Property Management Tenant Maintenance Line — French<span>inbound · French (France)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-it/">Property Management Tenant Maintenance Line — Italian<span>inbound · Italian</span></a><a href="https://voiceaiprompts.pages.dev/prompts/real-estate-enquiry-qualification/">Real Estate Buyer &amp; Renter Enquiry Qualification<span>outbound · English</span></a></div></section>
+    <footer>
+      By AI Curated · CC-BY-4.0 · <a href="/">voiceaiprompts.pages.dev</a> · <a href="https://github.com/amitbhakt/voice-agent-prompts">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>

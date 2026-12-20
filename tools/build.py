@@ -21,6 +21,7 @@ from exporters import (
 )
 from tools.cache_metrics import compute_cache_metrics
 from tools.loader import AGENTS_DIR, DIST_DIR, REPO_ROOT, LoadedAgent, discover_agents, load_agent
+from tools.seo import generate_seo_assets
 from tools.validate import validate_all
 
 SITE_DIR = REPO_ROOT / "site"
@@ -195,9 +196,13 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
     agents = [load_agent(d) for d in discover_agents(agents_dir)]
     index: list[dict] = []
     slim_index: list[dict] = []
+    markdown_by_id: dict[str, str] = {}
+    cache_pct_by_id: dict[str, float] = {}
     for agent in agents:
         compile_agent(agent, out_root)
         cache_metrics = compute_cache_metrics(agent)
+        markdown_by_id[agent.id] = (out_root / agent.id / "prompt.md").read_text(encoding="utf-8")
+        cache_pct_by_id[agent.id] = float(cache_metrics["cacheable_pct"])
         entry = {
             "id": agent.id,
             "version": agent.version,
@@ -289,6 +294,7 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
     if agents_dir == AGENTS_DIR and out_root == DIST_DIR:
         write_full_catalog(agents)
         update_readme_catalog(agents)
+        generate_seo_assets(agents, markdown_by_id, cache_pct_by_id, SITE_DIR)
     return agents
 
 
