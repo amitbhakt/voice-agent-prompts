@@ -954,6 +954,131 @@ select {
   min-height: 120px;
 }
 
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.label-row label { margin-bottom: 0; }
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: #9b82ff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+[data-theme="light"] .link-btn { color: var(--accent); }
+.link-btn:hover { text-decoration: underline; }
+
+/* Half-screen Prompt Guide Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(5, 7, 12, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer-panel {
+  width: min(50vw, 720px);
+  min-width: min(460px, 100vw);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  animation: slideInRight 0.18s ease-out;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(36px); opacity: 0.6; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+
+.drawer-header h2 { margin: 8px 0 4px; font-size: 1.25rem; }
+.drawer-header p { margin: 0; font-size: 0.85rem; }
+
+.drawer-body {
+  padding: 18px 22px 32px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-block {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+
+.guide-block h3 {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-list strong,
+.guide-list code { color: var(--text); }
+
+.guide-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.guide-compare > div {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.guide-compare p { margin: 4px 0 0; color: var(--muted); }
+
+.guide-template-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.guide-template-head h3 { margin: 0; }
+
 /* Toast */
 .toast {
   position: fixed;
@@ -1129,5 +1254,15 @@ select {
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
+  }
+
+  .drawer-panel {
+    width: 100%;
+    min-width: 100%;
+    border-left: 0;
+  }
+
+  .guide-compare {
+    grid-template-columns: 1fr;
   }
 }

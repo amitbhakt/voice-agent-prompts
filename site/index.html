@@ -59,6 +59,7 @@
         <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle color theme">
           <span id="theme-icon" aria-hidden="true">☀</span>
         </button>
+        <button id="open-guide-btn" class="btn btn-outline btn-sm" type="button">Prompt Guide</button>
         <button id="open-submit-btn" class="btn btn-outline btn-sm" type="button">Submit Prompt</button>
         <a
           id="github-star-btn"
@@ -331,7 +332,10 @@
         </div>
 
         <div class="var-field">
-          <label for="sub-prompt">Prompt content *</label>
+          <div class="label-row">
+            <label for="sub-prompt">Prompt content *</label>
+            <button id="sub-open-guide" class="link-btn" type="button">Open Prompt Guide →</button>
+          </div>
           <textarea id="sub-prompt" name="prompt" rows="6" required placeholder="Paste your voice prompt here. Use {{placeholders}} instead of real company names, phone numbers, or API keys."></textarea>
           <div id="sub-cache-estimate" class="sub-cache-estimate">Paste a prompt to see estimated token count &amp; cacheability.</div>
         </div>
@@ -357,6 +361,105 @@
         </div>
       </form>
     </div>
+  </div>
+
+  <!-- Half-screen Prompt Writing Guide Drawer -->
+  <div id="guide-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <span class="chip chip-accent">Best Practices</span>
+          <h2 id="guide-title">How to Write a Great Voice AI Prompt</h2>
+          <p class="muted">Structured around proven prompt-engineering principles (clear framing, constraints, examples &amp; safety) adapted for real-time voice.</p>
+        </div>
+        <button id="guide-close" class="icon-btn" type="button" aria-label="Close prompt guide">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="guide-block">
+          <h3>1. The 7-Part Structure</h3>
+          <ol class="guide-list">
+            <li><strong>Role &amp; Persona</strong> — Who the agent is, company name (<code>{{company_name}}</code>), and tone (calm, concise, empathetic).</li>
+            <li><strong>Context &amp; Variables</strong> — What info is already known vs unknown. Keep <code>{{placeholders}}</code> static for prompt caching.</li>
+            <li><strong>Voice &amp; Spoken Style</strong> — 1–2 short sentences max, one question per turn, no markdown/bullets/emojis, natural dates &amp; phone numbers.</li>
+            <li><strong>Goal &amp; Inputs to Collect</strong> — Exact fields needed (e.g., name, date, reason) and confirmation read-back rules.</li>
+            <li><strong>Conversation Flow</strong> — Clear step order and transition conditions (greeting → qualify → confirm → close).</li>
+            <li><strong>Tools &amp; Grounding</strong> — Exactly <em>when</em> to call each tool; forbid guessing availability, prices, or policies.</li>
+            <li><strong>Guardrails, Safety &amp; Fallbacks</strong> — Emergency/escalation triggers, off-topic limits, do-not-call respect, silence/barge-in handling.</li>
+          </ol>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. Core Research-Backed Principles (MIT / Stanford / Industry)</h3>
+          <ul class="guide-list">
+            <li><strong>Structured delimiters:</strong> Separate Role, Rules, Flow, and Examples with clear headings so models attend to every rule reliably.</li>
+            <li><strong>Explicit constraints:</strong> State both what to do <em>and</em> what never to do (e.g. "Never diagnose", "Never quote unverified prices").</li>
+            <li><strong>Few-shot examples:</strong> Add 1–2 short good vs bad spoken lines to anchor phrasing and length far better than adjectives alone.</li>
+            <li><strong>Grounded reasoning:</strong> Ask the model to check tool outputs before speaking — never speak internal reasoning aloud.</li>
+            <li><strong>Input decomposition:</strong> Break complex tasks into stages/nodes instead of one giant paragraph.</li>
+            <li><strong>Test with edge cases:</strong> Always write ≥2 evals (1 happy path + 1 angry/emergency/interruption case).</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. Voice vs Chat Quick Rules</h3>
+          <div class="guide-compare">
+            <div>
+              <strong>Avoid (Chat style)</strong>
+              <p>"Here are 3 options: • Tue 14:30 • Wed 16:00 • Thu 10:00. Click here for details."</p>
+            </div>
+            <div>
+              <strong>Do (Voice style)</strong>
+              <p>"I have Tuesday at two thirty or Wednesday at four. Which works better for you?"</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <h3>4. Prompt-Caching Tip</h3>
+          <p class="muted" style="margin:0">Keep static rules and <code>{{placeholders}}</code> at the top. Put caller-specific values at the end (e.g. Dograh <code>call_context</code>) so the entire instruction prefix stays cached across calls.</p>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-template-head">
+            <h3>5. Starter Template (Copy &amp; Customize)</h3>
+            <button id="guide-copy-template" class="btn btn-primary btn-sm" type="button">Copy Template</button>
+          </div>
+          <pre id="guide-template" class="block-pre"># Role &amp; Persona
+You are {{agent_name}}, a calm and helpful voice assistant for {{company_name}}.
+
+# Voice &amp; Pacing Rules
+- Keep every reply to 1 or 2 short sentences (under 30 words).
+- Ask only ONE question at a time.
+- Never use bullet points, markdown, emojis, or raw URLs.
+- Speak dates, times, and phone numbers naturally (e.g., "Tuesday at two thirty PM").
+- If interrupted, stop immediately and address the caller's latest point.
+
+# Goal &amp; Inputs to Collect
+- Collect: [field 1], [field 2], [field 3].
+- Read back key details clearly and ask for confirmation before finalizing.
+
+# Conversation Flow
+1. Opening: Confirm why the caller reached out.
+2. Core task: Gather required inputs one at a time.
+3. Action: Call the relevant tool only after confirming details.
+4. Close: Summarize next steps briefly and thank the caller.
+
+# Guardrails &amp; Safety
+- Never guess prices, availability, or account data; check tools first.
+- Do not give medical, legal, or financial advice.
+- If the caller asks to stop calling or escalate to a human, comply immediately and politely.
+
+# Example Exchanges
+Caller: "Can you book me tomorrow afternoon?"
+Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better?"
+
+# Edge Cases &amp; Fallbacks
+- Unclear audio: Ask once briefly to repeat.
+- Out of scope: Acknowledge politely and offer a callback or human handoff.</pre>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

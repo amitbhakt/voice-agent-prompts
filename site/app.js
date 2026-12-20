@@ -862,7 +862,9 @@ function wireEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!el("submit-modal-backdrop").classList.contains("hidden")) {
+      if (!el("guide-backdrop").classList.contains("hidden")) {
+        closeGuide();
+      } else if (!el("submit-modal-backdrop").classList.contains("hidden")) {
         closeSubmitModal();
       } else if (state.activeAgent) {
         closeModal();
@@ -871,6 +873,16 @@ function wireEvents() {
       e.preventDefault();
       searchInput.focus();
     }
+  });
+
+  el("open-guide-btn").addEventListener("click", openGuide);
+  el("sub-open-guide")?.addEventListener("click", openGuide);
+  el("guide-close").addEventListener("click", closeGuide);
+  el("guide-backdrop").addEventListener("click", (e) => {
+    if (e.target === el("guide-backdrop")) closeGuide();
+  });
+  el("guide-copy-template").addEventListener("click", () => {
+    copyText(el("guide-template").textContent, "Starter prompt template copied");
   });
 
   el("open-submit-btn").addEventListener("click", openSubmitModal);
@@ -964,6 +976,18 @@ function formatSubmissionBody(data) {
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+function openGuide() {
+  el("guide-backdrop").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeGuide() {
+  el("guide-backdrop").classList.add("hidden");
+  if (!state.activeAgent && el("submit-modal-backdrop").classList.contains("hidden")) {
+    document.body.style.overflow = "";
+  }
 }
 
 function openSubmitModal() {
