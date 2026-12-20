@@ -1,23 +1,43 @@
-# Voice Agent Prompts
+# Voice Agent Prompts: free, ready-to-use prompts for AI phone agents
 
-**Open-source, copy-paste voice AI agent prompts that work on Dograh, Vapi, Retell AI, LiveKit, and Pipecat.**
+**Build an AI that answers or makes phone calls, without writing the prompt from scratch.**
 
-**[Browse Web Gallery →](https://voiceaiprompts.pages.dev/)** (search, platform tabs, live variable preview, 1-click Copy & Download)
+Pick a real use case (booking a doctor's appointment, chasing an unpaid invoice, qualifying a sales lead), choose the voice platform you use, and copy a tested prompt in one click. Free and open source.
 
-**[Hugging Face dataset →](https://huggingface.co/datasets/amitbhakt/voice-agent-prompts)** (every prompt as JSONL: `load_dataset("amitbhakt/voice-agent-prompts")`)
+### **[Open the prompt library →](https://voiceaiprompts.pages.dev/)**
+No sign-up, nothing to install.
 
-Every voice agent blueprint is written **once** in clean YAML + Markdown, linted for spoken naturalness, and automatically compiled into ready-to-import configs for every major voice AI platform — no rewriting prompts when you switch stacks.
+## Try it in 60 seconds
 
-- **Copy-paste ready:** Plain Markdown system prompts for any LLM (GPT, Gemini, Claude).
-- **1-click platform imports:** Pre-built `dograh.json`, `vapi.json`, `retell.json`, `livekit.py`, and `pipecat.py`.
-- **Voice-first quality:** Short spoken turns, TTS-friendly dates/numbers, barge-in handling, and prompt-cache-friendly `{{variables}}`.
-- **Built-in test cases:** Every agent includes eval scenarios (exported directly to Retell Simulation Tests).
+1. **Open the [prompt library](https://voiceaiprompts.pages.dev/)** and search for your use case, such as "appointment" or "payment reminder".
+2. **Pick your platform tab:** Plain Prompt (works with any AI, such as ChatGPT, Claude or Gemini), Dograh, Vapi, Retell AI, LiveKit or Pipecat.
+3. **Fill in your details**, such as your business name and opening hours, in the side panel. The prompt updates as you type.
+4. **Click Copy or Download** and paste or import it into your platform. Your agent now knows what to say.
+
+> **New to voice AI?** A voice agent is an AI that talks to people on the phone. To work well it needs a *system prompt*: instructions on what to say, what to ask, how to handle "I'm busy", and when to end the call. That's what this library gives you, ready to use.
+
+## What every prompt includes
+
+- **A complete call flow:** the greeting, the questions to ask, how to handle objections, and how to close the call.
+- **Written for speech, not chat:** short replies, dates and numbers said the way people say them, and handling for being interrupted.
+- **Your details as `{{variables}}`:** swap in your business name, hours or prices without touching the prompt itself.
+- **Ready-made platform files:** `vapi.json`, `retell.json`, `dograh.json`, `livekit.py` and `pipecat.py`, so you import instead of copy-pasting.
+- **Test calls:** sample callers and the behaviour to expect, so you can check the agent before it talks to real customers.
+
+## Find a prompt
+
+- **By platform:** [Vapi](https://voiceaiprompts.pages.dev/platforms/vapi/) · [Retell AI](https://voiceaiprompts.pages.dev/platforms/retell/) · [Dograh](https://voiceaiprompts.pages.dev/platforms/dograh/) · [LiveKit Agents](https://voiceaiprompts.pages.dev/platforms/livekit/) · [Pipecat](https://voiceaiprompts.pages.dev/platforms/pipecat/)
+- **By industry:** [Healthcare](https://voiceaiprompts.pages.dev/categories/healthcare/) · [Real estate](https://voiceaiprompts.pages.dev/categories/real-estate/) · [Finance](https://voiceaiprompts.pages.dev/categories/finance/) · [Home services](https://voiceaiprompts.pages.dev/categories/home-services/) · [Hospitality](https://voiceaiprompts.pages.dev/categories/hospitality/) · [Sales](https://voiceaiprompts.pages.dev/categories/sales/) · [Support](https://voiceaiprompts.pages.dev/categories/support/) · [All prompts →](https://voiceaiprompts.pages.dev/prompts/)
+- **By language:** [English](https://voiceaiprompts.pages.dev/languages/en/) · [Spanish](https://voiceaiprompts.pages.dev/languages/es/) · [German](https://voiceaiprompts.pages.dev/languages/de/) · [French](https://voiceaiprompts.pages.dev/languages/fr/) · [Italian](https://voiceaiprompts.pages.dev/languages/it/) · [Hinglish](https://voiceaiprompts.pages.dev/languages/hi-in/)
+- **For developers:** the [Hugging Face dataset](https://huggingface.co/datasets/amitbhakt/voice-agent-prompts) (`load_dataset("amitbhakt/voice-agent-prompts")`) or the [command-line export](#option-2--cli-export-python--uv).
+
+**Free to use, including commercially:** prompts are CC-BY-4.0 (credit this project), code is MIT. Have a prompt that works well? [Submit it](https://voiceaiprompts.pages.dev/) from the library, or [request a use case](https://github.com/amitbhakt/voice-agent-prompts/issues/new?template=request-agent.yml).
 
 ---
 
-## Browse Voice AI Prompts
+## Newest prompts
 
-Pick a use case, click your platform, copy or import:
+The latest additions. Each row links to the source and to every ready-made platform file. [See all prompts in the library →](https://voiceaiprompts.pages.dev/prompts/)
 
 <!-- CATALOG:START -->
 | Agent | Category | Direction | Languages | Exports |
@@ -46,10 +66,10 @@ Drop-in snippets you can paste into any existing voice agent prompt:
 
 ---
 
-## How to Use (30 Seconds)
+## For developers: use the files directly
 
 ### Option 1 — Copy & Paste (No Setup)
-Open any agent's **Copy** link above (`dist/<agent-id>/prompt.md`) and paste it into your voice AI platform or LLM.
+Open any prompt's **Copy** link above (`dist/<agent-id>/prompt.md`) and paste it into your voice AI platform or LLM.
 
 ### Option 2 — CLI Export (Python + `uv`)
 ```bash
