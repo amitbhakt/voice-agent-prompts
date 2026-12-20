@@ -235,15 +235,13 @@ function updateCardVoteBar(agentId) {
   host.appendChild(buildVoteBar(agentId));
 }
 
-function buildVoteBar(agentId, { showUniqueLabel = false } = {}) {
+function buildVoteBar(agentId) {
   const s = getStats(agentId);
   const myVote = state.userVotes[agentId] || null;
   const wrap = document.createElement("div");
   wrap.className = "vote-bar";
-  const dlLabel = showUniqueLabel && s.unique_copies > 0
-    ? `↓ ${s.downloads} (${s.unique_copies} unique)`
-    : `↓ ${s.downloads}`;
-  const dlTitle = `${s.downloads} total copies/downloads · ${s.unique_copies} unique users`;
+  const dlLabel = `↓ ${s.unique_copies}`;
+  const dlTitle = `${s.unique_copies} unique user${s.unique_copies === 1 ? "" : "s"} copied/downloaded (${s.downloads} total clicks)`;
   wrap.innerHTML = `
     <span class="stat-pill" title="${dlTitle}">${dlLabel}</span>
     <button type="button" class="vote-btn ${myVote === "up" ? "active-up" : ""}" data-vote="up" aria-label="Upvote">▲ ${s.upvotes}</button>
@@ -261,7 +259,7 @@ function buildVoteBar(agentId, { showUniqueLabel = false } = {}) {
 function renderModalStats(agentId) {
   const host = el("modal-stats");
   host.innerHTML = "";
-  host.appendChild(buildVoteBar(agentId, { showUniqueLabel: true }));
+  host.appendChild(buildVoteBar(agentId));
 }
 
 function renderStatsTargets(agentId) {
@@ -378,14 +376,18 @@ function getFilteredAgents() {
     const sa = getStats(a.id);
     const sb = getStats(b.id);
     if (state.sort === "downloads") {
-      return sb.downloads - sa.downloads || a.title.localeCompare(b.title);
+      return (
+        sb.unique_copies - sa.unique_copies ||
+        sb.downloads - sa.downloads ||
+        a.title.localeCompare(b.title)
+      );
     }
     if (state.sort === "alpha") {
       return a.title.localeCompare(b.title);
     }
     const scoreA = sa.upvotes - sa.downvotes;
     const scoreB = sb.upvotes - sb.downvotes;
-    return scoreB - scoreA || sb.downloads - sa.downloads || a.title.localeCompare(b.title);
+    return scoreB - scoreA || sb.unique_copies - sa.unique_copies || a.title.localeCompare(b.title);
   });
 }
 
