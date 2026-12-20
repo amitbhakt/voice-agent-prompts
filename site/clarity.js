@@ -1,5 +1,5 @@
-// Microsoft Clarity (project zw182956dz). Loaded as a file because the site's
-// Content-Security-Policy doesn't allow inline scripts.
+// Microsoft Clarity (project zw182956dz). Masking follows the Clarity project settings.
+// Loaded as a file because the site's Content-Security-Policy blocks inline scripts.
 (function (c, l, a, r, i, t, y) {
   c[a] =
     c[a] ||
