@@ -631,6 +631,15 @@ select {
   overflow: auto;
 }
 
+.modal-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.modal-side {
+  min-width: 0;
+}
+
 .tabs-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1236,7 +1245,18 @@ select {
 }
 
 .comments-host {
-  min-height: 120px;
+  min-height: 140px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.comments-host .giscus,
+.comments-host iframe.giscus-frame {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  display: block;
+  border: 0;
 }
 
 .label-row {

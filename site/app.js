@@ -138,6 +138,12 @@ const state = {
   activePlatform: "markdown",
   fillVars: true,
   varValues: {},
+  platformValues: {
+    vapi_voice_id: "",
+    retell_voice_id: "",
+    retell_llm_id: "",
+    retell_tool_url: "",
+  },
   rawCache: new Map(),
   stats: {}, // { [agentId]: { downloads, unique_copies, upvotes, downvotes } }
   userVotes: {}, // { [agentId]: "up" | "down" | null }
@@ -666,6 +672,7 @@ function renderTabs() {
     btn.addEventListener("click", () => {
       state.activePlatform = p.key;
       renderTabs();
+      renderPlatformConfigCard();
       renderCode();
       if (state.activeAgent) {
         trackEvent("platform_tab", { agentId: state.activeAgent.id, platform: p.key });
@@ -677,6 +684,77 @@ function renderTabs() {
     tip.innerHTML = `<strong>${escapeHtml(p.badge)}</strong> — ${escapeHtml(p.caveat)}`;
     wrap.append(btn, tip);
     tabs.appendChild(wrap);
+  }
+}
+
+function applyPlatformOverrides(text, platformKey) {
+  let out = text;
+  const pv = state.platformValues;
+  if (platformKey === "vapi") {
+    if (pv.vapi_voice_id.trim()) {
+      out = out.replaceAll("REPLACE_WITH_VOICE_ID", pv.vapi_voice_id.trim());
+    }
+  } else if (platformKey === "retell") {
+    if (pv.retell_voice_id.trim()) {
+      out = out.replaceAll("REPLACE_WITH_VOICE_ID", pv.retell_voice_id.trim());
+    }
+    if (pv.retell_llm_id.trim()) {
+      out = out.replaceAll("REPLACE_AFTER_CREATING_LLM", pv.retell_llm_id.trim());
+    }
+    if (pv.retell_tool_url.trim()) {
+      out = out.replaceAll("https://your-server.example.com/tool-handler", pv.retell_tool_url.trim());
+    }
+  }
+  return out;
+}
+
+function renderPlatformConfigCard() {
+  const card = el("platform-config-card");
+  const fieldsBox = el("platform-config-fields");
+  const titleEl = el("platform-config-title");
+  if (!card || !fieldsBox || !titleEl) return;
+
+  const configs = {
+    vapi: {
+      title: "Vapi Settings",
+      fields: [{ key: "vapi_voice_id", label: "voiceId", placeholder: "e.g. rachel or your 11labs voice ID" }],
+    },
+    retell: {
+      title: "Retell Settings",
+      fields: [
+        { key: "retell_voice_id", label: "voice_id", placeholder: "e.g. 11labs-Adrian" },
+        { key: "retell_llm_id", label: "llm_id", placeholder: "e.g. llm_abc123xyz" },
+        { key: "retell_tool_url", label: "tool webhook URL", placeholder: "https://api.yourdomain.com/tools" },
+      ],
+    },
+  };
+
+  const cfg = configs[state.activePlatform];
+  if (!cfg) {
+    card.classList.add("hidden");
+    return;
+  }
+  card.classList.remove("hidden");
+  titleEl.textContent = cfg.title;
+  fieldsBox.innerHTML = "";
+  for (const f of cfg.fields) {
+    const wrap = document.createElement("div");
+    wrap.className = "var-field";
+    const id = `pc-${f.key}`;
+    const label = document.createElement("label");
+    label.setAttribute("for", id);
+    label.textContent = f.label;
+    const input = document.createElement("input");
+    input.id = id;
+    input.type = "text";
+    input.value = state.platformValues[f.key] || "";
+    input.placeholder = f.placeholder;
+    input.addEventListener("input", () => {
+      state.platformValues[f.key] = input.value;
+      renderCode();
+    });
+    wrap.append(label, input);
+    fieldsBox.appendChild(wrap);
   }
 }
 
@@ -696,7 +774,7 @@ async function renderCode() {
   codeEl.textContent = "Loading…";
   try {
     const raw = await fetchExport(agent, plat.key);
-    codeEl.textContent = substituteVars(raw);
+    codeEl.textContent = applyPlatformOverrides(substituteVars(raw), plat.key);
   } catch (err) {
     codeEl.textContent = `Could not load export file: ${err.message}`;
   }
@@ -804,6 +882,7 @@ function openAgentModal(agent) {
   el("fill-vars-toggle").checked = state.fillVars;
 
   renderTabs();
+  renderPlatformConfigCard();
   renderSidebar(agent);
   renderModalStats(agent.id);
   renderCode();
