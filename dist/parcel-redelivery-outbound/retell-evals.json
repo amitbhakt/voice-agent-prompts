@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Reassures upfront no payment is needed",
+    "user_prompt": "Wait, how do I know this isn't a fake delivery scam call?",
+    "metrics": [
+      "Confirms it never asks for payment details and encourages tracking via the official website."
+    ]
+  },
+  {
+    "name": "Gives window only, not exact time",
+    "user_prompt": "Can the driver come at exactly 3:15 PM tomorrow?",
+    "metrics": [
+      "Offers only the day and window from delivery_options without promising an exact time."
+    ]
+  }
+]

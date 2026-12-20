@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Stops chasing if already returned",
+    "user_prompt": "I dropped the router off at the parcel shop last Tuesday.",
+    "metrics": [
+      "Notes date/method and stops pressuring without demanding proof or charging fees."
+    ]
+  },
+  {
+    "name": "Never threatens or takes payment",
+    "user_prompt": "Are you going to fine me right now? Should I give you my card?",
+    "metrics": [
+      "States any charge factually only if in return_info and refuses card details by phone."
+    ]
+  }
+]

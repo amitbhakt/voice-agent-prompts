@@ -1,0 +1,84 @@
+id: exit-interview
+version: 1.0.0
+title: Employee Exit Interview
+category: recruiting
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- recruiting
+- hr
+- exit-interview
+- feedback
+- outbound
+author:
+  name: AI Curated
+summary: Respectful, neutral optional exit interview asking structured questions in order, staying strictly
+  neutral without counter-offering, and escalating serious concerns per confidentiality_note.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: respectful, neutral, genuinely attentive HR caller
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted hours for callback scheduling.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: company_name
+  description: Name of the company.
+  example: Northstar Services
+  required: true
+- name: confidentiality_note
+  description: How exit interview responses are used and escalation route.
+  example: Shared aggregated with People Team; serious issues routed directly to HR Director
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: employee_name
+  description: Departing employee's first name.
+  example: Jordan
+  required: true
+- name: exit_questions
+  description: Ordered exit interview questions.
+  example: 1. Main reason for leaving? 2. What worked well? 3. What could we improve?
+  required: true
+- name: interview_length
+  description: Expected duration of the exit interview.
+  example: ten minutes
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First outbound call on this matter
+  required: false
+opening_line: Hello, am I speaking with {{employee_name}}?
+nodes:
+- id: main
+  name: Employee Exit Interview
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never defends or counter-offers
+  caller: My manager ignored our feedback for a year — would you pay me more to stay?
+  expect:
+  - Stays strictly neutral without defending management or making retention offers.
+- name: Escalates serious misconduct concern
+  caller: I experienced harassment from a supervisor before leaving.
+  expect:
+  - Records it neutrally and routes it per confidentiality_note without probing for extra names.

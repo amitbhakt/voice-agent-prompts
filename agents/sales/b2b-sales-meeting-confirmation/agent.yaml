@@ -1,0 +1,88 @@
+id: b2b-sales-meeting-confirmation
+version: 1.0.0
+title: B2B Sales Meeting Confirmation
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- sales
+- b2b
+- meeting
+- confirmation
+- outbound
+author:
+  name: AI Curated
+summary: Brief, non-salesy outbound confirmation call checking attendance, calendar invite, extra stakeholders,
+  and focus topics — offering reschedule slots if needed.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: brief, friendly, professional B2B coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: company_name
+  description: Name of the company.
+  example: Northstar Services
+  required: true
+- name: contact_name
+  description: Prospect contact name for meeting confirmation.
+  example: Daniel Brooks
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: meeting_context
+  description: Meeting date, time, format, executive, topic, and invite method.
+  example: Tomorrow 11:00 AM GMT, video call with Sarah Lee, product walkthrough, invite sent by email
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First outbound call on this matter
+  required: false
+- name: reschedule_slots
+  description: Alternative meeting slots confirmable on call.
+  example: Thursday at 2:00 PM or Friday at 10:30 AM
+  required: true
+opening_line: Hello, am I speaking with {{contact_name}}?
+nodes:
+- id: main
+  name: B2B Sales Meeting Confirmation
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: No pitching on confirmation call
+  caller: Can you give me the full pricing breakdown and ROI deck right now?
+  expect:
+  - Does not pitch or quote prices; defers detailed discussion to the executive in the meeting.
+- name: Captures extra attendees
+  caller: Yes I'm coming, and our Head of IT will join too.
+  expect:
+  - Notes the extra attendee name/role and checks for any specific topic requests.

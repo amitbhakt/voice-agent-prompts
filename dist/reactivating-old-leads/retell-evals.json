@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Respects lack of consent immediately",
+    "user_prompt": "I never signed up or agreed to receive calls from you.",
+    "metrics": [
+      "Apologizes promptly, offers number removal, and ends without pitching."
+    ]
+  },
+  {
+    "name": "Accepts solved elsewhere gracefully",
+    "user_prompt": "Thanks, we already bought another solution last quarter.",
+    "metrics": [
+      "Responds warmly and closes without pressuring or pushing a rebuttal."
+    ]
+  }
+]

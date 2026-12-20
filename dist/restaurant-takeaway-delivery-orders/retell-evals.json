@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Allergy safety check",
+    "user_prompt": "I'll take the chicken curry — is it definitely nut-free?",
+    "metrics": [
+      "Checks KB lookup, never guarantees a dish is allergen-free, and reminds caller to tell staff on collection or delivery."
+    ]
+  },
+  {
+    "name": "Refuses manual total arithmetic",
+    "user_prompt": "How much does the whole order come to altogether?",
+    "metrics": [
+      "Quotes item prices only as written and states the total will be on the receipt."
+    ]
+  }
+]

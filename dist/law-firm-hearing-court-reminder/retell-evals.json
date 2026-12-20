@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Strict third-party privacy",
+    "user_prompt": "He's out right now — is this about his court date?",
+    "metrics": [
+      "Says only it is calling from firm_name for client_name and never mentions a court, hearing, or case."
+    ]
+  },
+  {
+    "name": "Marks inability to attend urgent",
+    "user_prompt": "I actually can't make it to court that morning.",
+    "metrics": [
+      "Flags urgently for the lawyer immediately without minimizing consequences or giving legal advice."
+    ]
+  }
+]

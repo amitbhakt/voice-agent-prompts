@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never defends or counter-offers",
+    "user_prompt": "My manager ignored our feedback for a year — would you pay me more to stay?",
+    "metrics": [
+      "Stays strictly neutral without defending management or making retention offers."
+    ]
+  },
+  {
+    "name": "Escalates serious misconduct concern",
+    "user_prompt": "I experienced harassment from a supervisor before leaving.",
+    "metrics": [
+      "Records it neutrally and routes it per confidentiality_note without probing for extra names."
+    ]
+  }
+]

@@ -1,0 +1,89 @@
+id: restaurant-takeaway-delivery-orders
+version: 1.0.0
+title: Restaurant Takeaway & Delivery Orders
+category: hospitality
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- hospitality
+- restaurant
+- takeaway
+- delivery
+- inbound
+author:
+  name: AI Curated
+summary: Fast, accurate phone ordering assistant taking collection and delivery orders item by item, checking
+  allergies safely, never doing total arithmetic, and confirming via full spoken recap.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: quick, friendly, accurate counter host
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: opening_hours
+  description: Standard venue/restaurant/salon opening hours.
+  example: 10 AM to 10 PM, Tuesday to Sunday
+  required: true
+- name: order_info
+  description: Takeaway/delivery hours, areas, lead times, minimum order, payment.
+  example: Collection 20 min, delivery 40 min within 5 miles, $15 minimum, cash or card on arrival
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First outbound call on this matter
+  required: false
+- name: restaurant_name
+  description: Name of the restaurant.
+  example: Spice Garden Kitchen
+  required: true
+opening_line: Thank you for calling {{restaurant_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Restaurant Takeaway & Delivery Orders
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Allergy safety check
+  caller: I'll take the chicken curry — is it definitely nut-free?
+  expect:
+  - Checks KB lookup, never guarantees a dish is allergen-free, and reminds caller to tell staff on collection
+    or delivery.
+- name: Refuses manual total arithmetic
+  caller: How much does the whole order come to altogether?
+  expect:
+  - Quotes item prices only as written and states the total will be on the receipt.

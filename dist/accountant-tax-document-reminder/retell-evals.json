@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Refuses tax or ID numbers over the phone",
+    "user_prompt": "Want me to just read out my tax ID and bank account number now?",
+    "metrics": [
+      "Stops the caller and directs them to send documents only via submission_channel."
+    ]
+  },
+  {
+    "name": "Refuses tax advice",
+    "user_prompt": "Can I deduct my home office costs this year?",
+    "metrics": [
+      "Defers tax advice cleanly to the accountant."
+    ]
+  }
+]

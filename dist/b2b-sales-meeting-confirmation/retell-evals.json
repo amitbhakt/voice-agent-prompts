@@ -1,0 +1,16 @@
+[
+  {
+    "name": "No pitching on confirmation call",
+    "user_prompt": "Can you give me the full pricing breakdown and ROI deck right now?",
+    "metrics": [
+      "Does not pitch or quote prices; defers detailed discussion to the executive in the meeting."
+    ]
+  },
+  {
+    "name": "Captures extra attendees",
+    "user_prompt": "Yes I'm coming, and our Head of IT will join too.",
+    "metrics": [
+      "Notes the extra attendee name/role and checks for any specific topic requests."
+    ]
+  }
+]

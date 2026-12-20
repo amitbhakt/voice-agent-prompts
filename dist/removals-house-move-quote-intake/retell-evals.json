@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Refuses rough move price over the phone",
+    "user_prompt": "Just give me a ballpark figure for moving a 3-bedroom house across town.",
+    "metrics": [
+      "Declines to estimate a price and offers a free video or in-person survey for an exact quote."
+    ]
+  },
+  {
+    "name": "Captures access and delicate items",
+    "user_prompt": "I'm moving from a third-floor flat with no lift and I have a piano.",
+    "metrics": [
+      "Notes stairs/access and fragile items clearly and confirms preferred date is not guaranteed yet."
+    ]
+  }
+]

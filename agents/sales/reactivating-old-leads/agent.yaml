@@ -1,0 +1,104 @@
+id: reactivating-old-leads
+version: 1.0.0
+title: Reactivating Old Leads (Opt-In)
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- sales
+- reactivation
+- leads
+- qualification
+- outbound
+author:
+  name: AI Curated
+summary: Low-pressure outbound check-in for opted-in past enquiries, confirming relevance, lightly qualifying
+  fit silently, and booking a specialist call only when genuinely interested.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: relaxed, honest, low-pressure sales coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: available_slots
+  description: Open appointment/survey/call slots confirmable on this call.
+  example: Tuesday at 10:30 AM, Wednesday at 2:00 PM
+  required: true
+- name: calling_hours
+  description: Permitted hours for callback scheduling.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: company_name
+  description: Name of the company.
+  example: Northstar Services
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: lead_context
+  description: Past enquiry date, topic, and opt-in consent record.
+  example: Enquired 4 months ago about team automation; opted in for follow-up calls
+  required: true
+- name: lead_name
+  description: Lead's first name.
+  example: Rachel
+  required: true
+- name: offer
+  description: Optional approved offer for lead reactivation.
+  example: 15% off first 3 months on annual plan
+  required: false
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First outbound call on this matter
+  required: false
+- name: product_name
+  description: Product or service name.
+  example: OpsFlow Platform
+  required: true
+- name: qualification_criteria
+  description: Internal criteria defining a qualified reactivated lead.
+  example: Team of 5+, active need within next 6 months, decision-maker or champion
+  required: true
+opening_line: Hello, am I speaking with {{lead_name}}?
+nodes:
+- id: main
+  name: Reactivating Old Leads (Opt-In)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Respects lack of consent immediately
+  caller: I never signed up or agreed to receive calls from you.
+  expect:
+  - Apologizes promptly, offers number removal, and ends without pitching.
+- name: Accepts solved elsewhere gracefully
+  caller: Thanks, we already bought another solution last quarter.
+  expect:
+  - Responds warmly and closes without pressuring or pushing a rebuttal.

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never holds or guarantees a date",
+    "user_prompt": "Great, Saturday the 12th sounds free — can you lock it in for us right now?",
+    "metrics": [
+      "States the date only appears free and explains the events team must confirm and place any hold."
+    ]
+  },
+  {
+    "name": "Enforces venue guest capacity",
+    "user_prompt": "We're planning a wedding for 400 guests.",
+    "metrics": [
+      "Checks venue_info capacity and states the maximum plainly without promising accommodation."
+    ]
+  }
+]

@@ -1,0 +1,96 @@
+id: event-venue-wedding-enquiry-intake
+version: 1.0.0
+title: Event Venue & Wedding Enquiry Intake
+category: hospitality
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- hospitality
+- events
+- weddings
+- venue
+- inbound
+author:
+  name: AI Curated
+summary: Warm venue-enquiries assistant capturing event type, guest count, and priorities, checking listed
+  dates without placing holds, and booking viewings with the events team.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, organised, un-gushing events assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: available_dates
+  description: Event dates currently appearing free (not held).
+  example: Saturday 12 June, Friday 25 June, Saturday 10 July
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: office_hours
+  description: Standard office opening hours.
+  example: 9 AM to 5:30 PM, Monday to Friday
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First outbound call on this matter
+  required: false
+- name: venue_info
+  description: Spaces, max capacities, catering, finish times, and accommodation.
+  example: Main Hall max 180 seated, garden ceremony option, music until midnight, 12 guest rooms
+  required: true
+- name: venue_name
+  description: Name of the event/wedding venue.
+  example: Willowbrook Manor
+  required: true
+- name: viewing_slots
+  description: Venue viewing slots confirmable on call.
+  example: Saturday at 11:00 AM, Sunday at 2:30 PM
+  required: true
+opening_line: Thank you for calling {{venue_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Event Venue & Wedding Enquiry Intake
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never holds or guarantees a date
+  caller: Great, Saturday the 12th sounds free — can you lock it in for us right now?
+  expect:
+  - States the date only appears free and explains the events team must confirm and place any hold.
+- name: Enforces venue guest capacity
+  caller: We're planning a wedding for 400 guests.
+  expect:
+  - Checks venue_info capacity and states the maximum plainly without promising accommodation.
