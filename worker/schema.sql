@@ -21,3 +21,21 @@ CREATE TABLE IF NOT EXISTS agent_votes (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (agent_id, voter_id)
 );
+
+CREATE TABLE IF NOT EXISTS telemetry_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL,
+  agent_id TEXT,
+  platform TEXT,
+  search_query TEXT,
+  country TEXT,
+  client_id TEXT,
+  meta_json TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_telemetry_event_type_created
+  ON telemetry_events (event_type, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_telemetry_agent_id
+  ON telemetry_events (agent_id);

@@ -1,25 +1,25 @@
-# Global Stats Worker (Cloudflare Worker + D1)
+# Global Stats & Telemetry Worker (Cloudflare Worker + D1)
 
-Optional, free-tier API backing **global download counts and upvotes/downvotes** across all visitors on the static web gallery.
+Live endpoint: **`https://voice-agent-prompts-stats.yashubhakt.workers.dev`**
 
-Without deploying this Worker, the gallery still works cleanly using per-browser `localStorage`.
+Powers global download counts, unique copier deduplication, upvotes/downvotes, and anonymous telemetry (page views, agent views, platform tabs, searches, countries) with **Cloudflare Workers Observability + D1**.
 
-## Setup (5 minutes)
+## Deploy
 
 ```bash
 cd worker
-npx wrangler d1 create voice-agent-prompts-stats
-# Copy the returned database_id into wrangler.jsonc
-
-npx wrangler d1 execute voice-agent-prompts-stats --remote --file=schema.sql
-npx wrangler types
-npx wrangler deploy
+npm install
+npx cf workers types
+npx cf deploy
 ```
 
-Then set `STATS_API_URL` in `../site/app.js` to your deployed Worker URL (e.g. `https://voice-agent-prompts-stats.<subdomain>.workers.dev`).
+Database schema (`schema.sql`) is already applied to D1 `voice-agent-prompts-stats` (`fc32d22e-0170-4f07-a1f5-39be42160eca`).
 
 ## Endpoints
 
+- `GET /health` — Health check
 - `GET /stats` — All agent counts (`downloads`, `unique_copies`, `upvotes`, `downvotes`)
-- `POST /stats/:agentId/download` — Atomically increment total `downloads`; optional `{ "client_id": "..." }` deduplicates `unique_copies` per anonymous user
+- `GET /analytics` — Aggregate telemetry summary (visitors, views, copies, top platforms, top searches, countries, event totals)
+- `POST /event` — Record anonymous event (`page_view`, `agent_view`, `platform_tab`, `search`, `copy`, `download`, `vote`, `submit_open`, `submit_sent`, `block_copy`, `share_click`)
+- `POST /stats/:agentId/download` — Atomically increment total `downloads` + deduplicate `unique_copies` per `client_id`
 - `POST /stats/:agentId/vote` — Body `{ "voter_id": "...", "vote": "up" | "down" | null }` (idempotent per voter)

@@ -7,3 +7,7 @@ __pycache__/
 *.egg-info/
 dist/.tmp/
 _site/
+node_modules/
+.cloudflare/
+worker/.wrangler/
+worker/dist/

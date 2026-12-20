@@ -1,0 +1,16 @@
+{
+  "name": "voice-agent-prompts-stats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "cf": "^1.2.0",
+    "vite": "^8.4.4"
+  }
+}

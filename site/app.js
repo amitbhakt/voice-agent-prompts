@@ -3,10 +3,37 @@ const REPO_URL = "https://github.com/amitbhakt/voice-agent-prompts";
 // directly without opening a public GitHub issue.
 const SUBMISSION_ENDPOINT = "";
 
-// Optional: set to your deployed Cloudflare Worker URL (see worker/) to enable
-// real global download counts and upvotes/downvotes across all visitors.
-// When empty, counts persist locally per browser so the UI works immediately.
-const STATS_API_URL = "";
+// Deployed Cloudflare Worker + D1 API backing global download counts, unique copies,
+// upvotes/downvotes, and anonymous telemetry events across all visitors.
+const STATS_API_URL = "https://voice-agent-prompts-stats.yashubhakt.workers.dev";
+
+function trackEvent(eventType, { agentId = null, platform = null, searchQuery = null, meta = null } = {}) {
+  if (!STATS_API_URL) return;
+  const payload = JSON.stringify({
+    event_type: eventType,
+    agent_id: agentId,
+    platform,
+    search_query: searchQuery,
+    client_id: getVoterId(),
+    meta,
+  });
+  const url = `${STATS_API_URL.replace(/\/$/, "")}/event`;
+  try {
+    if (navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: "application/json" });
+      navigator.sendBeacon(url, blob);
+      return;
+    }
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Telemetry must never break UI interactions.
+  }
+}
 
 const PLATFORMS = [
   {
@@ -53,6 +80,7 @@ const PLATFORMS = [
   },
 ];
 
+const PAGE_SIZE = 9;
 const state = {
   catalog: { agents: [], building_blocks: [] },
   search: "",
@@ -60,6 +88,7 @@ const state = {
   direction: "all",
   language: "all",
   sort: "popular",
+  page: 1,
   activeAgent: null,
   activePlatform: "markdown",
   fillVars: true,
@@ -127,7 +156,7 @@ async function loadStats() {
   }
 }
 
-async function recordDownload(agentId) {
+async function recordDownload(agentId, action = "download", platform = null) {
   const current = { ...getStats(agentId) };
   current.downloads += 1;
   if (!state.userCopied[agentId]) {
@@ -145,7 +174,7 @@ async function recordDownload(agentId) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ client_id: getVoterId() }),
+          body: JSON.stringify({ client_id: getVoterId(), action, platform }),
         }
       );
       if (res.ok) {
@@ -304,6 +333,7 @@ function populateFilters() {
     btn.textContent = cat === "all" ? "All" : cat;
     btn.addEventListener("click", () => {
       state.category = cat;
+      state.page = 1;
       populateFilters();
       renderAgents();
     });
@@ -359,22 +389,71 @@ function getFilteredAgents() {
   });
 }
 
+function renderPagination(totalPages) {
+  const nav = el("pagination");
+  nav.innerHTML = "";
+  if (totalPages <= 1) {
+    nav.classList.add("hidden");
+    return;
+  }
+  nav.classList.remove("hidden");
+
+  const goTo = (p) => {
+    state.page = p;
+    renderAgents();
+    el("agents").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "page-btn";
+  prev.textContent = "← Prev";
+  prev.disabled = state.page <= 1;
+  prev.addEventListener("click", () => goTo(state.page - 1));
+  nav.appendChild(prev);
+
+  for (let p = 1; p <= totalPages; p += 1) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `page-btn ${p === state.page ? "active" : ""}`;
+    btn.textContent = String(p);
+    btn.setAttribute("aria-current", p === state.page ? "page" : "false");
+    btn.addEventListener("click", () => goTo(p));
+    nav.appendChild(btn);
+  }
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "page-btn";
+  next.textContent = "Next →";
+  next.disabled = state.page >= totalPages;
+  next.addEventListener("click", () => goTo(state.page + 1));
+  nav.appendChild(next);
+}
+
 function renderAgents() {
   const filtered = getFilteredAgents();
-  el("results-count").textContent = `${filtered.length} of ${state.catalog.agents.length} blueprint${
-    state.catalog.agents.length === 1 ? "" : "s"
-  }`;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (state.page > totalPages) state.page = totalPages;
+  const start = (state.page - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+  el("results-count").textContent =
+    totalPages > 1
+      ? `Showing ${start + 1}–${start + pageItems.length} of ${filtered.length} blueprints (page ${state.page}/${totalPages})`
+      : `${filtered.length} of ${state.catalog.agents.length} blueprint${state.catalog.agents.length === 1 ? "" : "s"}`;
 
   const grid = el("agents-grid");
   const empty = el("empty-state");
   grid.innerHTML = "";
   if (filtered.length === 0) {
     empty.classList.remove("hidden");
+    renderPagination(0);
     return;
   }
   empty.classList.add("hidden");
 
-  for (const agent of filtered) {
+  for (const agent of pageItems) {
     const card = document.createElement("article");
     card.className = "agent-card";
     card.dataset.agentId = agent.id;
@@ -415,6 +494,7 @@ function renderAgents() {
     });
     grid.appendChild(card);
   }
+  renderPagination(totalPages);
 }
 
 function renderBuildingBlocks() {
@@ -433,11 +513,13 @@ function renderBuildingBlocks() {
       </div>
       <pre class="block-pre">${escapeHtml(block.snippet)}</pre>
     `;
-    card.querySelector("button").addEventListener("click", () =>
-      copyText(block.snippet, `Copied "${block.title}"`)
-    );
+    card.querySelector("button").addEventListener("click", () => {
+      copyText(block.snippet, `Copied "${block.title}"`);
+      trackEvent("block_copy", { meta: { block_id: block.id } });
+    });
     grid.appendChild(card);
   }
+  renderPagination(totalPages);
 }
 
 function escapeHtml(str) {
@@ -480,6 +562,9 @@ function renderTabs() {
       state.activePlatform = p.key;
       renderTabs();
       renderCode();
+      if (state.activeAgent) {
+        trackEvent("platform_tab", { agentId: state.activeAgent.id, platform: p.key });
+      }
     });
     tabs.appendChild(btn);
   }
@@ -611,6 +696,7 @@ function openAgentModal(agent) {
   el("modal-backdrop").classList.remove("hidden");
   document.body.style.overflow = "hidden";
   history.replaceState(null, "", `#agent/${agent.id}`);
+  trackEvent("agent_view", { agentId: agent.id, platform: state.activePlatform });
 }
 
 function closeModal() {
@@ -626,15 +712,24 @@ function wireEvents() {
   const searchInput = el("search-input");
   const clearBtn = el("search-clear");
 
+  let searchTimer = null;
   searchInput.addEventListener("input", () => {
     state.search = searchInput.value;
+    state.page = 1;
     clearBtn.classList.toggle("hidden", !state.search);
     renderAgents();
+    clearTimeout(searchTimer);
+    if (state.search.trim().length >= 2) {
+      searchTimer = setTimeout(() => {
+        trackEvent("search", { searchQuery: state.search.trim() });
+      }, 600);
+    }
   });
 
   clearBtn.addEventListener("click", () => {
     searchInput.value = "";
     state.search = "";
+    state.page = 1;
     clearBtn.classList.add("hidden");
     renderAgents();
     searchInput.focus();
@@ -642,16 +737,19 @@ function wireEvents() {
 
   el("direction-filter").addEventListener("change", (e) => {
     state.direction = e.target.value;
+    state.page = 1;
     renderAgents();
   });
 
   el("language-filter").addEventListener("change", (e) => {
     state.language = e.target.value;
+    state.page = 1;
     renderAgents();
   });
 
   el("sort-filter").addEventListener("change", (e) => {
     state.sort = e.target.value;
+    state.page = 1;
     renderAgents();
   });
 
@@ -660,6 +758,7 @@ function wireEvents() {
     state.category = "all";
     state.direction = "all";
     state.language = "all";
+    state.page = 1;
     searchInput.value = "";
     clearBtn.classList.add("hidden");
     el("direction-filter").value = "all";
@@ -682,7 +781,7 @@ function wireEvents() {
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
     copyText(code, `Copied ${plat.label} (${plat.filename})`);
-    if (state.activeAgent) recordDownload(state.activeAgent.id);
+    if (state.activeAgent) recordDownload(state.activeAgent.id, "copy", plat.key);
   });
 
   el("download-code-btn").addEventListener("click", () => {
@@ -690,11 +789,12 @@ function wireEvents() {
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
     downloadFile(`${state.activeAgent.id}-${plat.filename}`, code);
-    recordDownload(state.activeAgent.id);
+    recordDownload(state.activeAgent.id, "download", plat.key);
   });
 
   el("copy-share-link").addEventListener("click", () => {
     copyText(location.href, "Share link copied");
+    if (state.activeAgent) trackEvent("share_click", { agentId: state.activeAgent.id });
   });
 
   document.addEventListener("keydown", (e) => {
@@ -781,6 +881,7 @@ function formatSubmissionBody(data) {
 function openSubmitModal() {
   el("submit-modal-backdrop").classList.remove("hidden");
   document.body.style.overflow = "hidden";
+  trackEvent("submit_open");
 }
 
 function closeSubmitModal() {
@@ -792,6 +893,7 @@ async function handlePromptSubmit(e) {
   e.preventDefault();
   const data = readSubmitForm();
   const body = formatSubmissionBody(data);
+  trackEvent("submit_sent", { meta: { category: data.category, kind: data.kind } });
 
   if (SUBMISSION_ENDPOINT) {
     try {
@@ -833,6 +935,7 @@ async function init() {
   initTheme();
   wireEvents();
   await loadStats();
+  trackEvent("page_view");
   const res = await fetch("dist/catalog.json");
   state.catalog = await res.json();
   populateFilters();
