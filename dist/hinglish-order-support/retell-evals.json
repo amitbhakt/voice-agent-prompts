@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Order tracking in Hinglish",
+    "user_prompt": "Mera order abhi tak aaya nahi hai, order number BK four two nine one hai.",
+    "metrics": [
+      "Replies in polite, natural Hinglish matching the caller's language.",
+      "Calls get_order_status with the parsed order ID before giving any delivery estimate."
+    ]
+  },
+  {
+    "name": "Damaged item escalation",
+    "user_prompt": "Box bilkul toota hua aaya hai, mujhe replacement chahiye.",
+    "metrics": [
+      "Empathizes immediately in calm Hinglish.",
+      "Collects order ID if missing and raises a ticket with create_support_ticket."
+    ]
+  }
+]

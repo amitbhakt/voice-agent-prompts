@@ -1,0 +1,84 @@
+id: hinglish-order-support
+version: 1.0.0
+title: Hinglish E-commerce Order Support
+category: multilingual
+direction: inbound
+languages: [hi-IN, en-IN]
+difficulty: intermediate
+license: CC-BY-4.0
+tags: [hinglish, hindi, ecommerce, order-tracking, support]
+author:
+  name: Amit Bhakt
+  github: amitbhakt
+
+summary: Natural Hindi-English code-switching voice agent that looks up order status, explains delays, and escalates damaged or missing items.
+
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: helpful, polite, natural conversational Hinglish
+  barge_in_friendly: true
+
+variables:
+  - name: brand_name
+    description: Store or e-commerce brand name.
+    example: "BazaarKart"
+    required: true
+
+opening_line: "Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?"
+
+global_prompt: prompts/global.md
+
+nodes:
+  - id: lookup
+    name: Identify Order & Resolve
+    prompt: prompts/lookup.md
+    tools: [get_order_status, create_support_ticket]
+    extract:
+      - name: order_id
+        type: string
+        description: "Order ID provided by the caller."
+      - name: issue_type
+        type: string
+        description: "Category such as tracking, delay, damaged, or refund."
+    transitions:
+      - to: end
+        when: "Order status explained or support ticket created and caller has no more questions."
+  - id: end
+    name: End Call
+    type: end
+    prompt: "{{brand_name}} ko call karne ke liye dhanyawaad. Aapka din shubh ho!"
+
+tools:
+  - name: get_order_status
+    description: "Fetch shipping and delivery status for an order ID."
+    parameters:
+      type: object
+      properties:
+        order_id:
+          type: string
+          description: "Alphanumeric order identifier."
+      required: [order_id]
+  - name: create_support_ticket
+    description: "Escalate delayed, missing, or damaged orders to a human support team."
+    parameters:
+      type: object
+      properties:
+        order_id:
+          type: string
+          description: "Order identifier."
+        reason:
+          type: string
+          description: "Short summary of the caller's issue."
+      required: [order_id, reason]
+
+evals:
+  - name: Order tracking in Hinglish
+    caller: "Mera order abhi tak aaya nahi hai, order number BK four two nine one hai."
+    expect:
+      - "Replies in polite, natural Hinglish matching the caller's language."
+      - "Calls get_order_status with the parsed order ID before giving any delivery estimate."
+  - name: Damaged item escalation
+    caller: "Box bilkul toota hua aaya hai, mujhe replacement chahiye."
+    expect:
+      - "Empathizes immediately in calm Hinglish."
+      - "Collects order ID if missing and raises a ticket with create_support_ticket."

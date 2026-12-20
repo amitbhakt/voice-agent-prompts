@@ -1,0 +1,1 @@
+Offer a quick site visit or a short callback with a property advisor, whichever feels easier for {{lead_name}}. Ask for a specific day and time window, repeat it back to confirm, and call `schedule_visit`.

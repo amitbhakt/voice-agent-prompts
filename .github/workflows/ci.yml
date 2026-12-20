@@ -1,0 +1,18 @@
+name: Validate & Build Blueprints
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen || uv sync
+      - run: uv run ruff check .
+      - run: uv run vap validate
+      - run: uv run pytest
+      - run: uv run vap build

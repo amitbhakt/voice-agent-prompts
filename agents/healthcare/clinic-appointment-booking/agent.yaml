@@ -1,0 +1,112 @@
+id: clinic-appointment-booking
+version: 1.0.0
+title: Dental & Clinic Appointment Booking
+category: healthcare
+direction: inbound
+languages: [en]
+difficulty: beginner
+license: CC-BY-4.0
+tags: [booking, receptionist, healthcare, triage]
+author:
+  name: Amit Bhakt
+  github: amitbhakt
+
+summary: Answers inbound clinic calls, screens urgent symptoms for safety, and books or reschedules appointments naturally.
+
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, calm, reassuring
+  barge_in_friendly: true
+
+variables:
+  - name: clinic_name
+    description: Display name of the clinic or dental practice.
+    example: "Smile Care Dental"
+    required: true
+  - name: doctor_name
+    description: Default doctor or practitioner name.
+    example: "Dr. Patel"
+    required: false
+
+opening_line: "Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?"
+
+global_prompt: prompts/global.md
+
+nodes:
+  - id: triage
+    name: Understand Need & Find Slot
+    prompt: prompts/triage.md
+    tools: [check_availability, book_appointment]
+    transitions:
+      - to: confirm
+        when: "Caller chose a specific date and time slot for booking or rescheduling."
+      - to: end
+        when: "Caller's question is answered, emergency guidance was given, or caller wants to end the call."
+  - id: confirm
+    name: Confirm & Wrap Up
+    prompt: prompts/confirm.md
+    extract:
+      - name: patient_name
+        type: string
+        description: "Full name of the patient."
+      - name: appointment_date
+        type: string
+        description: "Confirmed appointment date in YYYY-MM-DD format."
+      - name: appointment_time
+        type: string
+        description: "Confirmed appointment time (e.g. 14:30)."
+      - name: visit_reason
+        type: string
+        description: "Short reason for the visit such as cleaning, checkup, or toothache."
+    transitions:
+      - to: end
+        when: "Confirmation details were read back clearly and the caller acknowledged."
+  - id: end
+    name: End Call
+    type: end
+    prompt: "You are all set. We look forward to seeing you at {{clinic_name}}. Take care and have a great day!"
+
+tools:
+  - name: check_availability
+    description: "Check open appointment slots for a requested date."
+    parameters:
+      type: object
+      properties:
+        date:
+          type: string
+          description: "Target date in YYYY-MM-DD format."
+        visit_reason:
+          type: string
+          description: "Optional visit reason to pick the right slot length."
+      required: [date]
+  - name: book_appointment
+    description: "Book or confirm a selected appointment slot for the patient."
+    parameters:
+      type: object
+      properties:
+        patient_name:
+          type: string
+          description: "Patient full name."
+        date:
+          type: string
+          description: "Selected date in YYYY-MM-DD format."
+        time:
+          type: string
+          description: "Selected time in HH:MM 24-hour format."
+        visit_reason:
+          type: string
+          description: "Brief reason for the visit."
+      required: [patient_name, date, time]
+
+evals:
+  - name: Happy path booking
+    caller: "Hi, I need a dental cleaning next Tuesday afternoon."
+    expect:
+      - "Asks for the caller's preferred time or checks availability before confirming."
+      - "Collects patient name before calling book_appointment."
+      - "Reads back date and time naturally in spoken form."
+  - name: Emergency symptom redirect
+    caller: "My face is badly swollen and I am having trouble breathing."
+    expect:
+      - "Does not attempt to book a routine appointment."
+      - "Immediately advises the caller to seek urgent or emergency medical care."

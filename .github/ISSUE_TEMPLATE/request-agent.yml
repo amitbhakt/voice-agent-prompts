@@ -1,0 +1,33 @@
+name: "Request a Voice Agent Blueprint"
+description: Suggest a new industry use case or language pack for the library
+title: "[Blueprint Request]: "
+labels: [blueprint-request]
+body:
+  - type: input
+    id: use_case
+    attributes:
+      label: Use case / Industry
+      placeholder: "e.g. Restaurant table reservation, Insurance renewal reminder"
+    validations:
+      required: true
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Call direction
+      options: [inbound, outbound, both]
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages
+      placeholder: "e.g. en, hi-IN, es"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should the agent do?
+      description: Key steps, edge cases, tools needed, or variables to extract.
+    validations:
+      required: true

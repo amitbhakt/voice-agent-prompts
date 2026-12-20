@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/amitbhakt/voice-agent-prompts/schema/agent.schema.json",
+  "title": "Voice Agent Blueprint",
+  "description": "Canonical, platform-agnostic specification for a reusable voice AI agent.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "title",
+    "category",
+    "direction",
+    "languages",
+    "summary",
+    "opening_line",
+    "nodes",
+    "evals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "healthcare",
+        "sales",
+        "support",
+        "finance",
+        "hospitality",
+        "recruiting",
+        "real-estate",
+        "education",
+        "multilingual",
+        "other"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["inbound", "outbound", "both"]
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 2, "maxLength": 16 }
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["beginner", "intermediate", "advanced"],
+      "default": "beginner"
+    },
+    "license": {
+      "type": "string",
+      "default": "CC-BY-4.0"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 32 },
+      "default": []
+    },
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "github": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 280 },
+    "voice_guidelines": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_sentences_per_turn": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "tone": { "type": "string" },
+        "barge_in_friendly": { "type": "boolean" }
+      }
+    },
+    "variables": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["name", "example"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "description": { "type": "string" },
+          "example": { "type": "string" },
+          "required": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    "opening_line": { "type": "string", "minLength": 5 },
+    "global_prompt": { "type": "string", "minLength": 1 },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "prompt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "type": {
+            "type": "string",
+            "enum": ["agent", "end"],
+            "default": "agent"
+          },
+          "prompt": { "type": "string", "minLength": 1 },
+          "tools": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            "default": []
+          },
+          "extract": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "description"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+                "type": { "type": "string", "enum": ["string", "number", "boolean"] },
+                "description": { "type": "string", "minLength": 3 }
+              }
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": ["to", "when"],
+              "additionalProperties": false,
+              "properties": {
+                "to": { "type": "string", "minLength": 1 },
+                "when": { "type": "string", "minLength": 3 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["name", "description", "parameters"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "description": { "type": "string", "minLength": 5 },
+          "parameters": {
+            "type": "object",
+            "required": ["type", "properties"],
+            "properties": {
+              "type": { "const": "object" },
+              "properties": { "type": "object" },
+              "required": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evals": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["name", "caller", "expect"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 3 },
+          "caller": { "type": "string", "minLength": 3 },
+          "expect": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 3 }
+          }
+        }
+      }
+    }
+  }
+}

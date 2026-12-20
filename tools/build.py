@@ -1,0 +1,142 @@
+"""Compile all valid blueprints into dist/ and regenerate the README catalog table."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from exporters import (
+    export_dograh,
+    export_livekit,
+    export_markdown,
+    export_pipecat,
+    export_retell,
+    export_retell_evals,
+    export_vapi,
+)
+from tools.loader import AGENTS_DIR, DIST_DIR, REPO_ROOT, LoadedAgent, discover_agents, load_agent
+from tools.validate import validate_all
+
+CATALOG_START = "<!-- CATALOG:START -->"
+CATALOG_END = "<!-- CATALOG:END -->"
+
+
+def compile_agent(agent: LoadedAgent, out_root: Path = DIST_DIR) -> dict[str, Path]:
+    """Write all platform exports for one agent into dist/<agent-id>/."""
+    agent_out = out_root / agent.id
+    agent_out.mkdir(parents=True, exist_ok=True)
+
+    outputs: dict[str, str] = {
+        "prompt.md": export_markdown(agent),
+        "dograh.json": json.dumps(export_dograh(agent), indent=2, ensure_ascii=False) + "\n",
+        "vapi.json": json.dumps(export_vapi(agent), indent=2, ensure_ascii=False) + "\n",
+        "retell.json": json.dumps(export_retell(agent), indent=2, ensure_ascii=False) + "\n",
+        "retell-evals.json": json.dumps(export_retell_evals(agent), indent=2, ensure_ascii=False) + "\n",
+        "livekit.py": export_livekit(agent),
+        "pipecat.py": export_pipecat(agent),
+    }
+
+    written: dict[str, Path] = {}
+    for filename, content in outputs.items():
+        path = agent_out / filename
+        path.write_text(content, encoding="utf-8")
+        written[filename] = path
+    return written
+
+
+def _render_catalog_table(agents: list[LoadedAgent]) -> str:
+    header = [
+        "| Agent | Category | Direction | Languages | Exports |",
+        "|---|---|---|---|---|",
+    ]
+    rows = []
+    for agent in sorted(agents, key=lambda a: (a.category, a.id)):
+        rel = agent.path.relative_to(REPO_ROOT).as_posix()
+        langs = ", ".join(agent.languages)
+        exports = (
+            f"[Copy](dist/{agent.id}/prompt.md) · "
+            f"[Dograh](dist/{agent.id}/dograh.json) · "
+            f"[Vapi](dist/{agent.id}/vapi.json) · "
+            f"[Retell](dist/{agent.id}/retell.json) · "
+            f"[LiveKit](dist/{agent.id}/livekit.py) · "
+            f"[Pipecat](dist/{agent.id}/pipecat.py)"
+        )
+        rows.append(
+            f"| [{agent.title}]({rel}/agent.yaml) | `{agent.category}` | `{agent.direction}` | `{langs}` | {exports} |"
+        )
+    return "\n".join(header + rows)
+
+
+def update_readme_catalog(agents: list[LoadedAgent], readme_path: Path | None = None) -> None:
+    readme_path = readme_path or (REPO_ROOT / "README.md")
+    if not readme_path.is_file():
+        return
+    content = readme_path.read_text(encoding="utf-8")
+    if CATALOG_START not in content or CATALOG_END not in content:
+        return
+    before, rest = content.split(CATALOG_START, 1)
+    _, after = rest.split(CATALOG_END, 1)
+    table = _render_catalog_table(agents)
+    readme_path.write_text(
+        f"{before}{CATALOG_START}\n{table}\n{CATALOG_END}{after}", encoding="utf-8"
+    )
+
+
+def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[LoadedAgent]:
+    results = validate_all(agents_dir)
+    failures = [r for r in results if not r.ok]
+    if failures:
+        for r in failures:
+            print(f"[FAIL] {r.agent_id}: " + "; ".join(r.errors), file=sys.stderr)
+        raise SystemExit(1)
+
+    if out_root.exists():
+        shutil.rmtree(out_root)
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    agents = [load_agent(d) for d in discover_agents(agents_dir)]
+    index: list[dict] = []
+    for agent in agents:
+        compile_agent(agent, out_root)
+        index.append(
+            {
+                "id": agent.id,
+                "version": agent.version,
+                "title": agent.title,
+                "category": agent.category,
+                "direction": agent.direction,
+                "languages": agent.languages,
+                "tags": agent.tags,
+                "summary": agent.summary,
+                "author": agent.author,
+                "exports": {
+                    "markdown": f"dist/{agent.id}/prompt.md",
+                    "dograh": f"dist/{agent.id}/dograh.json",
+                    "vapi": f"dist/{agent.id}/vapi.json",
+                    "retell": f"dist/{agent.id}/retell.json",
+                    "retell_evals": f"dist/{agent.id}/retell-evals.json",
+                    "livekit": f"dist/{agent.id}/livekit.py",
+                    "pipecat": f"dist/{agent.id}/pipecat.py",
+                },
+            }
+        )
+
+    (out_root / "catalog.json").write_text(
+        json.dumps({"schema_version": 1, "agents": index}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    if agents_dir == AGENTS_DIR and out_root == DIST_DIR:
+        update_readme_catalog(agents)
+    return agents
+
+
+def main() -> int:
+    agents = build_all()
+    print(f"Built {len(agents)} agent blueprint(s) into {DIST_DIR}/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

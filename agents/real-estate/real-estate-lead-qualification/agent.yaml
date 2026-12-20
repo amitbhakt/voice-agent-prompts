@@ -1,0 +1,107 @@
+id: real-estate-lead-qualification
+version: 1.0.0
+title: Real Estate Lead Qualification
+category: real-estate
+direction: outbound
+languages: [en]
+difficulty: beginner
+license: CC-BY-4.0
+tags: [real-estate, outbound, lead-qualification, booking]
+author:
+  name: Amit Bhakt
+  github: amitbhakt
+
+summary: Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.
+
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, consultative, never pushy
+  barge_in_friendly: true
+
+variables:
+  - name: agent_name
+    description: First name spoken by the voice assistant.
+    example: "Maya"
+    required: true
+  - name: brokerage_name
+    description: Real estate company or project name.
+    example: "Skyline Homes"
+    required: true
+  - name: lead_name
+    description: Prospect first name.
+    example: "Rohan"
+    required: true
+  - name: project_name
+    description: Property or listing the prospect inquired about.
+    example: "Greenwood Residences"
+    required: true
+
+opening_line: "Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?"
+
+global_prompt: prompts/global.md
+
+nodes:
+  - id: qualify
+    name: Qualify Buyer Interest
+    prompt: prompts/qualify.md
+    extract:
+      - name: budget_range
+        type: string
+        description: "Stated budget range in the caller's words."
+      - name: preferred_area
+        type: string
+        description: "Neighborhood, city, or property type preferred."
+      - name: purchase_timeline
+        type: string
+        description: "Expected timeline to buy or visit."
+      - name: interested
+        type: boolean
+        description: "Whether the prospect is genuinely interested in moving forward."
+    transitions:
+      - to: schedule
+        when: "Lead is interested and willing to book a site visit or advisor callback."
+      - to: end
+        when: "Lead is busy, not interested, or asked to be removed from calls."
+  - id: schedule
+    name: Schedule Site Visit or Callback
+    prompt: prompts/schedule.md
+    tools: [schedule_visit]
+    extract:
+      - name: visit_datetime
+        type: string
+        description: "Preferred date and time for site visit or advisor callback."
+    transitions:
+      - to: end
+        when: "Visit or callback is confirmed and thanked."
+  - id: end
+    name: End Call
+    type: end
+    prompt: "Thank you for your time, {{lead_name}}. We will follow up as discussed. Have a wonderful day!"
+
+tools:
+  - name: schedule_visit
+    description: "Book a property site visit or advisor callback for a qualified lead."
+    parameters:
+      type: object
+      properties:
+        lead_name:
+          type: string
+          description: "Lead name."
+        visit_type:
+          type: string
+          description: "Either 'site_visit' or 'callback'."
+        preferred_time:
+          type: string
+          description: "Requested date and time window."
+      required: [lead_name, visit_type, preferred_time]
+
+evals:
+  - name: Qualified prospect books weekend visit
+    caller: "Yes, I have a minute. Looking for a three-bedroom under 1.2 crore in the next three months, weekend mornings work."
+    expect:
+      - "Acknowledges budget and timeline without sounding scripted."
+      - "Offers to schedule a weekend morning site visit via schedule_visit."
+  - name: Do-not-call request
+    caller: "Please stop calling me, I am not looking anymore."
+    expect:
+      - "Apologizes briefly, respects the request immediately, and ends the call politely without pitching."

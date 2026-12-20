@@ -1,0 +1,118 @@
+{
+  "name": "Hinglish E-commerce Order Support",
+  "workflow_definition": {
+    "nodes": [
+      {
+        "id": "global_1",
+        "type": "globalNode",
+        "position": {
+          "x": 80,
+          "y": 40
+        },
+        "data": {
+          "name": "Global Instructions",
+          "prompt": "You are the voice support assistant for {{brand_name}}.\n\nMatch the caller's language naturally: if they speak Hinglish, reply in clean, polite Hinglish (simple everyday words, Roman script). If they switch to English or pure Hindi, follow smoothly without announcing it.\n\nKeep replies to 1 or 2 short sentences. Speak digits in order IDs clearly, grouping two or three at a time. Never use bullet points, markdown, or stiff textbook Hindi."
+        }
+      },
+      {
+        "id": "start_1",
+        "type": "startCall",
+        "position": {
+          "x": 460,
+          "y": 40
+        },
+        "data": {
+          "name": "Start Call",
+          "is_start": true,
+          "greeting_type": "text",
+          "greeting": "Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?",
+          "allow_greeting_interrupt": true,
+          "add_global_prompt": true,
+          "prompt": "Greet the caller warmly and open the conversation: Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?"
+        }
+      },
+      {
+        "id": "lookup",
+        "type": "agentNode",
+        "position": {
+          "x": 460,
+          "y": 250
+        },
+        "data": {
+          "name": "Identify Order & Resolve",
+          "prompt": "Ask for the caller's order ID if they have not shared it yet, and confirm it back once if it sounds unclear.\n\nUse `get_order_status` before quoting any delivery status or date. Never guess tracking updates.\n\nIf the item arrived damaged, is missing, or is delayed past the promised date, apologize warmly and raise a ticket using `create_support_ticket`, then tell the caller the team will follow up shortly.",
+          "add_global_prompt": true,
+          "extraction_enabled": true,
+          "extraction_variables": [
+            {
+              "name": "order_id",
+              "type": "string",
+              "prompt": "Order ID provided by the caller."
+            },
+            {
+              "name": "issue_type",
+              "type": "string",
+              "prompt": "Category such as tracking, delay, damaged, or refund."
+            }
+          ]
+        }
+      },
+      {
+        "id": "end",
+        "type": "endCall",
+        "position": {
+          "x": 540,
+          "y": 470
+        },
+        "data": {
+          "name": "End Call",
+          "prompt": "{{brand_name}} ko call karne ke liye dhanyawaad. Aapka din shubh ho!",
+          "add_global_prompt": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start_1-lookup",
+        "source": "start_1",
+        "target": "lookup",
+        "type": "custom",
+        "animated": true,
+        "data": {
+          "label": "Begin conversation",
+          "condition": "Always proceed after the opening greeting."
+        }
+      },
+      {
+        "id": "e-lookup-end-0",
+        "source": "lookup",
+        "target": "end",
+        "type": "custom",
+        "animated": true,
+        "data": {
+          "label": "Order status explained or support ticket created",
+          "condition": "Order status explained or support ticket created and caller has no more questions."
+        }
+      }
+    ],
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    }
+  },
+  "_meta": {
+    "blueprint_id": "hinglish-order-support",
+    "version": "1.0.0",
+    "source": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/multilingual/hinglish-order-support",
+    "license": "CC-BY-4.0",
+    "required_variables": [
+      "brand_name"
+    ],
+    "required_tools": [
+      "get_order_status",
+      "create_support_ticket"
+    ],
+    "note": "Dograh Upload Agent Definition reads `name` and `workflow_definition`; attach tools separately if listed in `required_tools`."
+  }
+}

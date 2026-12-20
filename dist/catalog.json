@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "agents": [
+    {
+      "id": "clinic-appointment-booking",
+      "version": "1.0.0",
+      "title": "Dental & Clinic Appointment Booking",
+      "category": "healthcare",
+      "direction": "inbound",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "booking",
+        "receptionist",
+        "healthcare",
+        "triage"
+      ],
+      "summary": "Answers inbound clinic calls, screens urgent symptoms for safety, and books or reschedules appointments naturally.",
+      "author": {
+        "name": "Amit Bhakt",
+        "github": "amitbhakt"
+      },
+      "exports": {
+        "markdown": "dist/clinic-appointment-booking/prompt.md",
+        "dograh": "dist/clinic-appointment-booking/dograh.json",
+        "vapi": "dist/clinic-appointment-booking/vapi.json",
+        "retell": "dist/clinic-appointment-booking/retell.json",
+        "retell_evals": "dist/clinic-appointment-booking/retell-evals.json",
+        "livekit": "dist/clinic-appointment-booking/livekit.py",
+        "pipecat": "dist/clinic-appointment-booking/pipecat.py"
+      }
+    },
+    {
+      "id": "hinglish-order-support",
+      "version": "1.0.0",
+      "title": "Hinglish E-commerce Order Support",
+      "category": "multilingual",
+      "direction": "inbound",
+      "languages": [
+        "hi-IN",
+        "en-IN"
+      ],
+      "tags": [
+        "hinglish",
+        "hindi",
+        "ecommerce",
+        "order-tracking",
+        "support"
+      ],
+      "summary": "Natural Hindi-English code-switching voice agent that looks up order status, explains delays, and escalates damaged or missing items.",
+      "author": {
+        "name": "Amit Bhakt",
+        "github": "amitbhakt"
+      },
+      "exports": {
+        "markdown": "dist/hinglish-order-support/prompt.md",
+        "dograh": "dist/hinglish-order-support/dograh.json",
+        "vapi": "dist/hinglish-order-support/vapi.json",
+        "retell": "dist/hinglish-order-support/retell.json",
+        "retell_evals": "dist/hinglish-order-support/retell-evals.json",
+        "livekit": "dist/hinglish-order-support/livekit.py",
+        "pipecat": "dist/hinglish-order-support/pipecat.py"
+      }
+    },
+    {
+      "id": "real-estate-lead-qualification",
+      "version": "1.0.0",
+      "title": "Real Estate Lead Qualification",
+      "category": "real-estate",
+      "direction": "outbound",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "real-estate",
+        "outbound",
+        "lead-qualification",
+        "booking"
+      ],
+      "summary": "Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.",
+      "author": {
+        "name": "Amit Bhakt",
+        "github": "amitbhakt"
+      },
+      "exports": {
+        "markdown": "dist/real-estate-lead-qualification/prompt.md",
+        "dograh": "dist/real-estate-lead-qualification/dograh.json",
+        "vapi": "dist/real-estate-lead-qualification/vapi.json",
+        "retell": "dist/real-estate-lead-qualification/retell.json",
+        "retell_evals": "dist/real-estate-lead-qualification/retell-evals.json",
+        "livekit": "dist/real-estate-lead-qualification/livekit.py",
+        "pipecat": "dist/real-estate-lead-qualification/pipecat.py"
+      }
+    }
+  ]
+}

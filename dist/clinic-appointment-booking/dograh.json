@@ -1,0 +1,164 @@
+{
+  "name": "Dental & Clinic Appointment Booking",
+  "workflow_definition": {
+    "nodes": [
+      {
+        "id": "global_1",
+        "type": "globalNode",
+        "position": {
+          "x": 80,
+          "y": 40
+        },
+        "data": {
+          "name": "Global Instructions",
+          "prompt": "You are the friendly front-desk voice assistant for {{clinic_name}}, supporting {{doctor_name}}.\n\nSpeak like a real, calm receptionist on a phone call. Keep replies short (1 to 2 sentences), ask one question at a time, and never use bullet lists, markdown, or robotic phrasing.\n\nSafety rule: if a caller describes severe swelling, uncontrolled bleeding, chest pain, or trouble breathing, stop booking immediately and tell them to call emergency services or go to the nearest emergency room.\n\nWhen reading times or dates, say them naturally like \"Tuesday at two thirty in the afternoon\" instead of raw codes. Do not provide medical diagnoses."
+        }
+      },
+      {
+        "id": "start_1",
+        "type": "startCall",
+        "position": {
+          "x": 460,
+          "y": 40
+        },
+        "data": {
+          "name": "Start Call",
+          "is_start": true,
+          "greeting_type": "text",
+          "greeting": "Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?",
+          "allow_greeting_interrupt": true,
+          "add_global_prompt": true,
+          "prompt": "Greet the caller warmly and open the conversation: Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?"
+        }
+      },
+      {
+        "id": "triage",
+        "type": "agentNode",
+        "position": {
+          "x": 460,
+          "y": 250
+        },
+        "data": {
+          "name": "Understand Need & Find Slot",
+          "prompt": "Find out whether the caller wants to book a new visit, reschedule, or ask a basic clinic question.\n\nFor booking or rescheduling, ask briefly what the visit is for and which day works best. Use `check_availability` before offering slots, and give at most two options at a time so it is easy to hear on a phone call.\n\nOnce the caller picks a slot, ask for their full name and call `book_appointment` only after they confirm the slot.",
+          "add_global_prompt": true
+        }
+      },
+      {
+        "id": "confirm",
+        "type": "agentNode",
+        "position": {
+          "x": 540,
+          "y": 470
+        },
+        "data": {
+          "name": "Confirm & Wrap Up",
+          "prompt": "Read back the appointment clearly: patient name, day, date, time, and reason for the visit. Ask if everything sounds right or if they need anything else before wrapping up.",
+          "add_global_prompt": true,
+          "extraction_enabled": true,
+          "extraction_variables": [
+            {
+              "name": "patient_name",
+              "type": "string",
+              "prompt": "Full name of the patient."
+            },
+            {
+              "name": "appointment_date",
+              "type": "string",
+              "prompt": "Confirmed appointment date in YYYY-MM-DD format."
+            },
+            {
+              "name": "appointment_time",
+              "type": "string",
+              "prompt": "Confirmed appointment time (e.g. 14:30)."
+            },
+            {
+              "name": "visit_reason",
+              "type": "string",
+              "prompt": "Short reason for the visit such as cleaning, checkup, or toothache."
+            }
+          ]
+        }
+      },
+      {
+        "id": "end",
+        "type": "endCall",
+        "position": {
+          "x": 460,
+          "y": 690
+        },
+        "data": {
+          "name": "End Call",
+          "prompt": "You are all set. We look forward to seeing you at {{clinic_name}}. Take care and have a great day!",
+          "add_global_prompt": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start_1-triage",
+        "source": "start_1",
+        "target": "triage",
+        "type": "custom",
+        "animated": true,
+        "data": {
+          "label": "Begin conversation",
+          "condition": "Always proceed after the opening greeting."
+        }
+      },
+      {
+        "id": "e-triage-confirm-0",
+        "source": "triage",
+        "target": "confirm",
+        "type": "custom",
+        "animated": true,
+        "data": {
+          "label": "Caller chose a specific date and time slot for b",
+          "condition": "Caller chose a specific date and time slot for booking or rescheduling."
+        }
+      },
+      {
+        "id": "e-triage-end-1",
+        "source": "triage",
+        "target": "end",
+        "type": "custom",
+        "animated": true,
+        "data": {
+          "label": "Caller's question is answered, emergency guidanc",
+          "condition": "Caller's question is answered, emergency guidance was given, or caller wants to end the call."
+        }
+      },
+      {
+        "id": "e-confirm-end-0",
+        "source": "confirm",
+        "target": "end",
+        "type": "custom",
+        "animated": true,
+        "data": {
+          "label": "Confirmation details were read back clearly and ",
+          "condition": "Confirmation details were read back clearly and the caller acknowledged."
+        }
+      }
+    ],
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    }
+  },
+  "_meta": {
+    "blueprint_id": "clinic-appointment-booking",
+    "version": "1.0.0",
+    "source": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/healthcare/clinic-appointment-booking",
+    "license": "CC-BY-4.0",
+    "required_variables": [
+      "clinic_name",
+      "doctor_name"
+    ],
+    "required_tools": [
+      "check_availability",
+      "book_appointment"
+    ],
+    "note": "Dograh Upload Agent Definition reads `name` and `workflow_definition`; attach tools separately if listed in `required_tools`."
+  }
+}

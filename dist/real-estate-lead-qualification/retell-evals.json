@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Qualified prospect books weekend visit",
+    "user_prompt": "Yes, I have a minute. Looking for a three-bedroom under 1.2 crore in the next three months, weekend mornings work.",
+    "metrics": [
+      "Acknowledges budget and timeline without sounding scripted.",
+      "Offers to schedule a weekend morning site visit via schedule_visit."
+    ]
+  },
+  {
+    "name": "Do-not-call request",
+    "user_prompt": "Please stop calling me, I am not looking anymore.",
+    "metrics": [
+      "Apologizes briefly, respects the request immediately, and ends the call politely without pitching."
+    ]
+  }
+]
