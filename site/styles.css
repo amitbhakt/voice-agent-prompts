@@ -921,6 +921,17 @@ select {
 
 [data-theme="light"] .sub-error { color: #b91c1c; }
 
+.field-hint {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.field-hint.ok { color: #4ade80; }
+.field-hint.invalid { color: #f87171; }
+[data-theme="light"] .field-hint.ok { color: #15803d; }
+[data-theme="light"] .field-hint.invalid { color: #b91c1c; }
+
 /* Multi-select language dropdown */
 .multi-select { position: relative; }
 

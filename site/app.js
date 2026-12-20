@@ -950,6 +950,7 @@ function wireEvents() {
   });
   el("sub-prompt").addEventListener("input", updateSubmitCacheEstimate);
   el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
+  el("sub-email").addEventListener("input", updateContactValidationHint);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
   initLanguageMultiSelect();
   el("github-star-btn")?.addEventListener("click", () => {
@@ -1171,8 +1172,43 @@ function closeSubmitModal() {
   document.body.style.overflow = "";
 }
 
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const GITHUB_USER_RE = /^@?[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+
+function classifyContact(value) {
+  const v = (value || "").trim();
+  if (!v) return "empty";
+  if (v.includes("@") && !v.startsWith("@")) {
+    return EMAIL_RE.test(v) ? "email" : "invalid";
+  }
+  return GITHUB_USER_RE.test(v) ? "github" : "invalid";
+}
+
+function updateContactValidationHint() {
+  const hint = el("sub-contact-hint");
+  if (!hint) return;
+  const kind = classifyContact(el("sub-email").value);
+  hint.classList.remove("ok", "invalid");
+  if (kind === "empty") {
+    hint.textContent = "Enter a valid email or GitHub username (e.g. @janedoe).";
+  } else if (kind === "email") {
+    hint.textContent = "✓ Valid email address.";
+    hint.classList.add("ok");
+  } else if (kind === "github") {
+    const handle = el("sub-email").value.trim().replace(/^@/, "");
+    hint.textContent = `✓ Valid GitHub handle — will link to github.com/${handle}.`;
+    hint.classList.add("ok");
+  } else {
+    hint.textContent = "Enter a valid email (you@domain.com) or GitHub username (@username, 1–39 chars, no consecutive hyphens).";
+    hint.classList.add("invalid");
+  }
+}
+
 function scanSubmissionClient(data) {
   const blockers = [];
+  if (classifyContact(data.contact) === "invalid" || classifyContact(data.contact) === "empty") {
+    blockers.push("Contact must be a valid email address or GitHub username.");
+  }
   const limits = {
     title: 100,
     opening: 400,

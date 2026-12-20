@@ -116,3 +116,11 @@ Confirm a good time for the callback.
 def test_create_raises_on_blocked_submission(tmp_path: Path):
     with pytest.raises(ValueError, match="blocked by security scan"):
         create_files_from_fields(_clean_fields(prompt="<script>alert(1)</script>"), repo_root=tmp_path)
+
+
+def test_contact_validation_accepts_github_or_email_and_rejects_garbage():
+    for valid in ["@janedoe", "jane-doe", "a", "jane.doe+tag@example.com"]:
+        assert scan_fields(_clean_fields(submitter_contact=valid)).ok, valid
+    for invalid in ["not valid spaces", "bad--handle", "-lead", "trail-", "bad@email", "a" * 40]:
+        report = scan_fields(_clean_fields(submitter_contact=invalid))
+        assert not report.ok, f"Should have rejected: {invalid}"

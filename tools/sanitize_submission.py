@@ -56,6 +56,18 @@ ALLOWED_CATEGORIES = {
 }
 ALLOWED_DIRECTIONS = {"inbound", "outbound", "both"}
 VAR_RE = re.compile(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+GITHUB_USER_RE = re.compile(r"^@?[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$")
+
+
+def is_valid_contact(value: str) -> bool:
+    """Accept either a valid email address or a valid GitHub username (@handle)."""
+    v = (value or "").strip()
+    if not v:
+        return False
+    if "@" in v and not v.startswith("@"):
+        return bool(EMAIL_RE.fullmatch(v))
+    return bool(GITHUB_USER_RE.fullmatch(v))
 
 
 @dataclass
@@ -140,6 +152,11 @@ def scan_fields(fields: dict[str, str]) -> ScanReport:
         report.blockers.append("`prompt` content is required.")
     if not fields.get("title", "").strip():
         report.blockers.append("`title` is required.")
+    contact = fields.get("submitter_contact", "").strip()
+    if contact and not is_valid_contact(contact):
+        report.blockers.append(
+            "`submitter_contact` must be a valid email address or GitHub username (e.g. `@janedoe`)."
+        )
     return report
 
 
