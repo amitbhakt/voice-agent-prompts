@@ -4,6 +4,8 @@ Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/multil
 License: CC-BY-4.0
 """
 
+from __future__ import annotations
+
 OPENING_LINE = "Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?"
 
 SYSTEM_PROMPT = """You are the voice support assistant for {{brand_name}}.

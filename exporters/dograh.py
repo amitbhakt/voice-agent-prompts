@@ -102,7 +102,7 @@ def export_dograh(agent: LoadedAgent) -> dict[str, Any]:
             target = node_id_map.get(tr["to"])
             if not target:
                 continue
-            label = tr["when"][:48]
+            label = tr["when"][:48].rstrip(" .,;:-")
             edges.append(
                 {
                     "id": f"e-{node.id}-{target}-{tr_idx}",

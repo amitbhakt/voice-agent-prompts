@@ -31,6 +31,8 @@ Source: {agent.source_url}
 License: {agent.license}
 """
 
+from __future__ import annotations
+
 OPENING_LINE = "{opening}"
 
 SYSTEM_PROMPT = """{prompt}"""

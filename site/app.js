@@ -40,43 +40,57 @@ const PLATFORMS = [
     key: "markdown",
     label: "Plain Prompt",
     filename: "prompt.md",
-    tip: "Paste the System Prompt section directly into any voice AI platform or LLM (GPT, Gemini, Claude).",
+    badge: "No edits needed",
+    caveat: "Ready to paste anywhere. Toggle 'Fill values' off if you want {{placeholders}} kept for prompt caching.",
+    tip: "1) Click Copy. 2) Paste the System Prompt into any voice AI platform or LLM (GPT, Gemini, Claude).",
   },
   {
     key: "dograh",
     label: "Dograh",
     filename: "dograh.json",
-    tip: "In Dograh: open Your Agents → Upload Agent Definition → upload this file. Attach any listed tools separately.",
+    badge: "DTO verified",
+    caveat: "Attach external tools separately in the Dograh editor — org-specific tool IDs aren't bundled.",
+    tip: "1) Click Download. 2) In Dograh open Your Agents → Upload Agent Definition and drop the .json file.",
   },
   {
     key: "vapi",
     label: "Vapi",
     filename: "vapi.json",
-    tip: "POST to https://api.vapi.ai/assistant with your private API key. Replace voiceId with your chosen voice.",
+    badge: "Needs voiceId",
+    caveat: "Replace REPLACE_WITH_VOICE_ID with a real 11labs voiceId and connect webhook URLs for any listed tools.",
+    tip: "1) Click Download or Copy. 2) POST to https://api.vapi.ai/assistant with your private API key.",
   },
   {
     key: "retell",
     label: "Retell",
     filename: "retell.json",
-    tip: "Create a Retell LLM with retell_llm, then link its llm_id inside the agent config.",
+    badge: "2-step import",
+    caveat: "Combined wrapper — don't upload the whole file directly. Create the Retell LLM with retell_llm first, then paste its llm_id into agent.",
+    tip: "1) Replace tool URLs inside retell_llm and create the Retell LLM. 2) Create the Agent using agent + your real voice_id and llm_id.",
   },
   {
     key: "retell_evals",
     label: "Retell Evals",
     filename: "retell-evals.json",
-    tip: "Upload directly into Retell AI → Simulation / Test Cases to verify prompt quality before going live.",
+    badge: "Direct upload",
+    caveat: "Plain JSON array matching Retell's Simulation Test Cases format.",
+    tip: "1) Click Download. 2) Upload directly in Retell AI → Simulation / Test Cases.",
   },
   {
     key: "livekit",
     label: "LiveKit",
     filename: "livekit.py",
-    tip: "Drop into your LiveKit Agents Python project, implement the @function_tool stubs, and run the worker.",
+    badge: "Needs tool code",
+    caveat: "Starter script: implement @function_tool bodies (currently NotImplementedError), fill {{placeholders}}, and set plugin API keys in .env.",
+    tip: "1) Drop into your LiveKit Agents project. 2) Install deepgram, openai & cartesia plugins, wire tool stubs, and run.",
   },
   {
     key: "pipecat",
     label: "Pipecat",
     filename: "pipecat.py",
-    tip: "Import SYSTEM_PROMPT, OPENING_LINE, and TOOLS. build_initial_messages() keeps placeholders separate for prefix caching.",
+    badge: "Starter module",
+    caveat: "Prompt + OpenAI-style TOOLS list only — wire your own STT, LLM, TTS pipeline and tool handlers.",
+    tip: "1) Import SYSTEM_PROMPT, OPENING_LINE & TOOLS. 2) Call build_initial_messages(values) for cache-friendly <call_context>.",
   },
 ];
 
@@ -597,7 +611,6 @@ function renderBuildingBlocks() {
     });
     grid.appendChild(card);
   }
-  renderPagination(totalPages);
 }
 
 function escapeHtml(str) {
@@ -641,12 +654,15 @@ function renderTabs() {
   const tabs = el("platform-tabs");
   tabs.innerHTML = "";
   for (const p of PLATFORMS) {
+    const wrap = document.createElement("span");
+    wrap.className = "tab-wrap";
     const btn = document.createElement("button");
     btn.type = "button";
     btn.role = "tab";
     btn.ariaSelected = state.activePlatform === p.key ? "true" : "false";
     btn.className = `tab-btn ${state.activePlatform === p.key ? "active" : ""}`;
     btn.textContent = p.label;
+    btn.title = `${p.badge}: ${p.caveat}`;
     btn.addEventListener("click", () => {
       state.activePlatform = p.key;
       renderTabs();
@@ -655,7 +671,12 @@ function renderTabs() {
         trackEvent("platform_tab", { agentId: state.activeAgent.id, platform: p.key });
       }
     });
-    tabs.appendChild(btn);
+    const tip = document.createElement("span");
+    tip.className = "tab-hover-tip";
+    tip.role = "tooltip";
+    tip.innerHTML = `<strong>${escapeHtml(p.badge)}</strong> — ${escapeHtml(p.caveat)}`;
+    wrap.append(btn, tip);
+    tabs.appendChild(wrap);
   }
 }
 
@@ -663,7 +684,10 @@ async function renderCode() {
   const agent = state.activeAgent;
   if (!agent) return;
   const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
-  el("import-tip").textContent = plat.tip;
+  el("import-tip").innerHTML = `
+    <div><strong>How to use:</strong> ${escapeHtml(plat.tip)}</div>
+    <div class="import-caveat"><strong>Note (${escapeHtml(plat.badge)}):</strong> ${escapeHtml(plat.caveat)}</div>
+  `;
   el("code-filename").textContent = `${agent.id}/${plat.filename}`;
   el("code-mode-label").textContent = state.fillVars
     ? "Previewing with sample values"
@@ -936,20 +960,35 @@ function wireEvents() {
 function renderLangSummary() {
   const summary = el("sub-lang-summary");
   const hidden = el("sub-languages");
+  const countEl = el("sub-lang-count");
   if (!summary || !hidden) return;
   const codes = [...state.selectedLanguages];
   hidden.value = codes.join(", ");
+  if (countEl) countEl.textContent = `${codes.length} selected`;
+  summary.innerHTML = "";
   if (codes.length === 0) {
     summary.innerHTML = `<span class="muted">Select one or more languages…</span>`;
     return;
   }
-  summary.innerHTML = codes
-    .map((code) => {
-      const opt = LANGUAGE_OPTIONS.find((l) => l.code === code);
-      const label = opt ? `${opt.label} (${code})` : code;
-      return `<span class="chip chip-accent">${escapeHtml(label)}</span>`;
-    })
-    .join("");
+  for (const code of codes) {
+    const opt = LANGUAGE_OPTIONS.find((l) => l.code === code);
+    const chip = document.createElement("span");
+    chip.className = "lang-chip";
+    chip.innerHTML = `<span>${escapeHtml(opt ? opt.label : code)}</span><span class="lang-chip-code">${escapeHtml(code)}</span>`;
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "lang-chip-remove";
+    rm.setAttribute("aria-label", `Remove ${opt ? opt.label : code}`);
+    rm.textContent = "×";
+    rm.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.selectedLanguages.delete(code);
+      renderLangSummary();
+      renderLangOptions(el("sub-lang-search")?.value || "");
+    });
+    chip.appendChild(rm);
+    summary.appendChild(chip);
+  }
 }
 
 function renderLangOptions(filter = "") {
@@ -957,27 +996,35 @@ function renderLangOptions(filter = "") {
   if (!list) return;
   const q = filter.trim().toLowerCase();
   list.innerHTML = "";
-  for (const opt of LANGUAGE_OPTIONS) {
-    if (q && !opt.label.toLowerCase().includes(q) && !opt.code.toLowerCase().includes(q)) {
-      continue;
-    }
+  const matches = LANGUAGE_OPTIONS.filter(
+    (opt) => !q || opt.label.toLowerCase().includes(q) || opt.code.toLowerCase().includes(q)
+  );
+  if (matches.length === 0) {
+    list.innerHTML = `<div class="lang-empty">No matching language for “${escapeHtml(filter)}”</div>`;
+    return;
+  }
+  for (const opt of matches) {
+    const isSelected = state.selectedLanguages.has(opt.code);
     const row = document.createElement("label");
-    row.className = "lang-option";
+    row.className = `lang-option${isSelected ? " selected" : ""}`;
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.value = opt.code;
-    checkbox.checked = state.selectedLanguages.has(opt.code);
+    checkbox.checked = isSelected;
     checkbox.addEventListener("change", () => {
       if (checkbox.checked) {
         state.selectedLanguages.add(opt.code);
       } else {
         state.selectedLanguages.delete(opt.code);
       }
+      row.classList.toggle("selected", checkbox.checked);
       renderLangSummary();
     });
     const text = document.createElement("span");
+    text.className = "lang-option-label";
     text.textContent = opt.label;
-    const codeEl = document.createElement("code");
+    const codeEl = document.createElement("span");
+    codeEl.className = "lang-option-code";
     codeEl.textContent = opt.code;
     row.append(checkbox, text, codeEl);
     list.appendChild(row);
@@ -989,7 +1036,14 @@ function initLanguageMultiSelect() {
   const menu = el("sub-lang-menu");
   const search = el("sub-lang-search");
   const root = el("sub-lang-select");
+  const clearBtn = el("sub-lang-clear");
+  const doneBtn = el("sub-lang-done");
   if (!trigger || !menu || !search || !root) return;
+
+  const closeMenu = () => {
+    menu.classList.add("hidden");
+    trigger.setAttribute("aria-expanded", "false");
+  };
 
   renderLangSummary();
   renderLangOptions();
@@ -1002,10 +1056,17 @@ function initLanguageMultiSelect() {
 
   search.addEventListener("input", () => renderLangOptions(search.value));
 
+  clearBtn?.addEventListener("click", () => {
+    state.selectedLanguages.clear();
+    renderLangSummary();
+    renderLangOptions(search.value);
+  });
+
+  doneBtn?.addEventListener("click", closeMenu);
+
   document.addEventListener("click", (e) => {
     if (!root.contains(e.target) && !menu.classList.contains("hidden")) {
-      menu.classList.add("hidden");
-      trigger.setAttribute("aria-expanded", "false");
+      closeMenu();
     }
   });
 }

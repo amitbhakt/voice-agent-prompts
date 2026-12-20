@@ -4,6 +4,8 @@ Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-e
 License: CC-BY-4.0
 """
 
+from __future__ import annotations
+
 OPENING_LINE = "Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?"
 
 SYSTEM_PROMPT = """You are {{agent_name}}, a polite property advisor assistant calling from {{brokerage_name}}.

@@ -135,7 +135,7 @@
         "type": "custom",
         "animated": true,
         "data": {
-          "label": "Confirmation details were read back clearly and ",
+          "label": "Confirmation details were read back clearly and",
           "condition": "Confirmation details were read back clearly and the caller acknowledged."
         }
       }

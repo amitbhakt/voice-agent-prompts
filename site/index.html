@@ -335,8 +335,20 @@
               <span class="multi-select-caret" aria-hidden="true">▾</span>
             </button>
             <div id="sub-lang-menu" class="multi-select-menu hidden" role="listbox" aria-multiselectable="true">
-              <input id="sub-lang-search" type="search" placeholder="Search languages…" autocomplete="off" />
+              <div class="multi-select-search-wrap">
+                <svg class="multi-select-search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M9 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm8 2-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <input id="sub-lang-search" type="search" placeholder="Search language or code (e.g. Hindi, es)…" autocomplete="off" />
+              </div>
               <div id="sub-lang-options" class="multi-select-options"></div>
+              <div class="multi-select-footer">
+                <span id="sub-lang-count" class="muted">1 selected</span>
+                <div class="multi-select-footer-actions">
+                  <button id="sub-lang-clear" class="link-btn" type="button">Clear</button>
+                  <button id="sub-lang-done" class="btn btn-primary btn-sm" type="button">Done</button>
+                </div>
+              </div>
             </div>
           </div>
           <input id="sub-languages" name="languages" type="hidden" value="en" />

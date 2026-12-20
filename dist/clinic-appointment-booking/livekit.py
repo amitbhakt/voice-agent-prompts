@@ -4,6 +4,8 @@ Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/health
 License: CC-BY-4.0
 """
 
+from __future__ import annotations
+
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession, function_tool

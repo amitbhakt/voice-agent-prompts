@@ -4,6 +4,8 @@ Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/health
 License: CC-BY-4.0
 """
 
+from __future__ import annotations
+
 OPENING_LINE = "Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?"
 
 SYSTEM_PROMPT = """You are the friendly front-desk voice assistant for {{clinic_name}}, supporting {{doctor_name}}.

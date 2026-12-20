@@ -56,6 +56,8 @@ Source: {agent.source_url}
 License: {agent.license}
 """
 
+from __future__ import annotations
+
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession{tool_import}
