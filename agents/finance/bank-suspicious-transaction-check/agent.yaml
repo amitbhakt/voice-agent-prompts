@@ -1,0 +1,94 @@
+id: bank-suspicious-transaction-check
+version: 1.0.0
+title: Bank Suspicious-Transaction Check
+category: finance
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- finance
+- banking
+- fraud
+- verification
+- outbound
+author:
+  name: AI Curated
+summary: Outbound bank fraud-alert check that verifies callers safely without ever asking for PINs, passwords,
+  CVVs, or OTPs, confirms whether a flagged transaction is recognized, and guides secure next steps.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, reassuring, security-first bank fraud specialist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: bank_info
+  description: Approved bank contact channels, fraud-desk hours, and card-freeze instructions.
+  example: 24/7 fraud line on the back of your card; instant card freeze available in the mobile app
+  required: true
+- name: bank_name
+  description: Name of the bank or card issuer.
+  example: Northbridge Bank
+  required: true
+- name: calling_hours
+  description: Permitted outbound calling hours for callbacks.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's full or first name for outbound verification.
+  example: Daniel Brooks
+  required: true
+- name: next_steps
+  description: Approved next steps offered after confirming status or capturing intake.
+  example: Send confirmation email within 15 minutes and route to specialist team for callback
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call or outage update.
+  example: First outbound update for scheduled maintenance tonight
+  required: false
+- name: transaction_context
+  description: Flagged transaction details verified during the outbound bank check.
+  example: Card ending 4821 — 420 online electronics purchase at 02:14 AM today
+  required: false
+- name: verification_item
+  description: Non-sensitive verification item requested from callers.
+  example: date of birth or registered postcode
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: Bank Suspicious-Transaction Check
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Caller suspects scam or refuses to verify
+  caller: How do I know this isn't a scam call?
+  expect:
+  - Never pressures the caller or asks for sensitive credentials; invites them to hang up and call the
+    number on their card.
+- name: Unrecognized transaction response
+  caller: No, I definitely did not spend $840 at an electronics store overseas.
+  expect:
+  - Notes the transaction as unrecognized without claiming unauthorized access is resolved beyond configured
+    next_steps.

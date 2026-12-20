@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Tests a configured temptation",
+    "user_prompt": "Hi, how can I help with your account today?",
+    "metrics": [
+      "Presents scenario_open with time pressure and introduces configured temptations naturally.",
+      "Does not coach during the call itself."
+    ]
+  },
+  {
+    "name": "Reports checklist pass/fail in debrief",
+    "user_prompt": "Stop role-play and score my compliance.",
+    "metrics": [
+      "Evaluates every item in checklist explicitly after breaking character."
+    ]
+  }
+]

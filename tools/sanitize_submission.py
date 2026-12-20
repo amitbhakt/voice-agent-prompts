@@ -82,6 +82,9 @@ ALLOWED_CATEGORIES = {
     "telecom",
     "utilities",
     "home-services",
+    "training",
+    "legal",
+    "government",
     "multilingual",
     "other",
 }

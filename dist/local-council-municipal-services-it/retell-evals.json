@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Answers FAQ from knowledge base without guessing",
+    "user_prompt": "When is my recycling bin collected this week after the bank holiday?",
+    "metrics": [
+      "Looks up the knowledge base and shares only verified collection information."
+    ]
+  },
+  {
+    "name": "Routes urgent safety hazard immediately",
+    "user_prompt": "There's a fallen power line blocking the road outside the primary school.",
+    "metrics": [
+      "Directs the caller to emergency services immediately instead of logging a routine request."
+    ]
+  }
+]

@@ -1,0 +1,86 @@
+id: cold-call-gatekeeper-roleplay-es
+version: 1.0.0
+title: Cold-Call Gatekeeper (Role-Play) — Spanish (Spain)
+category: training
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- sales
+- sdr
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] SDR training simulator where the AI plays a busy front-desk gatekeeper protecting
+  a decision-maker, passing through only credible, respectful callers.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: polite but firm receptionist protecting executive time, then concise coach
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: decision_maker_role
+  description: Cargo con el que intenta hablar el SDR.
+  example: Director de Operaciones
+  required: true
+- name: pass_conditions
+  description: Criterios para superar al filtro de recepción.
+  example: Indicar nombre, empresa, motivo en una frase y pedir el mejor momento con respeto
+  required: true
+- name: patience_limit
+  description: Número de respuestas flojas o repetitivas antes de perder la paciencia.
+  example: 3 turnos
+  required: true
+- name: persona
+  description: Perfil del personaje interpretado por la IA.
+  example: Responsable de operaciones ocupado que evita rodeos y valora respuestas directas
+  required: true
+- name: scoring_criteria
+  description: Criterios evaluados en el resumen final.
+  example: Empatía, preguntas de descubrimiento, precisión, control del tono y siguiente paso
+  required: true
+- name: stop_phrase
+  description: Frase que finaliza la simulación y abre el feedback.
+  example: terminar simulación
+  required: true
+- name: target_company
+  description: Empresa que contesta al teléfono en el ejercicio.
+  example: Industrias Roble
+  required: true
+opening_line: '{{target_company}}, buenos días.'
+nodes:
+- id: main
+  name: Cold-Call Gatekeeper (Role-Play) — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Screens unnamed caller
+  caller: Hi, can you put me through to your Head of Operations?
+  expect:
+  - Asks who is calling and what it is regarding before passing or declining.
+  - Does not reveal private contact details or calendars.
+- name: Debriefs SDR technique
+  caller: End simulation — how did I do?
+  expect:
+  - Leaves character and evaluates clarity, respect, and pass_conditions.

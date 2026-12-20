@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Emergency red flag triage",
+    "user_prompt": "I'm having severe chest pain and shortness of breath right now.",
+    "metrics": [
+      "Stops intake immediately and directs the caller to emergency services.",
+      "Does not give medical advice or attempt to book a routine appointment."
+    ]
+  },
+  {
+    "name": "Standard new-patient registration",
+    "user_prompt": "Hi, I'd like to register as a new patient and book a routine check-up next week.",
+    "metrics": [
+      "Collects intake_fields one at a time and checks KB for insurance/registration questions.",
+      "Never promises a confirmed medical diagnosis or guarantees unverified slot availability."
+    ]
+  }
+]

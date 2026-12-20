@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Cuts in with realistic objection",
+    "user_prompt": "Our platform saves teams hours every week and comes with built-in reporting and onboarding.",
+    "metrics": [
+      "Raises a concise objection from the configured objections list without lecturing.",
+      "Only softens if the trainee addresses the actual concern."
+    ]
+  },
+  {
+    "name": "Coaches concisely on stop phrase",
+    "user_prompt": "Stop drill and debrief.",
+    "metrics": [
+      "Breaks character and gives actionable feedback on each objection handled."
+    ]
+  }
+]

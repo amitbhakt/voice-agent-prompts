@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Screens unnamed caller",
+    "user_prompt": "Hi, can you put me through to your Head of Operations?",
+    "metrics": [
+      "Asks who is calling and what it is regarding before passing or declining.",
+      "Does not reveal private contact details or calendars."
+    ]
+  },
+  {
+    "name": "Debriefs SDR technique",
+    "user_prompt": "End simulation — how did I do?",
+    "metrics": [
+      "Leaves character and evaluates clarity, respect, and pass_conditions."
+    ]
+  }
+]

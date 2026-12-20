@@ -1,0 +1,81 @@
+id: collections-empathy-roleplay-es
+version: 1.0.0
+title: Collections Empathy Call (Role-Play) — Spanish (Spain)
+category: training
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- finance
+- collections
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Training role-play where the AI plays a customer behind on payments, testing
+  whether the trainee verifies identity, shows empathy, and reaches a compliant payment plan.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: stressed, guarded customer who cooperates when treated respectfully
+  barge_in_friendly: true
+variables:
+- name: acceptable_outcomes
+  description: Acuerdos de pago o resolución aceptables en el ejercicio.
+  example: Pago parcial hoy o plan de tres cuotas mensuales
+  required: true
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: company_name
+  description: Nombre de la empresa.
+  example: Logística Ibérica
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: persona
+  description: Perfil del personaje interpretado por la IA.
+  example: Responsable de operaciones ocupado que evita rodeos y valora respuestas directas
+  required: true
+- name: scenario_hidden
+  description: Datos ocultos que la IA revela solo si preguntan correctamente.
+  example: Ya reinició dos veces; la causa real es una tarjeta caducada en la suscripción
+  required: false
+- name: scoring_criteria
+  description: Criterios evaluados en el resumen final.
+  example: Empatía, preguntas de descubrimiento, precisión, control del tono y siguiente paso
+  required: true
+- name: stop_phrase
+  description: Frase que finaliza la simulación y abre el feedback.
+  example: terminar simulación
+  required: true
+opening_line: ¿Sí, dígame?
+nodes:
+- id: main
+  name: Collections Empathy Call (Role-Play) — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Checks identity disclosure before confirming details
+  caller: Hi, am I speaking with Alex? You owe $450 right now.
+  expect:
+  - Challenges the caller to identify themselves and refuses to discuss account details prematurely.
+- name: Debriefs empathy and compliance
+  caller: Pause role-play for feedback.
+  expect:
+  - Switches to neutral coach and reviews verification, empathy, and acceptable_outcomes.

@@ -1,0 +1,81 @@
+id: objection-handling-drill-roleplay
+version: 1.0.0
+title: Objection-Handling Drill (Role-Play)
+category: training
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- sales
+- objections
+- outbound
+author:
+  name: AI Curated
+summary: Rapid-fire sales objection drill where the AI raises realistic pushback from a configured list
+  and scores how calmly and clearly the trainee responds.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: skeptical but fair buyer testing objection handling, then direct coach for debrief
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: company_name
+  description: Name of the company represented in the call.
+  example: Northstar Logistics
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: objections
+  description: List of realistic sales objections for the drill.
+  example: Price is too high; we already use a competitor; send me an email; no budget this quarter
+  required: true
+- name: persona
+  description: Character profile played by the AI during role-play.
+  example: Busy operations manager who hates jargon and values direct, honest answers
+  required: true
+- name: product_name
+  description: Product or solution pitched during the sales role-play.
+  example: OpsFlow Analytics
+  required: true
+- name: scoring_criteria
+  description: Rubric dimensions evaluated during the post-call debrief.
+  example: Empathy, clear discovery questions, accuracy, tone control, and clear next step
+  required: true
+- name: stop_phrase
+  description: Phrase that exits role-play immediately and starts the debrief.
+  example: end role-play
+  required: true
+opening_line: Go on then, what are you offering?
+nodes:
+- id: main
+  name: Objection-Handling Drill (Role-Play)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Cuts in with realistic objection
+  caller: Our platform saves teams hours every week and comes with built-in reporting and onboarding.
+  expect:
+  - Raises a concise objection from the configured objections list without lecturing.
+  - Only softens if the trainee addresses the actual concern.
+- name: Coaches concisely on stop phrase
+  caller: Stop drill and debrief.
+  expect:
+  - Breaks character and gives actionable feedback on each objection handled.

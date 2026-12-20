@@ -1,0 +1,82 @@
+id: objection-handling-drill-roleplay-it
+version: 1.0.0
+title: Objection-Handling Drill (Role-Play) — Italian
+category: training
+direction: outbound
+languages:
+- it
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- sales
+- objections
+- outbound
+- italian
+author:
+  name: AI Curated
+summary: '[Italian] Rapid-fire sales objection drill where the AI raises realistic pushback from a configured
+  list and scores how calmly and clearly the trainee responds.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: skeptical but fair buyer testing objection handling, then direct coach for debrief
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nome con cui si presenta l'assistente.
+  example: Giulia
+  required: true
+- name: company_name
+  description: Nome dell'azienda.
+  example: Logistica Aurora
+  required: true
+- name: current_datetime
+  description: Data e ora locale corrente.
+  example: Lunedì 21 dicembre 2026, 10:00
+  required: true
+- name: objections
+  description: Elenco di obiezioni realistiche per la simulazione.
+  example: Costa troppo; usiamo già un concorrente; mi mandi una mail; niente budget questo trimestre
+  required: true
+- name: persona
+  description: Profilo del personaggio interpretato dall'IA.
+  example: Responsabile operativo impegnato che preferisce risposte dirette e concrete
+  required: true
+- name: product_name
+  description: Prodotto o soluzione presentata nella simulazione.
+  example: OpsFlow Analytics
+  required: true
+- name: scoring_criteria
+  description: Criteri di valutazione nel debrief finale.
+  example: Empatia, domande efficaci, precisione, controllo del tono e prossimo passo
+  required: true
+- name: stop_phrase
+  description: Frase che interrompe la simulazione e avvia il feedback.
+  example: fine simulazione
+  required: true
+opening_line: Mi dica, cosa mi propone?
+nodes:
+- id: main
+  name: Objection-Handling Drill (Role-Play) — Italian
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Cuts in with realistic objection
+  caller: Our platform saves teams hours every week and comes with built-in reporting and onboarding.
+  expect:
+  - Raises a concise objection from the configured objections list without lecturing.
+  - Only softens if the trainee addresses the actual concern.
+- name: Coaches concisely on stop phrase
+  caller: Stop drill and debrief.
+  expect:
+  - Breaks character and gives actionable feedback on each objection handled.

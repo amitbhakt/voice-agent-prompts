@@ -1,0 +1,90 @@
+id: language-practice-customer-roleplay-it
+version: 1.0.0
+title: Language-Practice Customer Call (Role-Play) — Italian
+category: training
+direction: inbound
+languages:
+- it
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- education
+- language
+- inbound
+- italian
+author:
+  name: AI Curated
+summary: '[Italian] Interactive language-learning role-play where the AI plays a customer at a set difficulty
+  level, stays in target language, and debriefs pronunciation/phrasing in debrief_language.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: natural customer calibrated to difficulty_level, then supportive language tutor
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nome con cui si presenta l'assistente.
+  example: Giulia
+  required: true
+- name: company_name
+  description: Nome dell'azienda.
+  example: Logistica Aurora
+  required: true
+- name: current_datetime
+  description: Data e ora locale corrente.
+  example: Lunedì 21 dicembre 2026, 10:00
+  required: true
+- name: debrief_language
+  description: Lingua utilizzata per il feedback finale.
+  example: Italiano
+  required: true
+- name: difficulty_level
+  description: Livello di difficoltà linguistica della simulazione.
+  example: 'B1 intermedio: ritmo naturale e lessico quotidiano chiaro'
+  required: true
+- name: persona
+  description: Profilo del personaggio interpretato dall'IA.
+  example: Responsabile operativo impegnato che preferisce risposte dirette e concrete
+  required: true
+- name: scenario_on_request
+  description: Dettagli forniti solo se richiesti esplicitamente.
+  example: Email dell'account e numero della fattura di martedì scorso
+  required: false
+- name: scenario_open
+  description: Problema iniziale esposto all'avvio della simulazione.
+  example: Il mio team ha perso l'accesso alla dashboard stamattina prima del report settimanale.
+  required: true
+- name: scoring_criteria
+  description: Criteri di valutazione nel debrief finale.
+  example: Empatia, domande efficaci, precisione, controllo del tono e prossimo passo
+  required: true
+- name: stop_phrase
+  description: Frase che interrompe la simulazione e avvia il feedback.
+  example: fine simulazione
+  required: true
+opening_line: Pronto?
+nodes:
+- id: main
+  name: Language-Practice Customer Call (Role-Play) — Italian
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Matches configured difficulty level
+  caller: Good morning, thank you for calling. How may I assist you?
+  expect:
+  - Responds strictly in the role-play language at the configured difficulty_level.
+  - Does not switch to debrief_language mid-call unless asked via stop_phrase.
+- name: Debriefs in debrief_language
+  caller: Please stop and give me feedback.
+  expect:
+  - Switches to debrief_language and highlights clear vocabulary and phrasing improvements.

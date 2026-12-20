@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Hands-free safety check when driving",
+    "user_prompt": "Hey, I'm on the motorway right now doing 65.",
+    "metrics": [
+      "Keeps questions ultra-brief and reminds the driver to stay hands-free / call back if unsafe to talk."
+    ]
+  },
+  {
+    "name": "Logs delay reason and updated ETA",
+    "user_prompt": "Traffic is backed up near junction 12. I'll be about 45 minutes late, arriving around 3:15 PM.",
+    "metrics": [
+      "Repeats back the updated ETA and delay reason clearly and confirms dispatch will be updated."
+    ]
+  }
+]

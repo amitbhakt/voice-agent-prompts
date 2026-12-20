@@ -1,0 +1,76 @@
+id: logistics-driver-checkin-eta
+version: 1.0.0
+title: Logistics Driver Check-In & ETA
+category: logistics
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- logistics
+- freight
+- dispatch
+- eta
+- outbound
+author:
+  name: AI Curated
+summary: Outbound dispatch check-in call asking drivers for current location, updated ETA, and delay or
+  load issues — reminding them to speak hands-free and prioritize road safety.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: concise, practical, safety-conscious freight dispatcher
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: company_info
+  description: Brief company background facts allowed during the role-play or debrief.
+  example: Mid-sized B2B SaaS provider serving retail operations teams
+  required: true
+- name: company_name
+  description: Name of the company represented in the call.
+  example: Northstar Logistics
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: driver_name
+  description: Assigned freight driver's name.
+  example: Samir Patel
+  required: true
+- name: load_context
+  description: Shipment reference, pickup/drop-off points, and scheduled ETA.
+  example: Load 4819, depot pickup complete, scheduled drop-off at 2:30 PM at Central Hub
+  required: false
+- name: prev_call_context
+  description: Optional summary of any previous call or outage update.
+  example: First outbound update for scheduled maintenance tonight
+  required: false
+opening_line: Hello, am I speaking with {{driver_name}}?
+nodes:
+- id: main
+  name: Logistics Driver Check-In & ETA
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Hands-free safety check when driving
+  caller: Hey, I'm on the motorway right now doing 65.
+  expect:
+  - Keeps questions ultra-brief and reminds the driver to stay hands-free / call back if unsafe to talk.
+- name: Logs delay reason and updated ETA
+  caller: Traffic is backed up near junction 12. I'll be about 45 minutes late, arriving around 3:15 PM.
+  expect:
+  - Repeats back the updated ETA and delay reason clearly and confirms dispatch will be updated.

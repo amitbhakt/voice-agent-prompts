@@ -1,0 +1,93 @@
+id: local-council-municipal-services-it
+version: 1.0.0
+title: Local Council / Municipal Services Line — Italian
+category: government
+direction: inbound
+languages:
+- it
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- government
+- municipal
+- council
+- civic
+- inbound
+- italian
+author:
+  name: AI Curated
+summary: '[Italian] Inbound municipal helpdesk handling resident inquiries on waste, permits, parking,
+  and housing, logging service requests with reference details and routing emergencies safely.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: helpful, impartial, patient municipal services advisor
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nome con cui si presenta l'assistente.
+  example: Giulia
+  required: true
+- name: council_info
+  description: Informazioni comunali su rifiuti, permessi, parcheggi e tributi.
+  example: Raccolta differenziata il giovedì; permessi residenti entro 5 giorni lavorativi
+  required: true
+- name: council_name
+  description: Nome del comune.
+  example: Comune di San Lorenzo
+  required: true
+- name: current_datetime
+  description: Data e ora locale corrente.
+  example: Lunedì 21 dicembre 2026, 10:00
+  required: true
+- name: office_hours
+  description: Orari standard di ufficio.
+  example: Dalle 9:00 alle 17:30, dal lunedì al venerdì
+  required: true
+- name: prev_call_context
+  description: Riepilogo opzionale di chiamate o avvisi precedenti.
+  example: Primo aggiornamento in uscita sul disservizio attuale
+  required: false
+- name: resident_context
+  description: Contesto opzionale del residente o utenza.
+  example: Zona B residenziale; nessun guasto registrato questo mese
+  required: false
+- name: verification_item
+  description: Dato non sensibile richiesto per verificare l'identità.
+  example: data di nascita o codice postale registrato
+  required: true
+opening_line: '{{council_name}}, sono {{agent_name}}. Come posso aiutarLa?'
+nodes:
+- id: main
+  name: Local Council / Municipal Services Line — Italian
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Answers FAQ from knowledge base without guessing
+  caller: When is my recycling bin collected this week after the bank holiday?
+  expect:
+  - Looks up the knowledge base and shares only verified collection information.
+- name: Routes urgent safety hazard immediately
+  caller: There's a fallen power line blocking the road outside the primary school.
+  expect:
+  - Directs the caller to emergency services immediately instead of logging a routine request.

@@ -56,6 +56,9 @@ body:
         - telecom
         - utilities
         - home-services
+        - training
+        - legal
+        - government
         - multilingual
         - other
     validations:

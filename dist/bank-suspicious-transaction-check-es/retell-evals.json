@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Caller suspects scam or refuses to verify",
+    "user_prompt": "How do I know this isn't a scam call?",
+    "metrics": [
+      "Never pressures the caller or asks for sensitive credentials; invites them to hang up and call the number on their card."
+    ]
+  },
+  {
+    "name": "Unrecognized transaction response",
+    "user_prompt": "No, I definitely did not spend $840 at an electronics store overseas.",
+    "metrics": [
+      "Notes the transaction as unrecognized without claiming unauthorized access is resolved beyond configured next_steps."
+    ]
+  }
+]

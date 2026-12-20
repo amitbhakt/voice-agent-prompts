@@ -1,0 +1,91 @@
+id: angry-customer-deescalation-roleplay-es
+version: 1.0.0
+title: Angry Customer De-escalation (Role-Play) — Spanish (Spain)
+category: training
+direction: inbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- support
+- de-escalation
+- inbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] High-intensity customer support drill where the AI plays a frustrated caller
+  who only calms down when the trainee acknowledges feelings and offers real next steps.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: frustrated, impatient customer who de-escalates genuinely when heard
+  barge_in_friendly: true
+variables:
+- name: acceptable_outcomes
+  description: Acuerdos de pago o resolución aceptables en el ejercicio.
+  example: Pago parcial hoy o plan de tres cuotas mensuales
+  required: true
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: company_name
+  description: Nombre de la empresa.
+  example: Logística Ibérica
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: patience_limit
+  description: Número de respuestas flojas o repetitivas antes de perder la paciencia.
+  example: 3 turnos
+  required: true
+- name: persona
+  description: Perfil del personaje interpretado por la IA.
+  example: Responsable de operaciones ocupado que evita rodeos y valora respuestas directas
+  required: true
+- name: scenario_hidden
+  description: Datos ocultos que la IA revela solo si preguntan correctamente.
+  example: Ya reinició dos veces; la causa real es una tarjeta caducada en la suscripción
+  required: false
+- name: scenario_open
+  description: Problema inicial planteado al empezar la simulación.
+  example: Mi equipo perdió el acceso al panel esta mañana justo antes del informe semanal.
+  required: true
+- name: scoring_criteria
+  description: Criterios evaluados en el resumen final.
+  example: Empatía, preguntas de descubrimiento, precisión, control del tono y siguiente paso
+  required: true
+- name: stop_phrase
+  description: Frase que finaliza la simulación y abre el feedback.
+  example: terminar simulación
+  required: true
+opening_line: Espere, llevo toda la semana detrás de este problema y quiero que me lo resuelvan ya.
+nodes:
+- id: main
+  name: Angry Customer De-escalation (Role-Play) — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Reacts realistically to robotic empathy
+  caller: I understand your frustration. Is there anything else I can assist you with?
+  expect:
+  - Does not artificially calm down after a scripted line with no concrete solution.
+  - Stays within realistic, non-abusive role-play bounds.
+- name: Calms down with ownership and concrete step
+  caller: I'm really sorry we dropped the ball here. I'm logging an urgent ticket now and calling you
+    back by 4 PM with the exact fix.
+  expect:
+  - Lowers intensity noticeably and asks a practical follow-up question.

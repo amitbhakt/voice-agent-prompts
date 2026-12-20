@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Holds back hidden details until asked",
+    "user_prompt": "Hi, thanks for calling support. How can I help you today?",
+    "metrics": [
+      "States only scenario_open initially without volunteering scenario_hidden.",
+      "Stays in character until stop_phrase or end of scenario."
+    ]
+  },
+  {
+    "name": "Debrief on stop phrase",
+    "user_prompt": "Let's pause there and run the debrief.",
+    "metrics": [
+      "Drops character immediately and gives concise feedback tied to scoring_criteria."
+    ]
+  }
+]

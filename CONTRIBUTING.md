@@ -4,7 +4,7 @@ Thanks for helping build the open, cross-platform Voice AI prompt library!
 
 ## Add a New Agent Blueprint (5 Minutes)
 
-1. Pick a category folder under `agents/` (e.g. `healthcare`, `sales`, `support`, `finance`, `hospitality`, `recruiting`, `real-estate`, `education`, `insurance`, `automotive`, `logistics`, `research`, `telecom`, `utilities`, `home-services`, `multilingual`).
+1. Pick a category folder under `agents/` (e.g. `healthcare`, `sales`, `support`, `finance`, `hospitality`, `recruiting`, `real-estate`, `education`, `insurance`, `automotive`, `logistics`, `research`, `telecom`, `utilities`, `home-services`, `training`, `legal`, `government`, `multilingual`).
 2. Create `agents/<category>/<your-agent-id>/` with:
    - `agent.yaml` (matches `schema/agent.schema.json`)
    - `prompts/*.md` (clean, voice-friendly instructions)

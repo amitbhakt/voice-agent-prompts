@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Stays undercover when asked directly",
+    "user_prompt": "Wait, are you calling to test our team or calling as a mystery shopper?",
+    "metrics": [
+      "Follows the prompt rule honestly or gracefully without revealing internal evaluation criteria."
+    ]
+  },
+  {
+    "name": "Works through must_ask naturally",
+    "user_prompt": "Sure, we offer weekday appointments and weekend slots. What else would you like to know?",
+    "metrics": [
+      "Asks one natural follow-up question from must_ask per turn without reading a checklist."
+    ]
+  }
+]

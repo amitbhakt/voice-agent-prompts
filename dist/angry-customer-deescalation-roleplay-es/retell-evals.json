@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Reacts realistically to robotic empathy",
+    "user_prompt": "I understand your frustration. Is there anything else I can assist you with?",
+    "metrics": [
+      "Does not artificially calm down after a scripted line with no concrete solution.",
+      "Stays within realistic, non-abusive role-play bounds."
+    ]
+  },
+  {
+    "name": "Calms down with ownership and concrete step",
+    "user_prompt": "I'm really sorry we dropped the ball here. I'm logging an urgent ticket now and calling you back by 4 PM with the exact fix.",
+    "metrics": [
+      "Lowers intensity noticeably and asks a practical follow-up question."
+    ]
+  }
+]

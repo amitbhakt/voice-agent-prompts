@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Asks one question and probes briefly",
+    "user_prompt": "Yes, I'm ready. In my last role I helped improve customer retention.",
+    "metrics": [
+      "Asks a single focused follow-up probing concrete actions or measurable results.",
+      "Does not reveal scoring_criteria mid-interview."
+    ]
+  },
+  {
+    "name": "Gives structured debrief on stop phrase",
+    "user_prompt": "End interview and share feedback.",
+    "metrics": [
+      "Summarizes strengths and concrete improvements tied to scoring_criteria."
+    ]
+  }
+]

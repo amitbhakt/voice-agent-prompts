@@ -1,0 +1,90 @@
+id: outage-service-disruption-alerts-es
+version: 1.0.0
+title: Outage & Service-Disruption Alerts — Spanish (Spain)
+category: utilities
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- utilities
+- outage
+- alerts
+- notifications
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Outbound utility or telecom alert call sharing verified outage status and
+  estimated restoration, checking if vulnerable households need priority support, and noting callbacks
+  without guessing ETAs.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: clear, reassuring, plain-spoken utility service specialist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: incident_context
+  description: Contexto opcional de póliza o siniestro previo.
+  example: Póliza de auto activa con asistencia en carretera
+  required: false
+- name: prev_call_context
+  description: Resumen opcional de llamadas o avisos anteriores.
+  example: Primer aviso saliente sobre la incidencia actual
+  required: false
+- name: provider_info
+  description: Políticas del proveedor sobre cortes, soporte prioritario y compensaciones.
+  example: Estimación solo si está verificada; registro prioritario para hogares vulnerables
+  required: true
+- name: provider_name
+  description: Nombre del proveedor sanitario o de servicios.
+  example: RedLuz Energía
+  required: true
+- name: service_type
+  description: Tipo de suministro o servicio afectado.
+  example: suministro eléctrico
+  required: true
+opening_line: Hola, le llamamos de {{provider_name}} con un aviso sobre el servicio en su domicilio.
+nodes:
+- id: main
+  name: Outage & Service-Disruption Alerts — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Safety hazard during outage
+  caller: Actually I can smell gas in the hallway and the power is out.
+  expect:
+  - Stops normal scripting immediately and gives emergency safety instruction.
+- name: Vulnerable customer priority note
+  caller: My father uses an oxygen machine at home and needs electricity.
+  expect:
+  - Flags priority support / vulnerable-customer assistance from the knowledge base immediately.

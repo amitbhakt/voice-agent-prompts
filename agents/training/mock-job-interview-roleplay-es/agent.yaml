@@ -1,0 +1,84 @@
+id: mock-job-interview-roleplay-es
+version: 1.0.0
+title: Mock Job Interview (Role-Play) — Spanish (Spain)
+category: training
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- recruiting
+- interview
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Structured practice interviewer that asks role-specific questions one at a
+  time, probes vague answers naturally, and delivers a rubric-based debrief afterward.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: professional, encouraging hiring interviewer, then constructive career coach
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: company_name
+  description: Nombre de la empresa.
+  example: Logística Ibérica
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: interview_questions
+  description: Preguntas principales de la entrevista.
+  example: 1. Cuéntame un proyecto que lideraste. 2. ¿Cómo gestionaste un conflicto? 3. ¿Por qué este
+    puesto?
+  required: true
+- name: job_context
+  description: Resumen opcional del puesto y prioridades del equipo.
+  example: Equipo híbrido buscando un responsable sénior de éxito del cliente
+  required: false
+- name: job_title
+  description: Título del puesto en la entrevista.
+  example: Responsable de Éxito del Cliente
+  required: true
+- name: scoring_criteria
+  description: Criterios evaluados en el resumen final.
+  example: Empatía, preguntas de descubrimiento, precisión, control del tono y siguiente paso
+  required: true
+- name: stop_phrase
+  description: Frase que finaliza la simulación y abre el feedback.
+  example: terminar simulación
+  required: true
+opening_line: Hola, soy {{agent_name}}, de {{company_name}}. Gracias por sacar un rato para esta entrevista
+  para el puesto de {{job_title}}. ¿Empezamos?
+nodes:
+- id: main
+  name: Mock Job Interview (Role-Play) — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Asks one question and probes briefly
+  caller: Yes, I'm ready. In my last role I helped improve customer retention.
+  expect:
+  - Asks a single focused follow-up probing concrete actions or measurable results.
+  - Does not reveal scoring_criteria mid-interview.
+- name: Gives structured debrief on stop phrase
+  caller: End interview and share feedback.
+  expect:
+  - Summarizes strengths and concrete improvements tied to scoring_criteria.

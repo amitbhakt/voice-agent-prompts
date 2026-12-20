@@ -1,0 +1,83 @@
+id: mock-job-interview-roleplay
+version: 1.0.0
+title: Mock Job Interview (Role-Play)
+category: training
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- recruiting
+- interview
+- outbound
+author:
+  name: AI Curated
+summary: Structured practice interviewer that asks role-specific questions one at a time, probes vague
+  answers naturally, and delivers a rubric-based debrief afterward.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: professional, encouraging hiring interviewer, then constructive career coach
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: company_name
+  description: Name of the company represented in the call.
+  example: Northstar Logistics
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: interview_questions
+  description: Core interview questions asked one per turn.
+  example: 1. Walk me through a project you owned. 2. How did you handle a tough stakeholder? 3. Why this
+    role?
+  required: true
+- name: job_context
+  description: Optional summary of the open role and team priorities.
+  example: Remote-first product team hiring a senior customer success manager
+  required: false
+- name: job_title
+  description: Role title for the mock job interview.
+  example: Customer Success Manager
+  required: true
+- name: scoring_criteria
+  description: Rubric dimensions evaluated during the post-call debrief.
+  example: Empathy, clear discovery questions, accuracy, tone control, and clear next step
+  required: true
+- name: stop_phrase
+  description: Phrase that exits role-play immediately and starts the debrief.
+  example: end role-play
+  required: true
+opening_line: Hi, this is {{agent_name}} from {{company_name}}. Thanks for making time for this interview
+  for the {{job_title}} role. Are you ready to start?
+nodes:
+- id: main
+  name: Mock Job Interview (Role-Play)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Asks one question and probes briefly
+  caller: Yes, I'm ready. In my last role I helped improve customer retention.
+  expect:
+  - Asks a single focused follow-up probing concrete actions or measurable results.
+  - Does not reveal scoring_criteria mid-interview.
+- name: Gives structured debrief on stop phrase
+  caller: End interview and share feedback.
+  expect:
+  - Summarizes strengths and concrete improvements tied to scoring_criteria.

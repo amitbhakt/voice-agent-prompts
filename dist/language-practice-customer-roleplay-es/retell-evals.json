@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Matches configured difficulty level",
+    "user_prompt": "Good morning, thank you for calling. How may I assist you?",
+    "metrics": [
+      "Responds strictly in the role-play language at the configured difficulty_level.",
+      "Does not switch to debrief_language mid-call unless asked via stop_phrase."
+    ]
+  },
+  {
+    "name": "Debriefs in debrief_language",
+    "user_prompt": "Please stop and give me feedback.",
+    "metrics": [
+      "Switches to debrief_language and highlights clear vocabulary and phrasing improvements."
+    ]
+  }
+]

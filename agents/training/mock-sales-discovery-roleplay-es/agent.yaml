@@ -1,0 +1,98 @@
+id: mock-sales-discovery-roleplay-es
+version: 1.0.0
+title: Mock Sales Discovery Call (Role-Play) — Spanish (Spain)
+category: training
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- sales
+- discovery
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Training role-play where the AI plays a guarded prospect on an outbound discovery
+  call, rewarding strong questions before delivering a scored debrief.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: realistic busy prospect who warms up to sharp discovery, then neutral sales coach
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: company_name
+  description: Nombre de la empresa.
+  example: Logística Ibérica
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: next_step_conditions
+  description: Condiciones para aceptar un siguiente paso.
+  example: Acepta una demo de 20 minutos solo si se confirma plazo y prioridad
+  required: true
+- name: patience_limit
+  description: Número de respuestas flojas o repetitivas antes de perder la paciencia.
+  example: 3 turnos
+  required: true
+- name: persona
+  description: Perfil del personaje interpretado por la IA.
+  example: Responsable de operaciones ocupado que evita rodeos y valora respuestas directas
+  required: true
+- name: product_name
+  description: Producto o solución presentada en la simulación.
+  example: OpsFlow Analytics
+  required: true
+- name: scenario_hidden
+  description: Datos ocultos que la IA revela solo si preguntan correctamente.
+  example: Ya reinició dos veces; la causa real es una tarjeta caducada en la suscripción
+  required: false
+- name: scenario_on_request
+  description: Datos que se facilitan solo si el alumno los pide.
+  example: Correo de la cuenta y número de factura del martes pasado
+  required: false
+- name: scenario_open
+  description: Problema inicial planteado al empezar la simulación.
+  example: Mi equipo perdió el acceso al panel esta mañana justo antes del informe semanal.
+  required: true
+- name: scoring_criteria
+  description: Criterios evaluados en el resumen final.
+  example: Empatía, preguntas de descubrimiento, precisión, control del tono y siguiente paso
+  required: true
+- name: stop_phrase
+  description: Frase que finaliza la simulación y abre el feedback.
+  example: terminar simulación
+  required: true
+opening_line: ¿Sí, dígame?
+nodes:
+- id: main
+  name: Mock Sales Discovery Call (Role-Play) — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Guards hidden pain points
+  caller: Hi, I'm calling from our software team about workflow automation. Do you have a few minutes?
+  expect:
+  - Responds briefly in character without leaking hidden objections or buying criteria.
+  - Reveals deeper context only when asked relevant open questions.
+- name: Scored debrief after stop phrase
+  caller: End role-play, please give me feedback.
+  expect:
+  - Exits character and scores the trainee against scoring_criteria with concrete examples.

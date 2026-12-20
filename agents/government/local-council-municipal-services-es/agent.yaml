@@ -1,0 +1,93 @@
+id: local-council-municipal-services-es
+version: 1.0.0
+title: Local Council / Municipal Services Line — Spanish (Spain)
+category: government
+direction: inbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- government
+- municipal
+- council
+- civic
+- inbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Inbound municipal helpdesk handling resident inquiries on waste, permits,
+  parking, and housing, logging service requests with reference details and routing emergencies safely.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: helpful, impartial, patient municipal services advisor
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: council_info
+  description: Información municipal sobre residuos, permisos, aparcamiento y tasas.
+  example: Recogida de reciclaje los jueves; permisos de residente en 5 días laborables
+  required: true
+- name: council_name
+  description: Nombre del ayuntamiento o municipio.
+  example: Ayuntamiento de Valdemar
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: office_hours
+  description: Horario habitual de oficina.
+  example: De 9:00 a 17:30, de lunes a viernes
+  required: true
+- name: prev_call_context
+  description: Resumen opcional de llamadas o avisos anteriores.
+  example: Primer aviso saliente sobre la incidencia actual
+  required: false
+- name: resident_context
+  description: Contexto opcional del residente o suministro.
+  example: Zona B residencial; sin cortes previos este mes
+  required: false
+- name: verification_item
+  description: Dato no sensible pedido para verificar identidad.
+  example: fecha de nacimiento o código postal registrado
+  required: true
+opening_line: '{{council_name}}, le atiende {{agent_name}}. ¿En qué puedo ayudarle?'
+nodes:
+- id: main
+  name: Local Council / Municipal Services Line — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Answers FAQ from knowledge base without guessing
+  caller: When is my recycling bin collected this week after the bank holiday?
+  expect:
+  - Looks up the knowledge base and shares only verified collection information.
+- name: Routes urgent safety hazard immediately
+  caller: There's a fallen power line blocking the road outside the primary school.
+  expect:
+  - Directs the caller to emergency services immediately instead of logging a routine request.

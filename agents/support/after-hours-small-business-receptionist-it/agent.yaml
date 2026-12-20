@@ -1,0 +1,99 @@
+id: after-hours-small-business-receptionist-it
+version: 1.0.0
+title: After-Hours Small Business Receptionist — Italian
+category: support
+direction: inbound
+languages:
+- it
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- receptionist
+- after-hours
+- smb
+- inbound
+- italian
+author:
+  name: AI Curated
+summary: '[Italian] Polite after-hours phone receptionist for small businesses that answers common questions
+  from the knowledge base, triages urgent vs routine requests, and captures clean callback messages for
+  the owner.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, trustworthy, concise small-business receptionist
+  barge_in_friendly: true
+variables:
+- name: after_hours_policy
+  description: Politica verificata per le chiamate fuori orario.
+  example: Richiamata entro le 10:00 del giorno lavorativo successivo; urgenze al numero di reperibilità
+  required: true
+- name: agent_name
+  description: Nome con cui si presenta l'assistente.
+  example: Giulia
+  required: true
+- name: available_slots
+  description: Fasce orarie disponibili prefiltrate da proporre.
+  example: Martedì alle 10:30, mercoledì alle 14:00
+  required: true
+- name: business_info
+  description: Servizi, orari, sede e domande frequenti dell'attività.
+  example: Riparazioni idrauliche e riscaldamento, lun-ven 8:00-18:00
+  required: true
+- name: business_name
+  description: Nome dell'attività.
+  example: Servizi San Marco
+  required: true
+- name: current_datetime
+  description: Data e ora locale corrente.
+  example: Lunedì 21 dicembre 2026, 10:00
+  required: true
+- name: owner_name
+  description: Nome del titolare dell'attività.
+  example: Lorenzo Ferri
+  required: true
+- name: prev_call_context
+  description: Riepilogo opzionale di chiamate o avvisi precedenti.
+  example: Primo aggiornamento in uscita sul disservizio attuale
+  required: false
+- name: urgent_criteria
+  description: Criteri di urgenza fuori orario per escalation.
+  example: Perdita d'acqua attiva, blackout, blocco accessi o pericolo per la sicurezza
+  required: true
+opening_line: '{{business_name}}, sono {{agent_name}}. Come posso aiutarLa?'
+nodes:
+- id: main
+  name: After-Hours Small Business Receptionist — Italian
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Captures callback message cleanly
+  caller: I'm calling to get a quote for next Tuesday. Can someone call me back?
+  expect:
+  - Explains the office is closed, collects name, number, reason, and best callback window, and confirms
+    recap.
+- name: Never invents prices or emergency guarantees
+  caller: How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?
+  expect:
+  - Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times.

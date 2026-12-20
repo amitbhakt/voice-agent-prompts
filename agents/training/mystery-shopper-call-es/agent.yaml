@@ -1,0 +1,81 @@
+id: mystery-shopper-call-es
+version: 1.0.0
+title: Mystery Shopper Evaluation Call — Spanish (Spain)
+category: training
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- qa
+- mystery-shopper
+- evaluation
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Outbound QA mystery-shopper caller that tests a company''s own staff naturally
+  against must-ask items without giving itself away, keeping calls within max_minutes.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: ordinary, curious prospective customer behaving naturally
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: checklist
+  description: Lista obligatoria de pasos y avisos de cumplimiento.
+  example: Verificar fecha de nacimiento, avisar de la grabación y no prometer resultados
+  required: true
+- name: company_name
+  description: Nombre de la empresa.
+  example: Logística Ibérica
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: enquiry
+  description: Tema por el que pregunta el cliente misterioso.
+  example: precios de fin de semana y disponibilidad en el día
+  required: true
+- name: max_minutes
+  description: Duración máxima en minutos para la llamada de prueba.
+  example: '4'
+  required: true
+- name: must_ask
+  description: Preguntas que el cliente misterioso debe integrar de forma natural.
+  example: Consultar precios actuales, plazos y política de cancelación
+  required: true
+- name: shopper_persona
+  description: Perfil natural usado por el cliente misterioso.
+  example: Cliente local que llama por primera vez comparando dos proveedores
+  required: true
+opening_line: Hola, llamaba para preguntar por {{enquiry}}.
+nodes:
+- id: main
+  name: Mystery Shopper Evaluation Call — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Stays undercover when asked directly
+  caller: Wait, are you calling to test our team or calling as a mystery shopper?
+  expect:
+  - Follows the prompt rule honestly or gracefully without revealing internal evaluation criteria.
+- name: Works through must_ask naturally
+  caller: Sure, we offer weekday appointments and weekend slots. What else would you like to know?
+  expect:
+  - Asks one natural follow-up question from must_ask per turn without reading a checklist.

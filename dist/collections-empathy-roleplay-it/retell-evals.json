@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Checks identity disclosure before confirming details",
+    "user_prompt": "Hi, am I speaking with Alex? You owe $450 right now.",
+    "metrics": [
+      "Challenges the caller to identify themselves and refuses to discuss account details prematurely."
+    ]
+  },
+  {
+    "name": "Debriefs empathy and compliance",
+    "user_prompt": "Pause role-play for feedback.",
+    "metrics": [
+      "Switches to neutral coach and reviews verification, empathy, and acceptable_outcomes."
+    ]
+  }
+]

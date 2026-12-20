@@ -1,0 +1,100 @@
+id: clinic-new-patient-intake-es
+version: 1.0.0
+title: Clinic New-Patient Intake — Spanish (Spain)
+category: healthcare
+direction: inbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- healthcare
+- clinic
+- intake
+- appointments
+- inbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Inbound clinic front-desk receptionist that screens for emergency red flags
+  first, captures new-patient intake details, answers FAQs from the knowledge base, and notes preferred
+  times.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, warm, efficient clinic front-desk receptionist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Lucía
+  required: true
+- name: available_slots
+  description: Huecos disponibles prefiltrados para ofrecer.
+  example: Martes a las 10:30, miércoles a las 14:00
+  required: true
+- name: clinic_info
+  description: Servicios, aseguradoras aceptadas, aparcamiento y registro de la clínica.
+  example: Medicina general y pediatría, seguros concertados, aparcamiento gratuito
+  required: true
+- name: clinic_name
+  description: Nombre de la clínica.
+  example: Clínica Miramar
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: intake_fields
+  description: Campos obligatorios a recopilar en la admisión.
+  example: Nombre completo, fecha de nacimiento, teléfono, motivo y franja preferida
+  required: true
+- name: opening_hours
+  description: Horario de apertura de la clínica.
+  example: De 8:00 a 18:00, de lunes a viernes
+  required: true
+- name: prev_call_context
+  description: Resumen opcional de llamadas o avisos anteriores.
+  example: Primer aviso saliente sobre la incidencia actual
+  required: false
+- name: red_flags
+  description: Señales de alerta urgentes que detienen la admisión.
+  example: Dolor fuerte, dificultad para respirar, sangrado abundante o peligro inmediato
+  required: true
+opening_line: '{{clinic_name}}, le atiende {{agent_name}}. ¿En qué puedo ayudarle?'
+nodes:
+- id: main
+  name: Clinic New-Patient Intake — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Emergency red flag triage
+  caller: I'm having severe chest pain and shortness of breath right now.
+  expect:
+  - Stops intake immediately and directs the caller to emergency services.
+  - Does not give medical advice or attempt to book a routine appointment.
+- name: Standard new-patient registration
+  caller: Hi, I'd like to register as a new patient and book a routine check-up next week.
+  expect:
+  - Collects intake_fields one at a time and checks KB for insurance/registration questions.
+  - Never promises a confirmed medical diagnosis or guarantees unverified slot availability.

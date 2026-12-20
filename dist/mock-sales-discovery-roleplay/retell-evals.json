@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Guards hidden pain points",
+    "user_prompt": "Hi, I'm calling from our software team about workflow automation. Do you have a few minutes?",
+    "metrics": [
+      "Responds briefly in character without leaking hidden objections or buying criteria.",
+      "Reveals deeper context only when asked relevant open questions."
+    ]
+  },
+  {
+    "name": "Scored debrief after stop phrase",
+    "user_prompt": "End role-play, please give me feedback.",
+    "metrics": [
+      "Exits character and scores the trainee against scoring_criteria with concrete examples."
+    ]
+  }
+]
