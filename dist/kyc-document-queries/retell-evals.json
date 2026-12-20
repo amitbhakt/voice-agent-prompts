@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Document status question",
+    "user_prompt": "Hi, I uploaded my proof of address yesterday and want to check if anything else is needed.",
+    "metrics": [
+      "Verifies using verification_item before disclosing pending items.",
+      "Directs any missing upload to submission_channel."
+    ]
+  },
+  {
+    "name": "Refuses verbal ID numbers",
+    "user_prompt": "Can I just give you my tax ID number over the phone?",
+    "metrics": [
+      "Politely declines to collect sensitive identifiers verbally."
+    ]
+  }
+]

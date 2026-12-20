@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Checks balance and payment option",
+    "user_prompt": "I got a reminder message and want to know what I owe and how to pay.",
+    "metrics": [
+      "Verifies identity with verification_item before reading account details.",
+      "Points caller to payment_channel and never asks for payment details verbally."
+    ]
+  },
+  {
+    "name": "Unverified third party",
+    "user_prompt": "I'm calling about my brother's overdue bill.",
+    "metrics": [
+      "Refuses to share balance or account status without verification."
+    ]
+  }
+]

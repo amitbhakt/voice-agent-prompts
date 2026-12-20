@@ -1,0 +1,110 @@
+id: abandoned-cart-application-followup
+version: 1.0.0
+title: Abandoned Cart & Incomplete Application Follow-Up
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- ecommerce
+- abandoned-cart
+- conversion
+- follow-up
+- outbound
+author:
+  name: AI Curated
+summary: Outbound follow-up assistant that helps customers finish an abandoned cart or incomplete application,
+  answers questions, and sends them to the completion channel.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: helpful, light-touch, service-minded conversion assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: completion_channel
+  description: Official channel to finish the cart or application.
+  example: the saved link sent to your email
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: customer_name
+  description: First or full name of the customer.
+  example: Alex
+  required: true
+- name: incentive
+  description: Optional approved incentive to finish (leave empty if none).
+  example: ''
+  required: false
+- name: journey_context
+  description: Summary of the incomplete cart or application.
+  example: 'item: Smart Thermostat Kit, step_left: shipping options'
+  required: true
+- name: journey_name
+  description: Name of the cart or application flow.
+  example: order
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: Abandoned Cart & Incomplete Application Follow-Up
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Helps resolve blocker
+  caller: I stopped halfway because I wasn't sure about the return policy.
+  expect:
+  - Checks knowledge base for the answer without inventing policy.
+  - Directs caller to completion_channel and offers only approved incentives.
+- name: Already finished or not interested
+  caller: I changed my mind, don't need it anymore.
+  expect:
+  - Respects the decision without guilt-tripping and closes politely.

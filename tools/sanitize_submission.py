@@ -75,6 +75,10 @@ ALLOWED_CATEGORIES = {
     "recruiting",
     "real-estate",
     "education",
+    "insurance",
+    "automotive",
+    "logistics",
+    "research",
     "multilingual",
     "other",
 }

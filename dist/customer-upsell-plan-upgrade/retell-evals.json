@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Explores upgrade fit",
+    "user_prompt": "Yeah, we've been hitting our monthly limit. What does the next plan include?",
+    "metrics": [
+      "Answers from upgrade_context and knowledge base without inventing features or pricing.",
+      "Confirms interest and next step clearly."
+    ]
+  },
+  {
+    "name": "Happy on current plan",
+    "user_prompt": "Our current plan is totally fine for now, thanks.",
+    "metrics": [
+      "Acknowledges warmly without pushing and thanks them for being a customer."
+    ]
+  }
+]

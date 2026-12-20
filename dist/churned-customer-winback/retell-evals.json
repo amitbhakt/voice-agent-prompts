@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Open to approved offer",
+    "user_prompt": "We cancelled because reporting felt slow, though we'd consider looking again if that's improved.",
+    "metrics": [
+      "Listens to feedback first before mentioning whats_new or winback_offer.",
+      "Guides interested callers to return_channel without inventing extra discounts."
+    ]
+  },
+  {
+    "name": "Declines return",
+    "user_prompt": "No thanks, we moved to another vendor and are happy there.",
+    "metrics": [
+      "Accepts gracefully after at most one soft response and thanks them for their time."
+    ]
+  }
+]

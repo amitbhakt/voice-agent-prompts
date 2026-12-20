@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Inbound quote request",
+    "user_prompt": "Hi, I'd like to get a quote for comprehensive car insurance.",
+    "metrics": [
+      "Walks through intake questions one turn at a time.",
+      "Arranges a follow-up with a specialist during agent_hours."
+    ]
+  },
+  {
+    "name": "Coverage guarantee asked",
+    "user_prompt": "Will this definitely cover flood damage?",
+    "metrics": [
+      "Checks knowledge base or defers to the licensed specialist without guaranteeing coverage."
+    ]
+  }
+]

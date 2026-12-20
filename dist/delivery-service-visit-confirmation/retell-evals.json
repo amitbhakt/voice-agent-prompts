@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Confirms visit and prep",
+    "user_prompt": "Yes, I'll be home tomorrow morning. Is there anything I need to clear first?",
+    "metrics": [
+      "Confirms slot accurately from visit_context.",
+      "Shares prep_requirements clearly and recaps the appointment."
+    ]
+  },
+  {
+    "name": "Needs to reschedule",
+    "user_prompt": "Something came up, I won't be home tomorrow.",
+    "metrics": [
+      "Offers only valid slots from reschedule_slots and confirms the new window."
+    ]
+  }
+]

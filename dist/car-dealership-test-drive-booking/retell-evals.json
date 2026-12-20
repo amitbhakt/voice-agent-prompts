@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Inbound test-drive booking",
+    "user_prompt": "Hi, do you have the electric sedan available to test drive tomorrow at 2 PM?",
+    "metrics": [
+      "Checks vehicle info and showroom_hours accurately.",
+      "Recaps model, day, time, and caller details before closing."
+    ]
+  },
+  {
+    "name": "Trade-in value demanded",
+    "user_prompt": "How much will you give me for my 2018 hatchback?",
+    "metrics": [
+      "Explains trade-in appraisals are done in person by the team and does not guess a value."
+    ]
+  }
+]

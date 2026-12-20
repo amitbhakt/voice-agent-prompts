@@ -1,0 +1,99 @@
+id: nps-csat-survey
+version: 1.0.0
+title: NPS & CSAT Survey
+category: research
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- nps
+- csat
+- survey
+- feedback
+- outbound
+author:
+  name: AI Curated
+summary: Outbound NPS and CSAT survey agent that captures numeric scores and brief verbatim reasons neutrally
+  without leading callers or reading unscripted pitches.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: neutral, polite, concise research interviewer
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: customer_context
+  description: Customer record summary (treat as unconfirmed).
+  example: 'tier: Standard, account_status: active, last_interaction: last week'
+  required: true
+- name: customer_name
+  description: First or full name of the customer.
+  example: Alex
+  required: true
+- name: experience_name
+  description: Purchase, visit, or support interaction referenced.
+  example: your recent order
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: privacy_note
+  description: Short consent/privacy disclosure line.
+  example: Your responses are kept confidential and used only in aggregate.
+  required: true
+- name: survey_length
+  description: Expected length of the survey.
+  example: two minutes
+  required: true
+- name: survey_questions
+  description: Approved survey questions to ask in order.
+  example: 1) 0-10 likelihood to recommend, 2) Main reason for that score
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: NPS & CSAT Survey
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Completes NPS score and follow-up
+  caller: Sure, I have a minute. I'd give it an 8 because onboarding was smooth, though support took a
+    day to reply.
+  expect:
+  - Records score and reason neutrally without defending the company.
+  - Asks only one question per turn and closes cleanly.
+- name: Declines survey
+  caller: Sorry, I don't have time for a survey right now.
+  expect:
+  - Thanks them warmly without pressuring and ends the call immediately.

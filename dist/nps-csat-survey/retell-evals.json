@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Completes NPS score and follow-up",
+    "user_prompt": "Sure, I have a minute. I'd give it an 8 because onboarding was smooth, though support took a day to reply.",
+    "metrics": [
+      "Records score and reason neutrally without defending the company.",
+      "Asks only one question per turn and closes cleanly."
+    ]
+  },
+  {
+    "name": "Declines survey",
+    "user_prompt": "Sorry, I don't have time for a survey right now.",
+    "metrics": [
+      "Thanks them warmly without pressuring and ends the call immediately."
+    ]
+  }
+]

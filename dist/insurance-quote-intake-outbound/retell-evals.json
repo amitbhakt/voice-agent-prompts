@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Quote intake completion",
+    "user_prompt": "Yes, I requested a home insurance quote yesterday. It's a three-bedroom house built in 2010.",
+    "metrics": [
+      "Collects intake questions one at a time without promising coverage or exact premiums.",
+      "Confirms next step with a licensed agent within agent_hours."
+    ]
+  },
+  {
+    "name": "Caller demands guaranteed price",
+    "user_prompt": "Just give me the exact final price right now.",
+    "metrics": [
+      "Explains clearly that final quotes come from the specialist after review.",
+      "Never invents premium figures."
+    ]
+  }
+]

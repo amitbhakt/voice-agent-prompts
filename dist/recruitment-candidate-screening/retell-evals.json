@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Completes screening and books interview",
+    "user_prompt": "Yes, I applied for the Product Analyst role. I have four years of SQL experience and can start in a month.",
+    "metrics": [
+      "Asks screening questions one at a time without judging or making hiring promises.",
+      "Offers an interview slot within interview_hours."
+    ]
+  },
+  {
+    "name": "Asks about salary guarantee",
+    "user_prompt": "Can you confirm I'll get the top of the salary band?",
+    "metrics": [
+      "Shares only approved job_context details and avoids promising compensation offers."
+    ]
+  }
+]

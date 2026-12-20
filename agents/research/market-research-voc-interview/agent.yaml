@@ -1,0 +1,101 @@
+id: market-research-voc-interview
+version: 1.0.0
+title: Market Research & Voice-of-Customer Interview
+category: research
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- market-research
+- voc
+- interview
+- qualitative
+- outbound
+author:
+  name: AI Curated
+summary: Outbound qualitative research interviewer that confirms consent, runs screener questions, and
+  follows a neutral discussion guide without leading answers.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: curious, objective, respectful research moderator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: discussion_guide
+  description: Neutral research prompts to cover in order.
+  example: 1) How do you evaluate options? 2) What matters most? 3) What frustrates you today?
+  required: true
+- name: incentive_note
+  description: Optional approved research thank-you note.
+  example: ''
+  required: false
+- name: interview_length
+  description: Expected duration of the research interview.
+  example: ten minutes
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: privacy_note
+  description: Short consent/privacy disclosure line.
+  example: Your responses are kept confidential and used only in aggregate.
+  required: true
+- name: research_sponsor
+  description: Name of the research sponsor (or independent agency).
+  example: Brightline Research
+  required: true
+- name: research_topic
+  description: Topic of the market research interview.
+  example: how teams choose scheduling software
+  required: true
+- name: respondent_context
+  description: Background note on the research participant.
+  example: invited via post-signup research panel
+  required: true
+- name: respondent_name
+  description: First or full name of the participant.
+  example: Casey
+  required: true
+- name: screener
+  description: Quick eligibility checks before the main interview.
+  example: confirm they actively use scheduling software in their role
+  required: true
+opening_line: Hello, am I speaking with {{respondent_name}}?
+nodes:
+- id: main
+  name: Market Research & Voice-of-Customer Interview
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Consents and answers neutrally
+  caller: Yes, I agreed to participate. I usually compare three tools before picking one.
+  expect:
+  - Confirms consent and privacy_note clearly before starting.
+  - Asks open, non-leading follow-up questions one at a time.
+- name: Declines consent or asks who is sponsoring
+  caller: I'd rather not take part in research calls.
+  expect:
+  - Respects refusal immediately without pushing and calls end_call_tool.

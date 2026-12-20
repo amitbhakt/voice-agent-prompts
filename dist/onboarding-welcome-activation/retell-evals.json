@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Books setup walkthrough",
+    "user_prompt": "Yes, I signed up yesterday but haven't connected my calendar yet. A quick walkthrough would help.",
+    "metrics": [
+      "Shares clear next step from activation_steps.",
+      "Offers a session slot within session_hours and confirms details."
+    ]
+  },
+  {
+    "name": "Technical bug reported",
+    "user_prompt": "I tried signing in and it keeps throwing an error.",
+    "metrics": [
+      "Acknowledges the issue empathetically without guessing technical fixes.",
+      "Notes it for support follow-up and confirms best contact."
+    ]
+  }
+]

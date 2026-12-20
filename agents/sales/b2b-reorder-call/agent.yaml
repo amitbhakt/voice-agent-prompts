@@ -1,0 +1,114 @@
+id: b2b-reorder-call
+version: 1.0.0
+title: B2B Reorder Call (Supplier to Business)
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- b2b
+- wholesale
+- reorder
+- supply-chain
+- outbound
+author:
+  name: AI Curated
+summary: Outbound wholesale reorder assistant that confirms repeat business orders, mentions relevant
+  stock items or offers, and reads back quantities before closing.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: efficient, dependable, friendly account order specialist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: business_name
+  description: Name of the business customer.
+  example: Harbor Cafe
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: delivery_info
+  description: Standard delivery days, cut-offs, and fees.
+  example: Next-day delivery on orders confirmed before 4:00 PM. Free delivery over 250 dollars.
+  required: true
+- name: offers
+  description: Approved current promotions (leave empty if none).
+  example: ''
+  required: false
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: product_category
+  description: Product category supplied to the business.
+  example: cafe supplies
+  required: true
+- name: suggested_items
+  description: Optional suggested restock or add-on items.
+  example: ''
+  required: false
+- name: supplier_name
+  description: Name of the wholesale supplier.
+  example: Beacon Supply Co
+  required: true
+- name: usual_order
+  description: Typical repeat order summary.
+  example: 8 bags house espresso beans, 2 cases oat milk
+  required: true
+opening_line: Hello, am I speaking with {{business_name}}?
+nodes:
+- id: main
+  name: B2B Reorder Call (Supplier to Business)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Confirms repeat order
+  caller: Hi! Yes, we need our usual order again, plus two extra boxes of napkins.
+  expect:
+  - Confirms every item, quantity, and delivery detail clearly in a recap.
+  - Mentions only verified offers and delivery windows.
+- name: Not ready to reorder
+  caller: We're still fully stocked this week, call back next Thursday.
+  expect:
+  - Notes callback request politely and ends call without pressure.

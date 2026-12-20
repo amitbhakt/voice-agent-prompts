@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Confirms scheduled slot",
+    "user_prompt": "Yes, I'll be there tomorrow at ten. Can you remind me of the location?",
+    "metrics": [
+      "Confirms details accurately from booking_context and recaps clearly."
+    ]
+  },
+  {
+    "name": "Requests reschedule",
+    "user_prompt": "I have a conflict tomorrow morning, is there another time?",
+    "metrics": [
+      "Offers only valid slots from alternative_slots and confirms the chosen option."
+    ]
+  }
+]

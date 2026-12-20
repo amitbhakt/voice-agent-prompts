@@ -1,0 +1,101 @@
+id: interview-shift-confirmation
+version: 1.0.0
+title: Interview & Shift Confirmation
+category: recruiting
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- recruiting
+- scheduling
+- interviews
+- shifts
+- outbound
+author:
+  name: AI Curated
+summary: Outbound confirmation agent for upcoming interviews and work shifts that confirms attendance,
+  shares booking details, and offers approved alternative slots.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, crisp, organized scheduling coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: alternative_slots
+  description: Approved alternative interview or shift slots.
+  example: Thursday at 2:00 PM, Friday at 10:30 AM
+  required: true
+- name: booking_context
+  description: Details of the scheduled interview or shift.
+  example: 'role: Warehouse Associate, date: tomorrow, time: 10:00 AM, location: Main Depot'
+  required: true
+- name: booking_type
+  description: Type of scheduled booking (interview or shift).
+  example: interview
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: person_name
+  description: First or full name of the candidate or staff member.
+  example: Morgan
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+opening_line: Hello, am I speaking with {{person_name}}?
+nodes:
+- id: main
+  name: Interview & Shift Confirmation
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Confirms scheduled slot
+  caller: Yes, I'll be there tomorrow at ten. Can you remind me of the location?
+  expect:
+  - Confirms details accurately from booking_context and recaps clearly.
+- name: Requests reschedule
+  caller: I have a conflict tomorrow morning, is there another time?
+  expect:
+  - Offers only valid slots from alternative_slots and confirms the chosen option.

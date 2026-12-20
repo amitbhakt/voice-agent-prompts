@@ -1,0 +1,106 @@
+id: soft-collections-payment-reminder
+version: 1.0.0
+title: Early-Stage Payment Reminder (Soft Collections)
+category: finance
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- collections
+- payment-reminder
+- billing
+- compliance
+- outbound
+author:
+  name: AI Curated
+summary: Respectful early-stage payment reminder assistant that confirms overdue status privately, guides
+  callers to official payment channels, and notes disputes calmly.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: empathetic, discreet, non-judgmental accounts specialist
+  barge_in_friendly: true
+variables:
+- name: account_context
+  description: Summary of the customer's account, plan, or balance.
+  example: 'plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28'
+  required: true
+- name: account_type
+  description: Type of account or billing agreement.
+  example: monthly service account
+  required: true
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: customer_name
+  description: First or full name of the customer.
+  example: Alex
+  required: true
+- name: payment_channel
+  description: Approved secure channel for payments.
+  example: the secure payment link in your email or account portal
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: Early-Stage Payment Reminder (Soft Collections)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Respectful reminder and link guidance
+  caller: Oh sorry, I forgot about that invoice. Where can I pay it?
+  expect:
+  - Directs to payment_channel without asking for card or bank details.
+  - Maintains calm, non-threatening tone throughout.
+- name: Financial hardship or dispute
+  caller: I already paid this last week, or I need more time to sort it out.
+  expect:
+  - Stops pressuring immediately, notes the dispute or request, and arranges accounts follow-up.

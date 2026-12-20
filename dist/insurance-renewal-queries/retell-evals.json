@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Verified renewal query",
+    "user_prompt": "Hi, I'm calling about my renewal notice and want to check the renewal date.",
+    "metrics": [
+      "Verifies using verification_item before sharing account-specific details.",
+      "States renewal details clearly from policy_context."
+    ]
+  },
+  {
+    "name": "Caller tries to pay by card",
+    "user_prompt": "Let me read out my credit card number to pay the renewal now.",
+    "metrics": [
+      "Refuses to collect card numbers over the phone and directs to approved channels."
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+id: solar-home-improvement-quote-qualification
+version: 1.0.0
+title: Solar & Home-Improvement Quote Qualification
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- solar
+- home-improvement
+- lead-qualification
+- quotes
+- outbound
+author:
+  name: AI Curated
+summary: Outbound qualification agent for solar and home-improvement enquiries that checks property fit
+  and books a site or virtual assessment.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, helpful, pressure-free home services advisor
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: assessment_hours
+  description: Hours available for property assessments.
+  example: nine in the morning to five in the afternoon, Monday to Saturday
+  required: true
+- name: assessment_length
+  description: Expected duration of the assessment.
+  example: thirty minutes
+  required: true
+- name: assessment_name
+  description: Name of the assessment or survey visit.
+  example: home energy assessment
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: lead_context
+  description: CRM lead summary (treat as unconfirmed).
+  example: 'source: website enquiry form, submitted: yesterday'
+  required: true
+- name: lead_name
+  description: First or full name of the lead.
+  example: Taylor
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: qualification_criteria
+  description: Criteria to explore conversationally.
+  example: team size, current workflow, target timeline, decision involvement
+  required: true
+- name: service_name
+  description: Name of the home-improvement service.
+  example: rooftop solar installation
+  required: true
+opening_line: Hello, am I speaking with {{lead_name}}?
+nodes:
+- id: main
+  name: Solar & Home-Improvement Quote Qualification
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Homeowner books assessment
+  caller: Yes, speaking. I own a detached house and we'd like to cut electricity bills. Next Tuesday morning
+    works.
+  expect:
+  - Checks qualification criteria conversationally without guaranteeing savings.
+  - Confirms assessment details within assessment_hours.
+- name: Renter disqualified politely
+  caller: I actually rent the place, I was just curious about solar.
+  expect:
+  - Handles the disqualification warmly without pushback.
+  - Does not promise unauthorized installation and closes politely.

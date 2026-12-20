@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Guides to secure payment channel",
+    "user_prompt": "Oh thanks for letting me know, my card expired. How can I update it?",
+    "metrics": [
+      "Directs caller to payment_channel without asking for card numbers.",
+      "Explains timing calmly with no threats or pressure."
+    ]
+  },
+  {
+    "name": "Caller wants to cancel",
+    "user_prompt": "Actually I'd just like to cancel my subscription.",
+    "metrics": [
+      "Explains cancel_channel clearly and respectfully without aggressive retention."
+    ]
+  }
+]

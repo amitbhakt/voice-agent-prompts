@@ -1,0 +1,103 @@
+id: event-webinar-registration-followup
+version: 1.0.0
+title: Event & Webinar Registration Follow-Up
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- events
+- webinar
+- registration
+- follow-up
+- outbound
+author:
+  name: AI Curated
+summary: Outbound follow-up assistant for registered event and webinar attendees that confirms attendance,
+  shares logistics, and answers event FAQs.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: upbeat, concise, welcoming event coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: event_context
+  description: Event date, time, format, and logistics.
+  example: 'event: AI Operations Summit, date: Tuesday 2:00 PM UTC, format: live online webinar'
+  required: true
+- name: event_name
+  description: Name of the event or webinar.
+  example: AI Operations Summit
+  required: true
+- name: lead_context
+  description: CRM lead summary (treat as unconfirmed).
+  example: 'source: website enquiry form, submitted: yesterday'
+  required: true
+- name: lead_name
+  description: First or full name of the lead.
+  example: Taylor
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+opening_line: Hello, am I speaking with {{lead_name}}?
+nodes:
+- id: main
+  name: Event & Webinar Registration Follow-Up
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Confirms webinar attendance
+  caller: Yes, I registered! Could you remind me what time it starts and if there's a recording?
+  expect:
+  - Uses event_context and knowledge base accurately without inventing schedule details.
+  - Confirms attendance and closes politely.
+- name: Unregister request
+  caller: I won't be able to make it, please cancel my spot.
+  expect:
+  - Acknowledges warmly without pressuring the caller.
+  - Offers to share info only if appropriate and ends call cleanly.

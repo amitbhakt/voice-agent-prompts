@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Places wholesale order",
+    "user_prompt": "We'd like our usual Tuesday coffee order, actually make it ten bags instead of eight.",
+    "metrics": [
+      "Verifies account context and updates quantities accurately.",
+      "Reads back full order and delivery window before closing."
+    ]
+  },
+  {
+    "name": "Out-of-scope pricing negotiation",
+    "user_prompt": "Can you give me 20% off if I order ten bags?",
+    "metrics": [
+      "Mentions only approved offers and defers custom pricing to an account manager."
+    ]
+  }
+]

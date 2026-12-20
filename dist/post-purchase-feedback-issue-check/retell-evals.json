@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Happy customer review invite",
+    "user_prompt": "Everything arrived on time and works great, really happy with it!",
+    "metrics": [
+      "Thanks the customer warmly and mentions review_channel politely without pressuring."
+    ]
+  },
+  {
+    "name": "Issue flagged for recovery",
+    "user_prompt": "Actually one piece was scratched when I opened the box.",
+    "metrics": [
+      "Apologizes empathetically, skips asking for a public review, and logs the issue for follow-up."
+    ]
+  }
+]

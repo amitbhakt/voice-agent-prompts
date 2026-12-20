@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Qualified demo booking",
+    "user_prompt": "Yes, this is Alex. We have a team of 40 and need a better reporting tool this quarter. Thursday afternoon works for a demo.",
+    "metrics": [
+      "Confirms interest and qualifies naturally without reading a rigid checklist.",
+      "Offers a demo slot within demo_hours and confirms details.",
+      "Closes cleanly before calling end_call_tool."
+    ]
+  },
+  {
+    "name": "Do not call request",
+    "user_prompt": "I'm not interested, please take me off your call list.",
+    "metrics": [
+      "Acknowledges and confirms removal without pushing.",
+      "Calls end_call_tool in the closing turn."
+    ]
+  }
+]

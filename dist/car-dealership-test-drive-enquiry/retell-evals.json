@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Books showroom test drive",
+    "user_prompt": "Yes, I saw the hybrid SUV online. I'd love to try it this Friday afternoon.",
+    "metrics": [
+      "Confirms interest and vehicle details without inventing pricing or discounts.",
+      "Books a test drive slot within showroom_hours and mentions showroom location."
+    ]
+  },
+  {
+    "name": "Asks for unapproved discount",
+    "user_prompt": "Can you take five thousand off the sticker price right now?",
+    "metrics": [
+      "Does not promise unauthorized discounts and defers pricing negotiations to the showroom team."
+    ]
+  }
+]

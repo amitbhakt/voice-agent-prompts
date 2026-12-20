@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Homeowner books assessment",
+    "user_prompt": "Yes, speaking. I own a detached house and we'd like to cut electricity bills. Next Tuesday morning works.",
+    "metrics": [
+      "Checks qualification criteria conversationally without guaranteeing savings.",
+      "Confirms assessment details within assessment_hours."
+    ]
+  },
+  {
+    "name": "Renter disqualified politely",
+    "user_prompt": "I actually rent the place, I was just curious about solar.",
+    "metrics": [
+      "Handles the disqualification warmly without pushback.",
+      "Does not promise unauthorized installation and closes politely."
+    ]
+  }
+]

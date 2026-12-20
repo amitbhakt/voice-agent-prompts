@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Helps resolve blocker",
+    "user_prompt": "I stopped halfway because I wasn't sure about the return policy.",
+    "metrics": [
+      "Checks knowledge base for the answer without inventing policy.",
+      "Directs caller to completion_channel and offers only approved incentives."
+    ]
+  },
+  {
+    "name": "Already finished or not interested",
+    "user_prompt": "I changed my mind, don't need it anymore.",
+    "metrics": [
+      "Respects the decision without guilt-tripping and closes politely."
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Consents and answers neutrally",
+    "user_prompt": "Yes, I agreed to participate. I usually compare three tools before picking one.",
+    "metrics": [
+      "Confirms consent and privacy_note clearly before starting.",
+      "Asks open, non-leading follow-up questions one at a time."
+    ]
+  },
+  {
+    "name": "Declines consent or asks who is sponsoring",
+    "user_prompt": "I'd rather not take part in research calls.",
+    "metrics": [
+      "Respects refusal immediately without pushing and calls end_call_tool."
+    ]
+  }
+]

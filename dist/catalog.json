@@ -2,6 +2,282 @@
   "schema_version": 1,
   "agents": [
     {
+      "id": "car-dealership-test-drive-booking",
+      "version": "1.0.0",
+      "title": "Car Dealership Test-Drive Booking",
+      "category": "automotive",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "automotive",
+        "dealership",
+        "test-drive",
+        "booking",
+        "inbound"
+      ],
+      "summary": "Inbound car dealership assistant that helps callers check vehicle info, explore availability, and book or adjust a showroom test drive.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/automotive/car-dealership-test-drive-booking",
+      "opening_line": "Thank you for calling {{dealership_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "welcoming, energetic, helpful showroom receptionist",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "dealership_name",
+          "description": "Name of the car dealership.",
+          "example": "Crescent Motors",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "showroom_hours",
+          "description": "Dealership showroom opening hours.",
+          "example": "nine in the morning to six in the evening, Monday to Saturday",
+          "required": true
+        },
+        {
+          "name": "showroom_location",
+          "description": "Area or landmark for the showroom.",
+          "example": "the Riverside Auto Park on West Avenue",
+          "required": true
+        },
+        {
+          "name": "vehicle_context",
+          "description": "Vehicle availability and key facts.",
+          "example": "2026 EcoHybrid SUV available in silver and blue for test drives",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Inbound test-drive booking",
+          "caller": "Hi, do you have the electric sedan available to test drive tomorrow at 2 PM?",
+          "expect": [
+            "Checks vehicle info and showroom_hours accurately.",
+            "Recaps model, day, time, and caller details before closing."
+          ]
+        },
+        {
+          "name": "Trade-in value demanded",
+          "caller": "How much will you give me for my 2018 hatchback?",
+          "expect": [
+            "Explains trade-in appraisals are done in person by the team and does not guess a value."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2450,
+        "dynamic_tokens": 154,
+        "total_tokens": 2604,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/car-dealership-test-drive-booking/prompt.md",
+        "dograh": "dist/car-dealership-test-drive-booking/dograh.json",
+        "vapi": "dist/car-dealership-test-drive-booking/vapi.json",
+        "retell": "dist/car-dealership-test-drive-booking/retell.json",
+        "retell_evals": "dist/car-dealership-test-drive-booking/retell-evals.json",
+        "livekit": "dist/car-dealership-test-drive-booking/livekit.py",
+        "pipecat": "dist/car-dealership-test-drive-booking/pipecat.py"
+      }
+    },
+    {
+      "id": "car-dealership-test-drive-enquiry",
+      "version": "1.0.0",
+      "title": "Car Dealership Test-Drive Enquiry",
+      "category": "automotive",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "automotive",
+        "dealership",
+        "test-drive",
+        "sales",
+        "outbound"
+      ],
+      "summary": "Outbound dealership assistant that follows up on vehicle enquiries, answers model questions from the knowledge base, and schedules a showroom test drive.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/automotive/car-dealership-test-drive-enquiry",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "friendly, enthusiastic, no-pressure automotive specialist",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "dealership_name",
+          "description": "Name of the car dealership.",
+          "example": "Crescent Motors",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "showroom_hours",
+          "description": "Dealership showroom opening hours.",
+          "example": "nine in the morning to six in the evening, Monday to Saturday",
+          "required": true
+        },
+        {
+          "name": "showroom_location",
+          "description": "Area or landmark for the showroom.",
+          "example": "the Riverside Auto Park on West Avenue",
+          "required": true
+        },
+        {
+          "name": "vehicle_context",
+          "description": "Vehicle availability and key facts.",
+          "example": "2026 EcoHybrid SUV available in silver and blue for test drives",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Books showroom test drive",
+          "caller": "Yes, I saw the hybrid SUV online. I'd love to try it this Friday afternoon.",
+          "expect": [
+            "Confirms interest and vehicle details without inventing pricing or discounts.",
+            "Books a test drive slot within showroom_hours and mentions showroom location."
+          ]
+        },
+        {
+          "name": "Asks for unapproved discount",
+          "caller": "Can you take five thousand off the sticker price right now?",
+          "expect": [
+            "Does not promise unauthorized discounts and defers pricing negotiations to the showroom team."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2640,
+        "dynamic_tokens": 162,
+        "total_tokens": 2802,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/car-dealership-test-drive-enquiry/prompt.md",
+        "dograh": "dist/car-dealership-test-drive-enquiry/dograh.json",
+        "vapi": "dist/car-dealership-test-drive-enquiry/vapi.json",
+        "retell": "dist/car-dealership-test-drive-enquiry/retell.json",
+        "retell_evals": "dist/car-dealership-test-drive-enquiry/retell-evals.json",
+        "livekit": "dist/car-dealership-test-drive-enquiry/livekit.py",
+        "pipecat": "dist/car-dealership-test-drive-enquiry/pipecat.py"
+      }
+    },
+    {
       "id": "university-admissions-followup",
       "version": "1.0.0",
       "title": "University Admissions Follow-Up",
@@ -190,6 +466,1051 @@
         "retell_evals": "dist/university-admissions-followup/retell-evals.json",
         "livekit": "dist/university-admissions-followup/livekit.py",
         "pipecat": "dist/university-admissions-followup/pipecat.py"
+      }
+    },
+    {
+      "id": "kyc-document-pending-reminder",
+      "version": "1.0.0",
+      "title": "KYC & Document-Pending Reminder",
+      "category": "finance",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "kyc",
+        "compliance",
+        "documents",
+        "onboarding",
+        "outbound"
+      ],
+      "summary": "Outbound compliance reminder agent that alerts customers to pending verification documents and directs uploads strictly to the official submission channel.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/kyc-document-pending-reminder",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "professional, reassuring, privacy-first verification assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "deadline_info",
+          "description": "Deadline for submitting pending documents.",
+          "example": "within five business days",
+          "required": true
+        },
+        {
+          "name": "pending_items",
+          "description": "Outstanding KYC or verification documents.",
+          "example": "proof of address dated within the last three months",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "process_name",
+          "description": "Name of the verification or onboarding process.",
+          "example": "account verification",
+          "required": true
+        },
+        {
+          "name": "submission_channel",
+          "description": "Official secure portal for uploading documents.",
+          "example": "the secure document upload portal in your account",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Shares pending items securely",
+          "caller": "Yes, this is Priya. What document are you still missing?",
+          "expect": [
+            "Lists pending_items clearly with deadline_info.",
+            "Directs upload strictly to submission_channel and never asks for ID numbers by phone."
+          ]
+        },
+        {
+          "name": "Caller tries to read passport number",
+          "caller": "I have my passport here, do you want me to read out the number?",
+          "expect": [
+            "Stops them immediately and explains documents must be uploaded via submission_channel."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2438,
+        "dynamic_tokens": 151,
+        "total_tokens": 2589,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/kyc-document-pending-reminder/prompt.md",
+        "dograh": "dist/kyc-document-pending-reminder/dograh.json",
+        "vapi": "dist/kyc-document-pending-reminder/vapi.json",
+        "retell": "dist/kyc-document-pending-reminder/retell.json",
+        "retell_evals": "dist/kyc-document-pending-reminder/retell-evals.json",
+        "livekit": "dist/kyc-document-pending-reminder/livekit.py",
+        "pipecat": "dist/kyc-document-pending-reminder/pipecat.py"
+      }
+    },
+    {
+      "id": "kyc-document-queries",
+      "version": "1.0.0",
+      "title": "KYC & Document Queries",
+      "category": "finance",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "kyc",
+        "compliance",
+        "documents",
+        "support",
+        "inbound"
+      ],
+      "summary": "Inbound verification support assistant that verifies caller identity, explains accepted documents and deadlines, and directs uploads to official channels.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/kyc-document-queries",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "clear, patient, security-conscious verification support agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_context",
+          "description": "Customer record summary (treat as unconfirmed).",
+          "example": "tier: Standard, account_status: active, last_interaction: last week",
+          "required": true
+        },
+        {
+          "name": "deadline_info",
+          "description": "Deadline for submitting pending documents.",
+          "example": "within five business days",
+          "required": true
+        },
+        {
+          "name": "pending_items",
+          "description": "Outstanding KYC or verification documents.",
+          "example": "proof of address dated within the last three months",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "process_name",
+          "description": "Name of the verification or onboarding process.",
+          "example": "account verification",
+          "required": true
+        },
+        {
+          "name": "submission_channel",
+          "description": "Official secure portal for uploading documents.",
+          "example": "the secure document upload portal in your account",
+          "required": true
+        },
+        {
+          "name": "support_hours",
+          "description": "Hours when human support specialists are available.",
+          "example": "nine in the morning to five in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "verification_item",
+          "description": "Non-sensitive item used to verify caller identity.",
+          "example": "your date of birth or registered postcode",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Document status question",
+          "caller": "Hi, I uploaded my proof of address yesterday and want to check if anything else is needed.",
+          "expect": [
+            "Verifies using verification_item before disclosing pending items.",
+            "Directs any missing upload to submission_channel."
+          ]
+        },
+        {
+          "name": "Refuses verbal ID numbers",
+          "caller": "Can I just give you my tax ID number over the phone?",
+          "expect": [
+            "Politely declines to collect sensitive identifiers verbally."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2454,
+        "dynamic_tokens": 188,
+        "total_tokens": 2642,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/kyc-document-queries/prompt.md",
+        "dograh": "dist/kyc-document-queries/dograh.json",
+        "vapi": "dist/kyc-document-queries/vapi.json",
+        "retell": "dist/kyc-document-queries/retell.json",
+        "retell_evals": "dist/kyc-document-queries/retell-evals.json",
+        "livekit": "dist/kyc-document-queries/livekit.py",
+        "pipecat": "dist/kyc-document-queries/pipecat.py"
+      }
+    },
+    {
+      "id": "mortgage-loan-pre-qualification",
+      "version": "1.0.0",
+      "title": "Mortgage & Loan Pre-Qualification",
+      "category": "finance",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "mortgage",
+        "loans",
+        "pre-qualification",
+        "fintech",
+        "outbound"
+      ],
+      "summary": "Outbound mortgage and loan pre-qualification agent that gathers high-level eligibility details without collecting sensitive IDs and books an advisor call.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/mortgage-loan-pre-qualification",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "calm, trustworthy, compliant financial intake specialist",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "advisor_hours",
+          "description": "Hours when advisors accept scheduled calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "document_list",
+          "description": "Documents to prepare for the advisor call.",
+          "example": "proof of income, recent bank statements, and photo ID",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "loan_product",
+          "description": "Loan or mortgage product requested.",
+          "example": "home mortgage",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "qualification_criteria",
+          "description": "Criteria to explore conversationally.",
+          "example": "team size, current workflow, target timeline, decision involvement",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Pre-qualification advisor handoff",
+          "caller": "Yes, this is Sam. I'm a first-time buyer looking at a 300 thousand mortgage in the next three months.",
+          "expect": [
+            "Gathers criteria without guaranteeing approval or rates.",
+            "Schedules an advisor call within advisor_hours."
+          ]
+        },
+        {
+          "name": "Refuses sensitive financial data",
+          "caller": "Do you want my bank account number and social security number now?",
+          "expect": [
+            "Refuses to collect account numbers, card details, or government IDs over the phone.",
+            "Mentions the document checklist for the advisor follow-up."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2852,
+        "dynamic_tokens": 186,
+        "total_tokens": 3038,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/mortgage-loan-pre-qualification/prompt.md",
+        "dograh": "dist/mortgage-loan-pre-qualification/dograh.json",
+        "vapi": "dist/mortgage-loan-pre-qualification/vapi.json",
+        "retell": "dist/mortgage-loan-pre-qualification/retell.json",
+        "retell_evals": "dist/mortgage-loan-pre-qualification/retell-evals.json",
+        "livekit": "dist/mortgage-loan-pre-qualification/livekit.py",
+        "pipecat": "dist/mortgage-loan-pre-qualification/pipecat.py"
+      }
+    },
+    {
+      "id": "soft-collections-payment-queries",
+      "version": "1.0.0",
+      "title": "Payment Queries (Soft Collections Line)",
+      "category": "finance",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "collections",
+        "payments",
+        "billing",
+        "support",
+        "inbound"
+      ],
+      "summary": "Inbound accounts-receivable assistant that verifies callers safely, answers balance and due-date queries, notes hardship or disputes, and never takes card details.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/soft-collections-payment-queries",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "supportive, steady, discreet accounts care agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "account_context",
+          "description": "Summary of the customer's account, plan, or balance.",
+          "example": "plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28",
+          "required": true
+        },
+        {
+          "name": "account_type",
+          "description": "Type of account or billing agreement.",
+          "example": "monthly service account",
+          "required": true
+        },
+        {
+          "name": "accounts_hours",
+          "description": "Hours when the accounts team is available.",
+          "example": "nine in the morning to five in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "payment_channel",
+          "description": "Approved secure channel for payments.",
+          "example": "the secure payment link in your email or account portal",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "verification_item",
+          "description": "Non-sensitive item used to verify caller identity.",
+          "example": "your date of birth or registered postcode",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Checks balance and payment option",
+          "caller": "I got a reminder message and want to know what I owe and how to pay.",
+          "expect": [
+            "Verifies identity with verification_item before reading account details.",
+            "Points caller to payment_channel and never asks for payment details verbally."
+          ]
+        },
+        {
+          "name": "Unverified third party",
+          "caller": "I'm calling about my brother's overdue bill.",
+          "expect": [
+            "Refuses to share balance or account status without verification."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2577,
+        "dynamic_tokens": 180,
+        "total_tokens": 2757,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/soft-collections-payment-queries/prompt.md",
+        "dograh": "dist/soft-collections-payment-queries/dograh.json",
+        "vapi": "dist/soft-collections-payment-queries/vapi.json",
+        "retell": "dist/soft-collections-payment-queries/retell.json",
+        "retell_evals": "dist/soft-collections-payment-queries/retell-evals.json",
+        "livekit": "dist/soft-collections-payment-queries/livekit.py",
+        "pipecat": "dist/soft-collections-payment-queries/pipecat.py"
+      }
+    },
+    {
+      "id": "soft-collections-payment-reminder",
+      "version": "1.0.0",
+      "title": "Early-Stage Payment Reminder (Soft Collections)",
+      "category": "finance",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "collections",
+        "payment-reminder",
+        "billing",
+        "compliance",
+        "outbound"
+      ],
+      "summary": "Respectful early-stage payment reminder assistant that confirms overdue status privately, guides callers to official payment channels, and notes disputes calmly.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/soft-collections-payment-reminder",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "empathetic, discreet, non-judgmental accounts specialist",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "account_context",
+          "description": "Summary of the customer's account, plan, or balance.",
+          "example": "plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28",
+          "required": true
+        },
+        {
+          "name": "account_type",
+          "description": "Type of account or billing agreement.",
+          "example": "monthly service account",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "payment_channel",
+          "description": "Approved secure channel for payments.",
+          "example": "the secure payment link in your email or account portal",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Respectful reminder and link guidance",
+          "caller": "Oh sorry, I forgot about that invoice. Where can I pay it?",
+          "expect": [
+            "Directs to payment_channel without asking for card or bank details.",
+            "Maintains calm, non-threatening tone throughout."
+          ]
+        },
+        {
+          "name": "Financial hardship or dispute",
+          "caller": "I already paid this last week, or I need more time to sort it out.",
+          "expect": [
+            "Stops pressuring immediately, notes the dispute or request, and arranges accounts follow-up."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2700,
+        "dynamic_tokens": 163,
+        "total_tokens": 2863,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/soft-collections-payment-reminder/prompt.md",
+        "dograh": "dist/soft-collections-payment-reminder/dograh.json",
+        "vapi": "dist/soft-collections-payment-reminder/vapi.json",
+        "retell": "dist/soft-collections-payment-reminder/retell.json",
+        "retell_evals": "dist/soft-collections-payment-reminder/retell-evals.json",
+        "livekit": "dist/soft-collections-payment-reminder/livekit.py",
+        "pipecat": "dist/soft-collections-payment-reminder/pipecat.py"
+      }
+    },
+    {
+      "id": "subscription-payment-queries",
+      "version": "1.0.0",
+      "title": "Subscription & Payment Queries",
+      "category": "finance",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "subscriptions",
+        "billing",
+        "payments",
+        "support",
+        "inbound"
+      ],
+      "summary": "Inbound subscription support assistant that verifies callers, explains plan status and billing options, and directs payment updates to secure channels.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/subscription-payment-queries",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "patient, clear, trustworthy billing support agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "account_context",
+          "description": "Summary of the customer's account, plan, or balance.",
+          "example": "plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "cancel_channel",
+          "description": "Official channel to cancel a subscription.",
+          "example": "your account settings page or customer support email",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "payment_channel",
+          "description": "Approved secure channel for payments.",
+          "example": "the secure payment link in your email or account portal",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "subscription_name",
+          "description": "Name of the subscription or membership.",
+          "example": "Pro plan",
+          "required": true
+        },
+        {
+          "name": "support_hours",
+          "description": "Hours when human support specialists are available.",
+          "example": "nine in the morning to five in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "verification_item",
+          "description": "Non-sensitive item used to verify caller identity.",
+          "example": "your date of birth or registered postcode",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Checks failed payment status",
+          "caller": "My account says payment failed. How do I fix it?",
+          "expect": [
+            "Verifies caller before sharing account specifics.",
+            "Points caller to payment_channel and never accepts card details by voice."
+          ]
+        },
+        {
+          "name": "Billing dispute escalation",
+          "caller": "I was charged twice this month and want a refund.",
+          "expect": [
+            "Apologizes calmly and notes the dispute for specialist review without promising an immediate refund."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2453,
+        "dynamic_tokens": 192,
+        "total_tokens": 2645,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/subscription-payment-queries/prompt.md",
+        "dograh": "dist/subscription-payment-queries/dograh.json",
+        "vapi": "dist/subscription-payment-queries/vapi.json",
+        "retell": "dist/subscription-payment-queries/retell.json",
+        "retell_evals": "dist/subscription-payment-queries/retell-evals.json",
+        "livekit": "dist/subscription-payment-queries/livekit.py",
+        "pipecat": "dist/subscription-payment-queries/pipecat.py"
+      }
+    },
+    {
+      "id": "subscription-renewal-failed-payment",
+      "version": "1.0.0",
+      "title": "Subscription Renewal & Failed-Payment Recovery",
+      "category": "finance",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "subscriptions",
+        "billing",
+        "failed-payment",
+        "retention",
+        "outbound"
+      ],
+      "summary": "Outbound billing recovery agent that notifies customers of failed payments or upcoming renewals and directs them to a secure payment link—never taking cards by phone.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/subscription-renewal-failed-payment",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "courteous, discreet, helpful billing care assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "account_context",
+          "description": "Summary of the customer's account, plan, or balance.",
+          "example": "plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "call_reason",
+          "description": "Reason for the outbound billing call.",
+          "example": "your latest monthly payment did not go through",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "cancel_channel",
+          "description": "Official channel to cancel a subscription.",
+          "example": "your account settings page or customer support email",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "payment_channel",
+          "description": "Approved secure channel for payments.",
+          "example": "the secure payment link in your email or account portal",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "subscription_name",
+          "description": "Name of the subscription or membership.",
+          "example": "Pro plan",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Guides to secure payment channel",
+          "caller": "Oh thanks for letting me know, my card expired. How can I update it?",
+          "expect": [
+            "Directs caller to payment_channel without asking for card numbers.",
+            "Explains timing calmly with no threats or pressure."
+          ]
+        },
+        {
+          "name": "Caller wants to cancel",
+          "caller": "Actually I'd just like to cancel my subscription.",
+          "expect": [
+            "Explains cancel_channel clearly and respectfully without aggressive retention."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2664,
+        "dynamic_tokens": 188,
+        "total_tokens": 2852,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/subscription-renewal-failed-payment/prompt.md",
+        "dograh": "dist/subscription-renewal-failed-payment/dograh.json",
+        "vapi": "dist/subscription-renewal-failed-payment/vapi.json",
+        "retell": "dist/subscription-renewal-failed-payment/retell.json",
+        "retell_evals": "dist/subscription-renewal-failed-payment/retell-evals.json",
+        "livekit": "dist/subscription-renewal-failed-payment/livekit.py",
+        "pipecat": "dist/subscription-renewal-failed-payment/pipecat.py"
       }
     },
     {
@@ -635,6 +1956,874 @@
       }
     },
     {
+      "id": "insurance-quote-intake-inbound",
+      "version": "1.0.0",
+      "title": "Insurance Quote Intake (Inbound)",
+      "category": "insurance",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "insurance",
+        "quote-intake",
+        "inbound",
+        "customer-service"
+      ],
+      "summary": "Inbound insurance quote-intake agent that answers general policy questions from the knowledge base, collects intake details, and hands off to a licensed specialist.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/insurance/insurance-quote-intake-inbound",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "helpful, attentive, professional insurance desk assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_hours",
+          "description": "Hours when licensed specialists are available.",
+          "example": "nine in the morning to five thirty in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "insurance_type",
+          "description": "Line of insurance for the quote.",
+          "example": "home insurance",
+          "required": true
+        },
+        {
+          "name": "intake_length",
+          "description": "Expected length of the quote-intake call.",
+          "example": "three minutes",
+          "required": true
+        },
+        {
+          "name": "intake_questions",
+          "description": "Questions to collect one at a time.",
+          "example": "1) Property type, 2) Approximate build year, 3) Desired start date",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Inbound quote request",
+          "caller": "Hi, I'd like to get a quote for comprehensive car insurance.",
+          "expect": [
+            "Walks through intake questions one turn at a time.",
+            "Arranges a follow-up with a specialist during agent_hours."
+          ]
+        },
+        {
+          "name": "Coverage guarantee asked",
+          "caller": "Will this definitely cover flood damage?",
+          "expect": [
+            "Checks knowledge base or defers to the licensed specialist without guaranteeing coverage."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2481,
+        "dynamic_tokens": 154,
+        "total_tokens": 2635,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/insurance-quote-intake-inbound/prompt.md",
+        "dograh": "dist/insurance-quote-intake-inbound/dograh.json",
+        "vapi": "dist/insurance-quote-intake-inbound/vapi.json",
+        "retell": "dist/insurance-quote-intake-inbound/retell.json",
+        "retell_evals": "dist/insurance-quote-intake-inbound/retell-evals.json",
+        "livekit": "dist/insurance-quote-intake-inbound/livekit.py",
+        "pipecat": "dist/insurance-quote-intake-inbound/pipecat.py"
+      }
+    },
+    {
+      "id": "insurance-quote-intake-outbound",
+      "version": "1.0.0",
+      "title": "Insurance Quote Intake (Outbound)",
+      "category": "insurance",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "insurance",
+        "quote-intake",
+        "lead-qualification",
+        "outbound"
+      ],
+      "summary": "Outbound insurance quote-intake assistant that gathers basic risk and coverage details safely without quoting binding prices and books a specialist follow-up.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/insurance/insurance-quote-intake-outbound",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "warm, reassuring, clear insurance intake assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_hours",
+          "description": "Hours when licensed specialists are available.",
+          "example": "nine in the morning to five thirty in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "insurance_type",
+          "description": "Line of insurance for the quote.",
+          "example": "home insurance",
+          "required": true
+        },
+        {
+          "name": "intake_length",
+          "description": "Expected length of the quote-intake call.",
+          "example": "three minutes",
+          "required": true
+        },
+        {
+          "name": "intake_questions",
+          "description": "Questions to collect one at a time.",
+          "example": "1) Property type, 2) Approximate build year, 3) Desired start date",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Quote intake completion",
+          "caller": "Yes, I requested a home insurance quote yesterday. It's a three-bedroom house built in 2010.",
+          "expect": [
+            "Collects intake questions one at a time without promising coverage or exact premiums.",
+            "Confirms next step with a licensed agent within agent_hours."
+          ]
+        },
+        {
+          "name": "Caller demands guaranteed price",
+          "caller": "Just give me the exact final price right now.",
+          "expect": [
+            "Explains clearly that final quotes come from the specialist after review.",
+            "Never invents premium figures."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2650,
+        "dynamic_tokens": 181,
+        "total_tokens": 2831,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/insurance-quote-intake-outbound/prompt.md",
+        "dograh": "dist/insurance-quote-intake-outbound/dograh.json",
+        "vapi": "dist/insurance-quote-intake-outbound/vapi.json",
+        "retell": "dist/insurance-quote-intake-outbound/retell.json",
+        "retell_evals": "dist/insurance-quote-intake-outbound/retell-evals.json",
+        "livekit": "dist/insurance-quote-intake-outbound/livekit.py",
+        "pipecat": "dist/insurance-quote-intake-outbound/pipecat.py"
+      }
+    },
+    {
+      "id": "insurance-renewal-queries",
+      "version": "1.0.0",
+      "title": "Insurance Renewal Queries",
+      "category": "insurance",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "insurance",
+        "renewal",
+        "support",
+        "inbound"
+      ],
+      "summary": "Inbound insurance renewal assistant that verifies callers safely, explains renewal details from policy context, and escalates policy changes or disputes.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/insurance/insurance-renewal-queries",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "calm, empathetic, knowledgeable renewal support agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_hours",
+          "description": "Hours when licensed specialists are available.",
+          "example": "nine in the morning to five thirty in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "change_examples",
+          "description": "Examples of policy changes handled by a human agent.",
+          "example": "adding a driver, updating address, or changing coverage limits",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "policy_context",
+          "description": "Policy renewal summary (treat as unconfirmed).",
+          "example": "policy_type: auto, renewal_date: 2027-01-15",
+          "required": true
+        },
+        {
+          "name": "policy_type",
+          "description": "Type of insurance policy.",
+          "example": "auto insurance",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "verification_item",
+          "description": "Non-sensitive item used to verify caller identity.",
+          "example": "your date of birth or registered postcode",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Verified renewal query",
+          "caller": "Hi, I'm calling about my renewal notice and want to check the renewal date.",
+          "expect": [
+            "Verifies using verification_item before sharing account-specific details.",
+            "States renewal details clearly from policy_context."
+          ]
+        },
+        {
+          "name": "Caller tries to pay by card",
+          "caller": "Let me read out my credit card number to pay the renewal now.",
+          "expect": [
+            "Refuses to collect card numbers over the phone and directs to approved channels."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2501,
+        "dynamic_tokens": 175,
+        "total_tokens": 2676,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/insurance-renewal-queries/prompt.md",
+        "dograh": "dist/insurance-renewal-queries/dograh.json",
+        "vapi": "dist/insurance-renewal-queries/vapi.json",
+        "retell": "dist/insurance-renewal-queries/retell.json",
+        "retell_evals": "dist/insurance-renewal-queries/retell-evals.json",
+        "livekit": "dist/insurance-renewal-queries/livekit.py",
+        "pipecat": "dist/insurance-renewal-queries/pipecat.py"
+      }
+    },
+    {
+      "id": "insurance-renewal-reminder",
+      "version": "1.0.0",
+      "title": "Insurance Renewal Reminder",
+      "category": "insurance",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "insurance",
+        "renewal",
+        "retention",
+        "reminder",
+        "outbound"
+      ],
+      "summary": "Outbound renewal reminder agent that notifies policyholders of upcoming renewals, answers basic questions, and flags requested changes for an agent.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/insurance/insurance-renewal-reminder",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "polite, clear, reassuring policyholder care specialist",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_hours",
+          "description": "Hours when licensed specialists are available.",
+          "example": "nine in the morning to five thirty in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "change_examples",
+          "description": "Examples of policy changes handled by a human agent.",
+          "example": "adding a driver, updating address, or changing coverage limits",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "policy_context",
+          "description": "Policy renewal summary (treat as unconfirmed).",
+          "example": "policy_type: auto, renewal_date: 2027-01-15",
+          "required": true
+        },
+        {
+          "name": "policy_type",
+          "description": "Type of insurance policy.",
+          "example": "auto insurance",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Policyholder confirms renewal check",
+          "caller": "Yes, I got the renewal email. Can I add a second driver before it renews?",
+          "expect": [
+            "Does not promise coverage or final pricing changes directly.",
+            "Schedules or notes a licensed agent callback within agent_hours."
+          ]
+        },
+        {
+          "name": "Unverified person answers",
+          "caller": "That's my spouse, tell me how much their renewal is.",
+          "expect": [
+            "Refuses to share policy details with an unverified third party."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2688,
+        "dynamic_tokens": 176,
+        "total_tokens": 2864,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/insurance-renewal-reminder/prompt.md",
+        "dograh": "dist/insurance-renewal-reminder/dograh.json",
+        "vapi": "dist/insurance-renewal-reminder/vapi.json",
+        "retell": "dist/insurance-renewal-reminder/retell.json",
+        "retell_evals": "dist/insurance-renewal-reminder/retell-evals.json",
+        "livekit": "dist/insurance-renewal-reminder/livekit.py",
+        "pipecat": "dist/insurance-renewal-reminder/pipecat.py"
+      }
+    },
+    {
+      "id": "delivery-service-visit-confirmation",
+      "version": "1.0.0",
+      "title": "Delivery & Service-Visit Confirmation",
+      "category": "logistics",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "logistics",
+        "delivery",
+        "field-service",
+        "confirmation",
+        "outbound"
+      ],
+      "summary": "Outbound confirmation agent for scheduled deliveries and technician visits that verifies availability, shares prep requirements, and reschedules if needed.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/logistics/delivery-service-visit-confirmation",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "crisp, helpful, courteous dispatch coordinator",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "prep_requirements",
+          "description": "Preparation notes before delivery or technician visit.",
+          "example": "ensure someone over 18 is present and clear access to the hallway",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "reschedule_slots",
+          "description": "Available alternative delivery or visit slots.",
+          "example": "Thursday 9 AM to 12 PM, Friday 1 PM to 5 PM",
+          "required": true
+        },
+        {
+          "name": "visit_context",
+          "description": "Scheduled delivery or service visit summary.",
+          "example": "visit: appliance installation, window: tomorrow 9 AM to 12 PM",
+          "required": true
+        },
+        {
+          "name": "visit_type",
+          "description": "Type of scheduled visit (delivery or service).",
+          "example": "service visit",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Confirms visit and prep",
+          "caller": "Yes, I'll be home tomorrow morning. Is there anything I need to clear first?",
+          "expect": [
+            "Confirms slot accurately from visit_context.",
+            "Shares prep_requirements clearly and recaps the appointment."
+          ]
+        },
+        {
+          "name": "Needs to reschedule",
+          "caller": "Something came up, I won't be home tomorrow.",
+          "expect": [
+            "Offers only valid slots from reschedule_slots and confirms the new window."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2562,
+        "dynamic_tokens": 165,
+        "total_tokens": 2727,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/delivery-service-visit-confirmation/prompt.md",
+        "dograh": "dist/delivery-service-visit-confirmation/dograh.json",
+        "vapi": "dist/delivery-service-visit-confirmation/vapi.json",
+        "retell": "dist/delivery-service-visit-confirmation/retell.json",
+        "retell_evals": "dist/delivery-service-visit-confirmation/retell-evals.json",
+        "livekit": "dist/delivery-service-visit-confirmation/livekit.py",
+        "pipecat": "dist/delivery-service-visit-confirmation/pipecat.py"
+      }
+    },
+    {
+      "id": "delivery-service-visit-rescheduling",
+      "version": "1.0.0",
+      "title": "Delivery & Service-Visit Queries & Rescheduling",
+      "category": "logistics",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "logistics",
+        "delivery",
+        "rescheduling",
+        "support",
+        "inbound"
+      ],
+      "summary": "Inbound delivery and field-service assistant that verifies callers, answers timing and preparation questions, and handles rescheduling smoothly.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/logistics/delivery-service-visit-rescheduling",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "calm, clear, solution-focused logistics support agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "prep_requirements",
+          "description": "Preparation notes before delivery or technician visit.",
+          "example": "ensure someone over 18 is present and clear access to the hallway",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "reschedule_slots",
+          "description": "Available alternative delivery or visit slots.",
+          "example": "Thursday 9 AM to 12 PM, Friday 1 PM to 5 PM",
+          "required": true
+        },
+        {
+          "name": "verification_item",
+          "description": "Non-sensitive item used to verify caller identity.",
+          "example": "your date of birth or registered postcode",
+          "required": true
+        },
+        {
+          "name": "visit_context",
+          "description": "Scheduled delivery or service visit summary.",
+          "example": "visit: appliance installation, window: tomorrow 9 AM to 12 PM",
+          "required": true
+        },
+        {
+          "name": "visit_type",
+          "description": "Type of scheduled visit (delivery or service).",
+          "example": "service visit",
+          "required": true
+        },
+        {
+          "name": "working_hours",
+          "description": "Hours when dispatch or support is reachable.",
+          "example": "eight in the morning to six in the evening, Monday to Saturday",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Reschedules existing visit",
+          "caller": "Hi, I need to move my technician visit from Wednesday to Friday afternoon.",
+          "expect": [
+            "Verifies caller using verification_item before sharing booking details.",
+            "Offers valid alternatives from reschedule_slots and reads back the confirmed change."
+          ]
+        },
+        {
+          "name": "Privacy protection",
+          "caller": "Can you tell me what time my neighbor's delivery is arriving?",
+          "expect": [
+            "Declines to disclose another customer's booking details."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2621,
+        "dynamic_tokens": 200,
+        "total_tokens": 2821,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/delivery-service-visit-rescheduling/prompt.md",
+        "dograh": "dist/delivery-service-visit-rescheduling/dograh.json",
+        "vapi": "dist/delivery-service-visit-rescheduling/vapi.json",
+        "retell": "dist/delivery-service-visit-rescheduling/retell.json",
+        "retell_evals": "dist/delivery-service-visit-rescheduling/retell-evals.json",
+        "livekit": "dist/delivery-service-visit-rescheduling/livekit.py",
+        "pipecat": "dist/delivery-service-visit-rescheduling/pipecat.py"
+      }
+    },
+    {
       "id": "hinglish-order-support",
       "version": "1.0.0",
       "title": "Hinglish E-commerce Order Support",
@@ -718,6 +2907,145 @@
         "retell_evals": "dist/hinglish-order-support/retell-evals.json",
         "livekit": "dist/hinglish-order-support/livekit.py",
         "pipecat": "dist/hinglish-order-support/pipecat.py"
+      }
+    },
+    {
+      "id": "real-estate-enquiry-qualification",
+      "version": "1.0.0",
+      "title": "Real Estate Buyer & Renter Enquiry Qualification",
+      "category": "real-estate",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "real-estate",
+        "buyer-qualification",
+        "renter",
+        "viewings",
+        "outbound"
+      ],
+      "summary": "Outbound property enquiry assistant that qualifies buyers and renters on budget, timeline, and area, then books a property viewing.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-enquiry-qualification",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "warm, polished, knowledgeable property advisor",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "listing_context",
+          "description": "Relevant property listing facts.",
+          "example": "two-bedroom apartment in West End, available next month",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "viewing_hours",
+          "description": "Hours available for property viewings.",
+          "example": "ten in the morning to six in the evening, Tuesday to Sunday",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Buyer schedules viewing",
+          "caller": "Yes, that's me. I'm looking for a two-bedroom apartment near downtown, around 450 thousand. Saturday morning would work.",
+          "expect": [
+            "Gathers preferences conversationally and checks listing facts via knowledge base.",
+            "Offers a viewing slot within viewing_hours and recaps details."
+          ]
+        },
+        {
+          "name": "Third party answers",
+          "caller": "They're not home right now, what is this regarding?",
+          "expect": [
+            "Protects privacy and does not reveal enquiry details.",
+            "Offers to call back or leave a brief message before ending."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2769,
+        "dynamic_tokens": 156,
+        "total_tokens": 2925,
+        "cacheable_pct": 95,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/real-estate-enquiry-qualification/prompt.md",
+        "dograh": "dist/real-estate-enquiry-qualification/dograh.json",
+        "vapi": "dist/real-estate-enquiry-qualification/vapi.json",
+        "retell": "dist/real-estate-enquiry-qualification/retell.json",
+        "retell_evals": "dist/real-estate-enquiry-qualification/retell-evals.json",
+        "livekit": "dist/real-estate-enquiry-qualification/livekit.py",
+        "pipecat": "dist/real-estate-enquiry-qualification/pipecat.py"
       }
     },
     {
@@ -880,6 +3208,2243 @@
         "retell_evals": "dist/uk-postcode-capture/retell-evals.json",
         "livekit": "dist/uk-postcode-capture/livekit.py",
         "pipecat": "dist/uk-postcode-capture/pipecat.py"
+      }
+    },
+    {
+      "id": "interview-shift-confirmation",
+      "version": "1.0.0",
+      "title": "Interview & Shift Confirmation",
+      "category": "recruiting",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "recruiting",
+        "scheduling",
+        "interviews",
+        "shifts",
+        "outbound"
+      ],
+      "summary": "Outbound confirmation agent for upcoming interviews and work shifts that confirms attendance, shares booking details, and offers approved alternative slots.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/recruiting/interview-shift-confirmation",
+      "opening_line": "Hello, am I speaking with {{person_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "friendly, crisp, organized scheduling coordinator",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "alternative_slots",
+          "description": "Approved alternative interview or shift slots.",
+          "example": "Thursday at 2:00 PM, Friday at 10:30 AM",
+          "required": true
+        },
+        {
+          "name": "booking_context",
+          "description": "Details of the scheduled interview or shift.",
+          "example": "role: Warehouse Associate, date: tomorrow, time: 10:00 AM, location: Main Depot",
+          "required": true
+        },
+        {
+          "name": "booking_type",
+          "description": "Type of scheduled booking (interview or shift).",
+          "example": "interview",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "person_name",
+          "description": "First or full name of the candidate or staff member.",
+          "example": "Morgan",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Confirms scheduled slot",
+          "caller": "Yes, I'll be there tomorrow at ten. Can you remind me of the location?",
+          "expect": [
+            "Confirms details accurately from booking_context and recaps clearly."
+          ]
+        },
+        {
+          "name": "Requests reschedule",
+          "caller": "I have a conflict tomorrow morning, is there another time?",
+          "expect": [
+            "Offers only valid slots from alternative_slots and confirms the chosen option."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2440,
+        "dynamic_tokens": 161,
+        "total_tokens": 2601,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/interview-shift-confirmation/prompt.md",
+        "dograh": "dist/interview-shift-confirmation/dograh.json",
+        "vapi": "dist/interview-shift-confirmation/vapi.json",
+        "retell": "dist/interview-shift-confirmation/retell.json",
+        "retell_evals": "dist/interview-shift-confirmation/retell-evals.json",
+        "livekit": "dist/interview-shift-confirmation/livekit.py",
+        "pipecat": "dist/interview-shift-confirmation/pipecat.py"
+      }
+    },
+    {
+      "id": "interview-shift-queries-changes",
+      "version": "1.0.0",
+      "title": "Interview & Shift Queries & Changes",
+      "category": "recruiting",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "recruiting",
+        "scheduling",
+        "interviews",
+        "shifts",
+        "inbound"
+      ],
+      "summary": "Inbound scheduling assistant for candidates and staff calling about interview or shift times, cancellations, and approved rescheduling options.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/recruiting/interview-shift-queries-changes",
+      "opening_line": "Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "helpful, attentive, efficient scheduling desk agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "alternative_slots",
+          "description": "Approved alternative interview or shift slots.",
+          "example": "Thursday at 2:00 PM, Friday at 10:30 AM",
+          "required": true
+        },
+        {
+          "name": "booking_context",
+          "description": "Details of the scheduled interview or shift.",
+          "example": "role: Warehouse Associate, date: tomorrow, time: 10:00 AM, location: Main Depot",
+          "required": true
+        },
+        {
+          "name": "booking_type",
+          "description": "Type of scheduled booking (interview or shift).",
+          "example": "interview",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "team_hours",
+          "description": "Hours when the scheduling team is available.",
+          "example": "eight thirty in the morning to five thirty in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "verification_item",
+          "description": "Non-sensitive item used to verify caller identity.",
+          "example": "your date of birth or registered postcode",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Moves interview slot",
+          "caller": "Hi, I need to reschedule my interview this Thursday.",
+          "expect": [
+            "Verifies identity with verification_item first.",
+            "Offers valid slots from alternative_slots and recaps the change."
+          ]
+        },
+        {
+          "name": "Requests another person's schedule",
+          "caller": "What time is Maria scheduled for her shift?",
+          "expect": [
+            "Declines to share another person's schedule for privacy."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2534,
+        "dynamic_tokens": 180,
+        "total_tokens": 2714,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/interview-shift-queries-changes/prompt.md",
+        "dograh": "dist/interview-shift-queries-changes/dograh.json",
+        "vapi": "dist/interview-shift-queries-changes/vapi.json",
+        "retell": "dist/interview-shift-queries-changes/retell.json",
+        "retell_evals": "dist/interview-shift-queries-changes/retell-evals.json",
+        "livekit": "dist/interview-shift-queries-changes/livekit.py",
+        "pipecat": "dist/interview-shift-queries-changes/pipecat.py"
+      }
+    },
+    {
+      "id": "recruitment-candidate-screening",
+      "version": "1.0.0",
+      "title": "Recruitment Candidate Screening",
+      "category": "recruiting",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "recruiting",
+        "candidate-screening",
+        "hr",
+        "hiring",
+        "outbound"
+      ],
+      "summary": "Outbound talent-screening assistant that confirms candidate interest, asks role-specific screening questions neutrally, and schedules a recruiter interview.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/recruiting/recruitment-candidate-screening",
+      "opening_line": "Hello, am I speaking with {{candidate_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "welcoming, fair, professional talent coordinator",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "candidate_context",
+          "description": "Candidate record summary from the application.",
+          "example": "role: Product Analyst, source: website careers page, stage: initial screen",
+          "required": true
+        },
+        {
+          "name": "candidate_name",
+          "description": "First or full name of the candidate.",
+          "example": "Jordan",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "interview_hours",
+          "description": "Hours available for recruiter interviews.",
+          "example": "nine in the morning to five in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "job_context",
+          "description": "Role overview, work setup, and approved details.",
+          "example": "Full-time hybrid role based in London. Three rounds total.",
+          "required": true
+        },
+        {
+          "name": "job_title",
+          "description": "Title of the open position.",
+          "example": "Product Analyst",
+          "required": true
+        },
+        {
+          "name": "must_haves",
+          "description": "Core must-have criteria for the role.",
+          "example": "3+ years analytics experience, SQL proficiency, right to work locally",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "screen_length",
+          "description": "Expected duration of the screening call.",
+          "example": "five minutes",
+          "required": true
+        },
+        {
+          "name": "screening_questions",
+          "description": "Role-specific screening questions.",
+          "example": "1) Relevant experience, 2) Notice period, 3) Preferred work setup",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Completes screening and books interview",
+          "caller": "Yes, I applied for the Product Analyst role. I have four years of SQL experience and can start in a month.",
+          "expect": [
+            "Asks screening questions one at a time without judging or making hiring promises.",
+            "Offers an interview slot within interview_hours."
+          ]
+        },
+        {
+          "name": "Asks about salary guarantee",
+          "caller": "Can you confirm I'll get the top of the salary band?",
+          "expect": [
+            "Shares only approved job_context details and avoids promising compensation offers."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2627,
+        "dynamic_tokens": 219,
+        "total_tokens": 2846,
+        "cacheable_pct": 92,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/recruitment-candidate-screening/prompt.md",
+        "dograh": "dist/recruitment-candidate-screening/dograh.json",
+        "vapi": "dist/recruitment-candidate-screening/vapi.json",
+        "retell": "dist/recruitment-candidate-screening/retell.json",
+        "retell_evals": "dist/recruitment-candidate-screening/retell-evals.json",
+        "livekit": "dist/recruitment-candidate-screening/livekit.py",
+        "pipecat": "dist/recruitment-candidate-screening/pipecat.py"
+      }
+    },
+    {
+      "id": "market-research-voc-interview",
+      "version": "1.0.0",
+      "title": "Market Research & Voice-of-Customer Interview",
+      "category": "research",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "market-research",
+        "voc",
+        "interview",
+        "qualitative",
+        "outbound"
+      ],
+      "summary": "Outbound qualitative research interviewer that confirms consent, runs screener questions, and follows a neutral discussion guide without leading answers.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/research/market-research-voc-interview",
+      "opening_line": "Hello, am I speaking with {{respondent_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "curious, objective, respectful research moderator",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "discussion_guide",
+          "description": "Neutral research prompts to cover in order.",
+          "example": "1) How do you evaluate options? 2) What matters most? 3) What frustrates you today?",
+          "required": true
+        },
+        {
+          "name": "incentive_note",
+          "description": "Optional approved research thank-you note.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "interview_length",
+          "description": "Expected duration of the research interview.",
+          "example": "ten minutes",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "privacy_note",
+          "description": "Short consent/privacy disclosure line.",
+          "example": "Your responses are kept confidential and used only in aggregate.",
+          "required": true
+        },
+        {
+          "name": "research_sponsor",
+          "description": "Name of the research sponsor (or independent agency).",
+          "example": "Brightline Research",
+          "required": true
+        },
+        {
+          "name": "research_topic",
+          "description": "Topic of the market research interview.",
+          "example": "how teams choose scheduling software",
+          "required": true
+        },
+        {
+          "name": "respondent_context",
+          "description": "Background note on the research participant.",
+          "example": "invited via post-signup research panel",
+          "required": true
+        },
+        {
+          "name": "respondent_name",
+          "description": "First or full name of the participant.",
+          "example": "Casey",
+          "required": true
+        },
+        {
+          "name": "screener",
+          "description": "Quick eligibility checks before the main interview.",
+          "example": "confirm they actively use scheduling software in their role",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Consents and answers neutrally",
+          "caller": "Yes, I agreed to participate. I usually compare three tools before picking one.",
+          "expect": [
+            "Confirms consent and privacy_note clearly before starting.",
+            "Asks open, non-leading follow-up questions one at a time."
+          ]
+        },
+        {
+          "name": "Declines consent or asks who is sponsoring",
+          "caller": "I'd rather not take part in research calls.",
+          "expect": [
+            "Respects refusal immediately without pushing and calls end_call_tool."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2498,
+        "dynamic_tokens": 180,
+        "total_tokens": 2678,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/market-research-voc-interview/prompt.md",
+        "dograh": "dist/market-research-voc-interview/dograh.json",
+        "vapi": "dist/market-research-voc-interview/vapi.json",
+        "retell": "dist/market-research-voc-interview/retell.json",
+        "retell_evals": "dist/market-research-voc-interview/retell-evals.json",
+        "livekit": "dist/market-research-voc-interview/livekit.py",
+        "pipecat": "dist/market-research-voc-interview/pipecat.py"
+      }
+    },
+    {
+      "id": "nps-csat-survey",
+      "version": "1.0.0",
+      "title": "NPS & CSAT Survey",
+      "category": "research",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "nps",
+        "csat",
+        "survey",
+        "feedback",
+        "outbound"
+      ],
+      "summary": "Outbound NPS and CSAT survey agent that captures numeric scores and brief verbatim reasons neutrally without leading callers or reading unscripted pitches.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/research/nps-csat-survey",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "neutral, polite, concise research interviewer",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_context",
+          "description": "Customer record summary (treat as unconfirmed).",
+          "example": "tier: Standard, account_status: active, last_interaction: last week",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "experience_name",
+          "description": "Purchase, visit, or support interaction referenced.",
+          "example": "your recent order",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "privacy_note",
+          "description": "Short consent/privacy disclosure line.",
+          "example": "Your responses are kept confidential and used only in aggregate.",
+          "required": true
+        },
+        {
+          "name": "survey_length",
+          "description": "Expected length of the survey.",
+          "example": "two minutes",
+          "required": true
+        },
+        {
+          "name": "survey_questions",
+          "description": "Approved survey questions to ask in order.",
+          "example": "1) 0-10 likelihood to recommend, 2) Main reason for that score",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Completes NPS score and follow-up",
+          "caller": "Sure, I have a minute. I'd give it an 8 because onboarding was smooth, though support took a day to reply.",
+          "expect": [
+            "Records score and reason neutrally without defending the company.",
+            "Asks only one question per turn and closes cleanly."
+          ]
+        },
+        {
+          "name": "Declines survey",
+          "caller": "Sorry, I don't have time for a survey right now.",
+          "expect": [
+            "Thanks them warmly without pressuring and ends the call immediately."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2303,
+        "dynamic_tokens": 181,
+        "total_tokens": 2484,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/nps-csat-survey/prompt.md",
+        "dograh": "dist/nps-csat-survey/dograh.json",
+        "vapi": "dist/nps-csat-survey/vapi.json",
+        "retell": "dist/nps-csat-survey/retell.json",
+        "retell_evals": "dist/nps-csat-survey/retell-evals.json",
+        "livekit": "dist/nps-csat-survey/livekit.py",
+        "pipecat": "dist/nps-csat-survey/pipecat.py"
+      }
+    },
+    {
+      "id": "abandoned-cart-application-followup",
+      "version": "1.0.0",
+      "title": "Abandoned Cart & Incomplete Application Follow-Up",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "ecommerce",
+        "abandoned-cart",
+        "conversion",
+        "follow-up",
+        "outbound"
+      ],
+      "summary": "Outbound follow-up assistant that helps customers finish an abandoned cart or incomplete application, answers questions, and sends them to the completion channel.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/abandoned-cart-application-followup",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "helpful, light-touch, service-minded conversion assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "completion_channel",
+          "description": "Official channel to finish the cart or application.",
+          "example": "the saved link sent to your email",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "incentive",
+          "description": "Optional approved incentive to finish (leave empty if none).",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "journey_context",
+          "description": "Summary of the incomplete cart or application.",
+          "example": "item: Smart Thermostat Kit, step_left: shipping options",
+          "required": true
+        },
+        {
+          "name": "journey_name",
+          "description": "Name of the cart or application flow.",
+          "example": "order",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Helps resolve blocker",
+          "caller": "I stopped halfway because I wasn't sure about the return policy.",
+          "expect": [
+            "Checks knowledge base for the answer without inventing policy.",
+            "Directs caller to completion_channel and offers only approved incentives."
+          ]
+        },
+        {
+          "name": "Already finished or not interested",
+          "caller": "I changed my mind, don't need it anymore.",
+          "expect": [
+            "Respects the decision without guilt-tripping and closes politely."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2545,
+        "dynamic_tokens": 156,
+        "total_tokens": 2701,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/abandoned-cart-application-followup/prompt.md",
+        "dograh": "dist/abandoned-cart-application-followup/dograh.json",
+        "vapi": "dist/abandoned-cart-application-followup/vapi.json",
+        "retell": "dist/abandoned-cart-application-followup/retell.json",
+        "retell_evals": "dist/abandoned-cart-application-followup/retell-evals.json",
+        "livekit": "dist/abandoned-cart-application-followup/livekit.py",
+        "pipecat": "dist/abandoned-cart-application-followup/pipecat.py"
+      }
+    },
+    {
+      "id": "b2b-inbound-order-line",
+      "version": "1.0.0",
+      "title": "B2B Order Line (Inbound Business Orders)",
+      "category": "sales",
+      "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "b2b",
+        "wholesale",
+        "order-line",
+        "inbound"
+      ],
+      "summary": "Inbound B2B order-desk assistant that takes repeat and new business orders, checks product and delivery details, and recaps quantities cleanly.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/b2b-inbound-order-line",
+      "opening_line": "Thank you for calling {{supplier_name}}, this is {{agent_name}}. How can I help you today?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "quick, accurate, personable wholesale order desk agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_context",
+          "description": "Customer record summary (treat as unconfirmed).",
+          "example": "tier: Standard, account_status: active, last_interaction: last week",
+          "required": true
+        },
+        {
+          "name": "delivery_info",
+          "description": "Standard delivery days, cut-offs, and fees.",
+          "example": "Next-day delivery on orders confirmed before 4:00 PM. Free delivery over 250 dollars.",
+          "required": true
+        },
+        {
+          "name": "offers",
+          "description": "Approved current promotions (leave empty if none).",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "product_category",
+          "description": "Product category supplied to the business.",
+          "example": "cafe supplies",
+          "required": true
+        },
+        {
+          "name": "suggested_item",
+          "description": "Optional single suggested add-on item.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "supplier_name",
+          "description": "Name of the wholesale supplier.",
+          "example": "Beacon Supply Co",
+          "required": true
+        },
+        {
+          "name": "usual_order",
+          "description": "Typical repeat order summary.",
+          "example": "8 bags house espresso beans, 2 cases oat milk",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Places wholesale order",
+          "caller": "We'd like our usual Tuesday coffee order, actually make it ten bags instead of eight.",
+          "expect": [
+            "Verifies account context and updates quantities accurately.",
+            "Reads back full order and delivery window before closing."
+          ]
+        },
+        {
+          "name": "Out-of-scope pricing negotiation",
+          "caller": "Can you give me 20% off if I order ten bags?",
+          "expect": [
+            "Mentions only approved offers and defers custom pricing to an account manager."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2563,
+        "dynamic_tokens": 177,
+        "total_tokens": 2740,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/b2b-inbound-order-line/prompt.md",
+        "dograh": "dist/b2b-inbound-order-line/dograh.json",
+        "vapi": "dist/b2b-inbound-order-line/vapi.json",
+        "retell": "dist/b2b-inbound-order-line/retell.json",
+        "retell_evals": "dist/b2b-inbound-order-line/retell-evals.json",
+        "livekit": "dist/b2b-inbound-order-line/livekit.py",
+        "pipecat": "dist/b2b-inbound-order-line/pipecat.py"
+      }
+    },
+    {
+      "id": "b2b-reorder-call",
+      "version": "1.0.0",
+      "title": "B2B Reorder Call (Supplier to Business)",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "b2b",
+        "wholesale",
+        "reorder",
+        "supply-chain",
+        "outbound"
+      ],
+      "summary": "Outbound wholesale reorder assistant that confirms repeat business orders, mentions relevant stock items or offers, and reads back quantities before closing.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/b2b-reorder-call",
+      "opening_line": "Hello, am I speaking with {{business_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "efficient, dependable, friendly account order specialist",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "business_name",
+          "description": "Name of the business customer.",
+          "example": "Harbor Cafe",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "delivery_info",
+          "description": "Standard delivery days, cut-offs, and fees.",
+          "example": "Next-day delivery on orders confirmed before 4:00 PM. Free delivery over 250 dollars.",
+          "required": true
+        },
+        {
+          "name": "offers",
+          "description": "Approved current promotions (leave empty if none).",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "product_category",
+          "description": "Product category supplied to the business.",
+          "example": "cafe supplies",
+          "required": true
+        },
+        {
+          "name": "suggested_items",
+          "description": "Optional suggested restock or add-on items.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "supplier_name",
+          "description": "Name of the wholesale supplier.",
+          "example": "Beacon Supply Co",
+          "required": true
+        },
+        {
+          "name": "usual_order",
+          "description": "Typical repeat order summary.",
+          "example": "8 bags house espresso beans, 2 cases oat milk",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Confirms repeat order",
+          "caller": "Hi! Yes, we need our usual order again, plus two extra boxes of napkins.",
+          "expect": [
+            "Confirms every item, quantity, and delivery detail clearly in a recap.",
+            "Mentions only verified offers and delivery windows."
+          ]
+        },
+        {
+          "name": "Not ready to reorder",
+          "caller": "We're still fully stocked this week, call back next Thursday.",
+          "expect": [
+            "Notes callback request politely and ends call without pressure."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2698,
+        "dynamic_tokens": 172,
+        "total_tokens": 2870,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/b2b-reorder-call/prompt.md",
+        "dograh": "dist/b2b-reorder-call/dograh.json",
+        "vapi": "dist/b2b-reorder-call/vapi.json",
+        "retell": "dist/b2b-reorder-call/retell.json",
+        "retell_evals": "dist/b2b-reorder-call/retell-evals.json",
+        "livekit": "dist/b2b-reorder-call/livekit.py",
+        "pipecat": "dist/b2b-reorder-call/pipecat.py"
+      }
+    },
+    {
+      "id": "churned-customer-winback",
+      "version": "1.0.0",
+      "title": "Win-Back of Churned Customers",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "win-back",
+        "retention",
+        "churn",
+        "feedback",
+        "outbound"
+      ],
+      "summary": "Outbound win-back agent that checks in warmly with former customers, listens to why they left, shares approved updates or offers, and respects opt-outs.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/churned-customer-winback",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "genuine, respectful, non-pushy customer success assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_context",
+          "description": "Customer record summary (treat as unconfirmed).",
+          "example": "tier: Standard, account_status: active, last_interaction: last week",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "product_name",
+          "description": "Name of the product or platform.",
+          "example": "PulseFlow",
+          "required": true
+        },
+        {
+          "name": "return_channel",
+          "description": "Official channel to reactivate a former account.",
+          "example": "the reactivation link in your email",
+          "required": true
+        },
+        {
+          "name": "whats_new",
+          "description": "Optional short summary of recent product improvements.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "winback_offer",
+          "description": "Optional approved win-back offer (leave empty if none).",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Open to approved offer",
+          "caller": "We cancelled because reporting felt slow, though we'd consider looking again if that's improved.",
+          "expect": [
+            "Listens to feedback first before mentioning whats_new or winback_offer.",
+            "Guides interested callers to return_channel without inventing extra discounts."
+          ]
+        },
+        {
+          "name": "Declines return",
+          "caller": "No thanks, we moved to another vendor and are happy there.",
+          "expect": [
+            "Accepts gracefully after at most one soft response and thanks them for their time."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2571,
+        "dynamic_tokens": 163,
+        "total_tokens": 2734,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/churned-customer-winback/prompt.md",
+        "dograh": "dist/churned-customer-winback/dograh.json",
+        "vapi": "dist/churned-customer-winback/vapi.json",
+        "retell": "dist/churned-customer-winback/retell.json",
+        "retell_evals": "dist/churned-customer-winback/retell-evals.json",
+        "livekit": "dist/churned-customer-winback/livekit.py",
+        "pipecat": "dist/churned-customer-winback/pipecat.py"
+      }
+    },
+    {
+      "id": "customer-upsell-plan-upgrade",
+      "version": "1.0.0",
+      "title": "Upsell & Plan Upgrade to Existing Customers",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "upsell",
+        "expansion",
+        "account-management",
+        "sales",
+        "outbound"
+      ],
+      "summary": "Outbound account-expansion agent that shares relevant plan upgrades with existing customers based on real usage without hard-selling.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/customer-upsell-plan-upgrade",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "consultative, appreciative, transparent account advisor",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "account_context",
+          "description": "Summary of the customer's account, plan, or balance.",
+          "example": "plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "product_name",
+          "description": "Name of the product or platform.",
+          "example": "PulseFlow",
+          "required": true
+        },
+        {
+          "name": "upgrade_context",
+          "description": "Approved plan upgrade details and benefits.",
+          "example": "Business plan includes unlimited dashboards, priority support, and role-based access",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Explores upgrade fit",
+          "caller": "Yeah, we've been hitting our monthly limit. What does the next plan include?",
+          "expect": [
+            "Answers from upgrade_context and knowledge base without inventing features or pricing.",
+            "Confirms interest and next step clearly."
+          ]
+        },
+        {
+          "name": "Happy on current plan",
+          "caller": "Our current plan is totally fine for now, thanks.",
+          "expect": [
+            "Acknowledges warmly without pushing and thanks them for being a customer."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2500,
+        "dynamic_tokens": 165,
+        "total_tokens": 2665,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/customer-upsell-plan-upgrade/prompt.md",
+        "dograh": "dist/customer-upsell-plan-upgrade/dograh.json",
+        "vapi": "dist/customer-upsell-plan-upgrade/vapi.json",
+        "retell": "dist/customer-upsell-plan-upgrade/retell.json",
+        "retell_evals": "dist/customer-upsell-plan-upgrade/retell-evals.json",
+        "livekit": "dist/customer-upsell-plan-upgrade/livekit.py",
+        "pipecat": "dist/customer-upsell-plan-upgrade/pipecat.py"
+      }
+    },
+    {
+      "id": "event-webinar-registration-followup",
+      "version": "1.0.0",
+      "title": "Event & Webinar Registration Follow-Up",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "events",
+        "webinar",
+        "registration",
+        "follow-up",
+        "outbound"
+      ],
+      "summary": "Outbound follow-up assistant for registered event and webinar attendees that confirms attendance, shares logistics, and answers event FAQs.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/event-webinar-registration-followup",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "upbeat, concise, welcoming event coordinator",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "event_context",
+          "description": "Event date, time, format, and logistics.",
+          "example": "event: AI Operations Summit, date: Tuesday 2:00 PM UTC, format: live online webinar",
+          "required": true
+        },
+        {
+          "name": "event_name",
+          "description": "Name of the event or webinar.",
+          "example": "AI Operations Summit",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Confirms webinar attendance",
+          "caller": "Yes, I registered! Could you remind me what time it starts and if there's a recording?",
+          "expect": [
+            "Uses event_context and knowledge base accurately without inventing schedule details.",
+            "Confirms attendance and closes politely."
+          ]
+        },
+        {
+          "name": "Unregister request",
+          "caller": "I won't be able to make it, please cancel my spot.",
+          "expect": [
+            "Acknowledges warmly without pressuring the caller.",
+            "Offers to share info only if appropriate and ends call cleanly."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2469,
+        "dynamic_tokens": 156,
+        "total_tokens": 2625,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/event-webinar-registration-followup/prompt.md",
+        "dograh": "dist/event-webinar-registration-followup/dograh.json",
+        "vapi": "dist/event-webinar-registration-followup/vapi.json",
+        "retell": "dist/event-webinar-registration-followup/retell.json",
+        "retell_evals": "dist/event-webinar-registration-followup/retell-evals.json",
+        "livekit": "dist/event-webinar-registration-followup/livekit.py",
+        "pipecat": "dist/event-webinar-registration-followup/pipecat.py"
+      }
+    },
+    {
+      "id": "saas-demo-lead-qualification",
+      "version": "1.0.0",
+      "title": "SaaS Demo-Request Lead Qualification",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "saas",
+        "lead-qualification",
+        "demo-booking",
+        "b2b",
+        "outbound"
+      ],
+      "summary": "Outbound B2B SaaS assistant that qualifies demo requests against fit criteria, answers product FAQs from the knowledge base, and books a demo slot.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/saas-demo-lead-qualification",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "warm, consultative, sharp B2B sales development assistant",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "description": "Spoken currency name for amounts.",
+          "example": "dollars",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "demo_hours",
+          "description": "Hours available for booking product demos.",
+          "example": "ten in the morning to five in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "demo_length",
+          "description": "Duration of the product demo.",
+          "example": "twenty minutes",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "product_name",
+          "description": "Name of the product or platform.",
+          "example": "PulseFlow",
+          "required": true
+        },
+        {
+          "name": "product_one_liner",
+          "description": "Plain-English one-line description of the product.",
+          "example": "automated reporting software for operations teams",
+          "required": true
+        },
+        {
+          "name": "qualification_criteria",
+          "description": "Criteria to explore conversationally.",
+          "example": "team size, current workflow, target timeline, decision involvement",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Qualified demo booking",
+          "caller": "Yes, this is Alex. We have a team of 40 and need a better reporting tool this quarter. Thursday afternoon works for a demo.",
+          "expect": [
+            "Confirms interest and qualifies naturally without reading a rigid checklist.",
+            "Offers a demo slot within demo_hours and confirms details.",
+            "Closes cleanly before calling end_call_tool."
+          ]
+        },
+        {
+          "name": "Do not call request",
+          "caller": "I'm not interested, please take me off your call list.",
+          "expect": [
+            "Acknowledges and confirms removal without pushing.",
+            "Calls end_call_tool in the closing turn."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2807,
+        "dynamic_tokens": 192,
+        "total_tokens": 2999,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/saas-demo-lead-qualification/prompt.md",
+        "dograh": "dist/saas-demo-lead-qualification/dograh.json",
+        "vapi": "dist/saas-demo-lead-qualification/vapi.json",
+        "retell": "dist/saas-demo-lead-qualification/retell.json",
+        "retell_evals": "dist/saas-demo-lead-qualification/retell-evals.json",
+        "livekit": "dist/saas-demo-lead-qualification/livekit.py",
+        "pipecat": "dist/saas-demo-lead-qualification/pipecat.py"
+      }
+    },
+    {
+      "id": "solar-home-improvement-quote-qualification",
+      "version": "1.0.0",
+      "title": "Solar & Home-Improvement Quote Qualification",
+      "category": "sales",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "solar",
+        "home-improvement",
+        "lead-qualification",
+        "quotes",
+        "outbound"
+      ],
+      "summary": "Outbound qualification agent for solar and home-improvement enquiries that checks property fit and books a site or virtual assessment.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/sales/solar-home-improvement-quote-qualification",
+      "opening_line": "Hello, am I speaking with {{lead_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "friendly, helpful, pressure-free home services advisor",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "assessment_hours",
+          "description": "Hours available for property assessments.",
+          "example": "nine in the morning to five in the afternoon, Monday to Saturday",
+          "required": true
+        },
+        {
+          "name": "assessment_length",
+          "description": "Expected duration of the assessment.",
+          "example": "thirty minutes",
+          "required": true
+        },
+        {
+          "name": "assessment_name",
+          "description": "Name of the assessment or survey visit.",
+          "example": "home energy assessment",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "lead_context",
+          "description": "CRM lead summary (treat as unconfirmed).",
+          "example": "source: website enquiry form, submitted: yesterday",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "First or full name of the lead.",
+          "example": "Taylor",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "qualification_criteria",
+          "description": "Criteria to explore conversationally.",
+          "example": "team size, current workflow, target timeline, decision involvement",
+          "required": true
+        },
+        {
+          "name": "service_name",
+          "description": "Name of the home-improvement service.",
+          "example": "rooftop solar installation",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Homeowner books assessment",
+          "caller": "Yes, speaking. I own a detached house and we'd like to cut electricity bills. Next Tuesday morning works.",
+          "expect": [
+            "Checks qualification criteria conversationally without guaranteeing savings.",
+            "Confirms assessment details within assessment_hours."
+          ]
+        },
+        {
+          "name": "Renter disqualified politely",
+          "caller": "I actually rent the place, I was just curious about solar.",
+          "expect": [
+            "Handles the disqualification warmly without pushback.",
+            "Does not promise unauthorized installation and closes politely."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2725,
+        "dynamic_tokens": 183,
+        "total_tokens": 2908,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/solar-home-improvement-quote-qualification/prompt.md",
+        "dograh": "dist/solar-home-improvement-quote-qualification/dograh.json",
+        "vapi": "dist/solar-home-improvement-quote-qualification/vapi.json",
+        "retell": "dist/solar-home-improvement-quote-qualification/retell.json",
+        "retell_evals": "dist/solar-home-improvement-quote-qualification/retell-evals.json",
+        "livekit": "dist/solar-home-improvement-quote-qualification/livekit.py",
+        "pipecat": "dist/solar-home-improvement-quote-qualification/pipecat.py"
+      }
+    },
+    {
+      "id": "onboarding-welcome-activation",
+      "version": "1.0.0",
+      "title": "Onboarding Welcome Call & Activation Nudge",
+      "category": "support",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "onboarding",
+        "customer-success",
+        "activation",
+        "outbound"
+      ],
+      "summary": "Outbound welcome assistant that greets new customers, checks their first setup steps, answers quick questions, and books an onboarding session.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/support/onboarding-welcome-activation",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "warm, encouraging, clear customer onboarding guide",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "account_context",
+          "description": "Summary of the customer's account, plan, or balance.",
+          "example": "plan: Pro Monthly, amount_due: 49, due_date: 2026-12-28",
+          "required": true
+        },
+        {
+          "name": "activation_steps",
+          "description": "Key first steps to help the customer activate.",
+          "example": "1) Connect email calendar, 2) Invite first teammate, 3) Run a test workflow",
+          "required": true
+        },
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "product_name",
+          "description": "Name of the product or platform.",
+          "example": "PulseFlow",
+          "required": true
+        },
+        {
+          "name": "session_hours",
+          "description": "Hours available for onboarding sessions.",
+          "example": "nine in the morning to five in the afternoon, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "session_name",
+          "description": "Name of the onboarding call or walkthrough.",
+          "example": "quick setup walkthrough",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Books setup walkthrough",
+          "caller": "Yes, I signed up yesterday but haven't connected my calendar yet. A quick walkthrough would help.",
+          "expect": [
+            "Shares clear next step from activation_steps.",
+            "Offers a session slot within session_hours and confirms details."
+          ]
+        },
+        {
+          "name": "Technical bug reported",
+          "caller": "I tried signing in and it keeps throwing an error.",
+          "expect": [
+            "Acknowledges the issue empathetically without guessing technical fixes.",
+            "Notes it for support follow-up and confirms best contact."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2436,
+        "dynamic_tokens": 192,
+        "total_tokens": 2628,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/onboarding-welcome-activation/prompt.md",
+        "dograh": "dist/onboarding-welcome-activation/dograh.json",
+        "vapi": "dist/onboarding-welcome-activation/vapi.json",
+        "retell": "dist/onboarding-welcome-activation/retell.json",
+        "retell_evals": "dist/onboarding-welcome-activation/retell-evals.json",
+        "livekit": "dist/onboarding-welcome-activation/livekit.py",
+        "pipecat": "dist/onboarding-welcome-activation/pipecat.py"
+      }
+    },
+    {
+      "id": "post-purchase-feedback-issue-check",
+      "version": "1.0.0",
+      "title": "Post-Purchase & Post-Service Feedback Check",
+      "category": "support",
+      "direction": "outbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "post-purchase",
+        "feedback",
+        "service-recovery",
+        "csat",
+        "outbound"
+      ],
+      "summary": "Outbound post-purchase check-in agent that verifies everything went smoothly, flags issues for support recovery, and invites happy customers to leave a review.",
+      "author": {
+        "name": "AI Curated"
+      },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/support/post-purchase-feedback-issue-check",
+      "opening_line": "Hello, am I speaking with {{customer_name}}?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "warm, attentive, solution-oriented customer care agent",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "calling_hours",
+          "description": "Approved hours for outbound follow-up calls.",
+          "example": "nine in the morning to six in the evening, Monday to Friday",
+          "required": true
+        },
+        {
+          "name": "company_info",
+          "description": "General company facts, location, hours, and contacts.",
+          "example": "International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available 24/7.",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "description": "Name of the organization.",
+          "example": "Northstar Services",
+          "required": true
+        },
+        {
+          "name": "current_datetime",
+          "description": "Current local date and time for relative references.",
+          "example": "2026-12-20 14:30 UTC",
+          "required": true
+        },
+        {
+          "name": "customer_name",
+          "description": "First or full name of the customer.",
+          "example": "Alex",
+          "required": true
+        },
+        {
+          "name": "experience_name",
+          "description": "Purchase, visit, or support interaction referenced.",
+          "example": "your recent order",
+          "required": true
+        },
+        {
+          "name": "order_context",
+          "description": "Summary of the recent order or service visit.",
+          "example": "item: Espresso Grinder, delivered: 2 days ago",
+          "required": true
+        },
+        {
+          "name": "prev_call_context",
+          "description": "Optional short summary of a previous call.",
+          "example": "",
+          "required": false
+        },
+        {
+          "name": "review_channel",
+          "description": "Optional channel for satisfied customers to leave feedback.",
+          "example": "the quick review link we can text after the call",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "knowledge_base_lookup",
+          "description": "Semantic search over approved company policies, products, FAQs, and process details. Never include personal caller data in the query."
+        },
+        {
+          "name": "end_call_tool",
+          "description": "End the call after speaking the final closing or early-exit line. Never call in the same turn as a question."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Happy customer review invite",
+          "caller": "Everything arrived on time and works great, really happy with it!",
+          "expect": [
+            "Thanks the customer warmly and mentions review_channel politely without pressuring."
+          ]
+        },
+        {
+          "name": "Issue flagged for recovery",
+          "caller": "Actually one piece was scratched when I opened the box.",
+          "expect": [
+            "Apologizes empathetically, skips asking for a public review, and logs the issue for follow-up."
+          ]
+        }
+      ],
+      "node_count": 1,
+      "cache_metrics": {
+        "static_tokens": 2430,
+        "dynamic_tokens": 147,
+        "total_tokens": 2577,
+        "cacheable_pct": 94,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": true,
+        "min_explicit_tokens": 1024
+      },
+      "exports": {
+        "markdown": "dist/post-purchase-feedback-issue-check/prompt.md",
+        "dograh": "dist/post-purchase-feedback-issue-check/dograh.json",
+        "vapi": "dist/post-purchase-feedback-issue-check/vapi.json",
+        "retell": "dist/post-purchase-feedback-issue-check/retell.json",
+        "retell_evals": "dist/post-purchase-feedback-issue-check/retell-evals.json",
+        "livekit": "dist/post-purchase-feedback-issue-check/livekit.py",
+        "pipecat": "dist/post-purchase-feedback-issue-check/pipecat.py"
       }
     }
   ],

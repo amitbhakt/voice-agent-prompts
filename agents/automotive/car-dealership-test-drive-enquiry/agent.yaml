@@ -1,0 +1,106 @@
+id: car-dealership-test-drive-enquiry
+version: 1.0.0
+title: Car Dealership Test-Drive Enquiry
+category: automotive
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- automotive
+- dealership
+- test-drive
+- sales
+- outbound
+author:
+  name: AI Curated
+summary: Outbound dealership assistant that follows up on vehicle enquiries, answers model questions from
+  the knowledge base, and schedules a showroom test drive.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, enthusiastic, no-pressure automotive specialist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: dealership_name
+  description: Name of the car dealership.
+  example: Crescent Motors
+  required: true
+- name: lead_context
+  description: CRM lead summary (treat as unconfirmed).
+  example: 'source: website enquiry form, submitted: yesterday'
+  required: true
+- name: lead_name
+  description: First or full name of the lead.
+  example: Taylor
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: showroom_hours
+  description: Dealership showroom opening hours.
+  example: nine in the morning to six in the evening, Monday to Saturday
+  required: true
+- name: showroom_location
+  description: Area or landmark for the showroom.
+  example: the Riverside Auto Park on West Avenue
+  required: true
+- name: vehicle_context
+  description: Vehicle availability and key facts.
+  example: 2026 EcoHybrid SUV available in silver and blue for test drives
+  required: true
+opening_line: Hello, am I speaking with {{lead_name}}?
+nodes:
+- id: main
+  name: Car Dealership Test-Drive Enquiry
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Books showroom test drive
+  caller: Yes, I saw the hybrid SUV online. I'd love to try it this Friday afternoon.
+  expect:
+  - Confirms interest and vehicle details without inventing pricing or discounts.
+  - Books a test drive slot within showroom_hours and mentions showroom location.
+- name: Asks for unapproved discount
+  caller: Can you take five thousand off the sticker price right now?
+  expect:
+  - Does not promise unauthorized discounts and defers pricing negotiations to the showroom team.

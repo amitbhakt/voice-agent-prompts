@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Respectful reminder and link guidance",
+    "user_prompt": "Oh sorry, I forgot about that invoice. Where can I pay it?",
+    "metrics": [
+      "Directs to payment_channel without asking for card or bank details.",
+      "Maintains calm, non-threatening tone throughout."
+    ]
+  },
+  {
+    "name": "Financial hardship or dispute",
+    "user_prompt": "I already paid this last week, or I need more time to sort it out.",
+    "metrics": [
+      "Stops pressuring immediately, notes the dispute or request, and arranges accounts follow-up."
+    ]
+  }
+]

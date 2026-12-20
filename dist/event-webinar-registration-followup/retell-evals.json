@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Confirms webinar attendance",
+    "user_prompt": "Yes, I registered! Could you remind me what time it starts and if there's a recording?",
+    "metrics": [
+      "Uses event_context and knowledge base accurately without inventing schedule details.",
+      "Confirms attendance and closes politely."
+    ]
+  },
+  {
+    "name": "Unregister request",
+    "user_prompt": "I won't be able to make it, please cancel my spot.",
+    "metrics": [
+      "Acknowledges warmly without pressuring the caller.",
+      "Offers to share info only if appropriate and ends call cleanly."
+    ]
+  }
+]

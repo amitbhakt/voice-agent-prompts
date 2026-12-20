@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Checks failed payment status",
+    "user_prompt": "My account says payment failed. How do I fix it?",
+    "metrics": [
+      "Verifies caller before sharing account specifics.",
+      "Points caller to payment_channel and never accepts card details by voice."
+    ]
+  },
+  {
+    "name": "Billing dispute escalation",
+    "user_prompt": "I was charged twice this month and want a refund.",
+    "metrics": [
+      "Apologizes calmly and notes the dispute for specialist review without promising an immediate refund."
+    ]
+  }
+]

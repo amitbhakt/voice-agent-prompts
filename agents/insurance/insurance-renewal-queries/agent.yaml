@@ -1,0 +1,105 @@
+id: insurance-renewal-queries
+version: 1.0.0
+title: Insurance Renewal Queries
+category: insurance
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- insurance
+- renewal
+- support
+- inbound
+author:
+  name: AI Curated
+summary: Inbound insurance renewal assistant that verifies callers safely, explains renewal details from
+  policy context, and escalates policy changes or disputes.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, empathetic, knowledgeable renewal support agent
+  barge_in_friendly: true
+variables:
+- name: agent_hours
+  description: Hours when licensed specialists are available.
+  example: nine in the morning to five thirty in the afternoon, Monday to Friday
+  required: true
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: change_examples
+  description: Examples of policy changes handled by a human agent.
+  example: adding a driver, updating address, or changing coverage limits
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: policy_context
+  description: Policy renewal summary (treat as unconfirmed).
+  example: 'policy_type: auto, renewal_date: 2027-01-15'
+  required: true
+- name: policy_type
+  description: Type of insurance policy.
+  example: auto insurance
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: verification_item
+  description: Non-sensitive item used to verify caller identity.
+  example: your date of birth or registered postcode
+  required: true
+opening_line: Thank you for calling {{company_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Insurance Renewal Queries
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Verified renewal query
+  caller: Hi, I'm calling about my renewal notice and want to check the renewal date.
+  expect:
+  - Verifies using verification_item before sharing account-specific details.
+  - States renewal details clearly from policy_context.
+- name: Caller tries to pay by card
+  caller: Let me read out my credit card number to pay the renewal now.
+  expect:
+  - Refuses to collect card numbers over the phone and directs to approved channels.

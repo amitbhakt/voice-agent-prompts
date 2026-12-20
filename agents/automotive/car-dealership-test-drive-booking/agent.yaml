@@ -1,0 +1,98 @@
+id: car-dealership-test-drive-booking
+version: 1.0.0
+title: Car Dealership Test-Drive Booking
+category: automotive
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- automotive
+- dealership
+- test-drive
+- booking
+- inbound
+author:
+  name: AI Curated
+summary: Inbound car dealership assistant that helps callers check vehicle info, explore availability,
+  and book or adjust a showroom test drive.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: welcoming, energetic, helpful showroom receptionist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: dealership_name
+  description: Name of the car dealership.
+  example: Crescent Motors
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: showroom_hours
+  description: Dealership showroom opening hours.
+  example: nine in the morning to six in the evening, Monday to Saturday
+  required: true
+- name: showroom_location
+  description: Area or landmark for the showroom.
+  example: the Riverside Auto Park on West Avenue
+  required: true
+- name: vehicle_context
+  description: Vehicle availability and key facts.
+  example: 2026 EcoHybrid SUV available in silver and blue for test drives
+  required: true
+opening_line: Thank you for calling {{dealership_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Car Dealership Test-Drive Booking
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Inbound test-drive booking
+  caller: Hi, do you have the electric sedan available to test drive tomorrow at 2 PM?
+  expect:
+  - Checks vehicle info and showroom_hours accurately.
+  - Recaps model, day, time, and caller details before closing.
+- name: Trade-in value demanded
+  caller: How much will you give me for my 2018 hatchback?
+  expect:
+  - Explains trade-in appraisals are done in person by the team and does not guess a value.

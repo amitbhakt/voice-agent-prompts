@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Confirms repeat order",
+    "user_prompt": "Hi! Yes, we need our usual order again, plus two extra boxes of napkins.",
+    "metrics": [
+      "Confirms every item, quantity, and delivery detail clearly in a recap.",
+      "Mentions only verified offers and delivery windows."
+    ]
+  },
+  {
+    "name": "Not ready to reorder",
+    "user_prompt": "We're still fully stocked this week, call back next Thursday.",
+    "metrics": [
+      "Notes callback request politely and ends call without pressure."
+    ]
+  }
+]

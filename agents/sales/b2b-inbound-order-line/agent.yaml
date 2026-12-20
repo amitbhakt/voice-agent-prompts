@@ -1,0 +1,109 @@
+id: b2b-inbound-order-line
+version: 1.0.0
+title: B2B Order Line (Inbound Business Orders)
+category: sales
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- b2b
+- wholesale
+- order-line
+- inbound
+author:
+  name: AI Curated
+summary: Inbound B2B order-desk assistant that takes repeat and new business orders, checks product and
+  delivery details, and recaps quantities cleanly.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: quick, accurate, personable wholesale order desk agent
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: customer_context
+  description: Customer record summary (treat as unconfirmed).
+  example: 'tier: Standard, account_status: active, last_interaction: last week'
+  required: true
+- name: delivery_info
+  description: Standard delivery days, cut-offs, and fees.
+  example: Next-day delivery on orders confirmed before 4:00 PM. Free delivery over 250 dollars.
+  required: true
+- name: offers
+  description: Approved current promotions (leave empty if none).
+  example: ''
+  required: false
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: product_category
+  description: Product category supplied to the business.
+  example: cafe supplies
+  required: true
+- name: suggested_item
+  description: Optional single suggested add-on item.
+  example: ''
+  required: false
+- name: supplier_name
+  description: Name of the wholesale supplier.
+  example: Beacon Supply Co
+  required: true
+- name: usual_order
+  description: Typical repeat order summary.
+  example: 8 bags house espresso beans, 2 cases oat milk
+  required: true
+opening_line: Thank you for calling {{supplier_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: B2B Order Line (Inbound Business Orders)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Places wholesale order
+  caller: We'd like our usual Tuesday coffee order, actually make it ten bags instead of eight.
+  expect:
+  - Verifies account context and updates quantities accurately.
+  - Reads back full order and delivery window before closing.
+- name: Out-of-scope pricing negotiation
+  caller: Can you give me 20% off if I order ten bags?
+  expect:
+  - Mentions only approved offers and defers custom pricing to an account manager.

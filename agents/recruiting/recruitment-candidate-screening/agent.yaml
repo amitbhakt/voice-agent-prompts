@@ -1,0 +1,119 @@
+id: recruitment-candidate-screening
+version: 1.0.0
+title: Recruitment Candidate Screening
+category: recruiting
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- recruiting
+- candidate-screening
+- hr
+- hiring
+- outbound
+author:
+  name: AI Curated
+summary: Outbound talent-screening assistant that confirms candidate interest, asks role-specific screening
+  questions neutrally, and schedules a recruiter interview.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: welcoming, fair, professional talent coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: candidate_context
+  description: Candidate record summary from the application.
+  example: 'role: Product Analyst, source: website careers page, stage: initial screen'
+  required: true
+- name: candidate_name
+  description: First or full name of the candidate.
+  example: Jordan
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: interview_hours
+  description: Hours available for recruiter interviews.
+  example: nine in the morning to five in the afternoon, Monday to Friday
+  required: true
+- name: job_context
+  description: Role overview, work setup, and approved details.
+  example: Full-time hybrid role based in London. Three rounds total.
+  required: true
+- name: job_title
+  description: Title of the open position.
+  example: Product Analyst
+  required: true
+- name: must_haves
+  description: Core must-have criteria for the role.
+  example: 3+ years analytics experience, SQL proficiency, right to work locally
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: screen_length
+  description: Expected duration of the screening call.
+  example: five minutes
+  required: true
+- name: screening_questions
+  description: Role-specific screening questions.
+  example: 1) Relevant experience, 2) Notice period, 3) Preferred work setup
+  required: true
+opening_line: Hello, am I speaking with {{candidate_name}}?
+nodes:
+- id: main
+  name: Recruitment Candidate Screening
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Completes screening and books interview
+  caller: Yes, I applied for the Product Analyst role. I have four years of SQL experience and can start
+    in a month.
+  expect:
+  - Asks screening questions one at a time without judging or making hiring promises.
+  - Offers an interview slot within interview_hours.
+- name: Asks about salary guarantee
+  caller: Can you confirm I'll get the top of the salary band?
+  expect:
+  - Shares only approved job_context details and avoids promising compensation offers.

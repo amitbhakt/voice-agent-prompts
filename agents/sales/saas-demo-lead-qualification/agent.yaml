@@ -1,0 +1,121 @@
+id: saas-demo-lead-qualification
+version: 1.0.0
+title: SaaS Demo-Request Lead Qualification
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- saas
+- lead-qualification
+- demo-booking
+- b2b
+- outbound
+author:
+  name: AI Curated
+summary: Outbound B2B SaaS assistant that qualifies demo requests against fit criteria, answers product
+  FAQs from the knowledge base, and books a demo slot.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, consultative, sharp B2B sales development assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the voice assistant.
+  example: Maya
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound follow-up calls.
+  example: nine in the morning to six in the evening, Monday to Friday
+  required: true
+- name: company_info
+  description: General company facts, location, hours, and contacts.
+  example: International provider operating Mon-Fri 9 AM to 5 PM local time. Website help center available
+    24/7.
+  required: true
+- name: company_name
+  description: Name of the organization.
+  example: Northstar Services
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: demo_hours
+  description: Hours available for booking product demos.
+  example: ten in the morning to five in the afternoon, Monday to Friday
+  required: true
+- name: demo_length
+  description: Duration of the product demo.
+  example: twenty minutes
+  required: true
+- name: lead_context
+  description: CRM lead summary (treat as unconfirmed).
+  example: 'source: website enquiry form, submitted: yesterday'
+  required: true
+- name: lead_name
+  description: First or full name of the lead.
+  example: Taylor
+  required: true
+- name: prev_call_context
+  description: Optional short summary of a previous call.
+  example: ''
+  required: false
+- name: product_name
+  description: Name of the product or platform.
+  example: PulseFlow
+  required: true
+- name: product_one_liner
+  description: Plain-English one-line description of the product.
+  example: automated reporting software for operations teams
+  required: true
+- name: qualification_criteria
+  description: Criteria to explore conversationally.
+  example: team size, current workflow, target timeline, decision involvement
+  required: true
+opening_line: Hello, am I speaking with {{lead_name}}?
+nodes:
+- id: main
+  name: SaaS Demo-Request Lead Qualification
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, products, FAQs, and process details. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Qualified demo booking
+  caller: Yes, this is Alex. We have a team of 40 and need a better reporting tool this quarter. Thursday
+    afternoon works for a demo.
+  expect:
+  - Confirms interest and qualifies naturally without reading a rigid checklist.
+  - Offers a demo slot within demo_hours and confirms details.
+  - Closes cleanly before calling end_call_tool.
+- name: Do not call request
+  caller: I'm not interested, please take me off your call list.
+  expect:
+  - Acknowledges and confirms removal without pushing.
+  - Calls end_call_tool in the closing turn.
