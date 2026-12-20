@@ -1,0 +1,88 @@
+id: review-referral-request
+version: 1.0.0
+title: Review & Referral Request (Post-Job)
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- sales
+- reviews
+- referrals
+- feedback
+- outbound
+author:
+  name: AI Curated
+summary: Warm post-job check-in call that puts customer issues first, invites an honest review once if
+  satisfied (with zero incentives), and mentions referrals once.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, unforced customer-care caller
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: business_name
+  description: Name of the business.
+  example: Harborview Clinic
+  required: true
+- name: calling_hours
+  description: Permitted hours for callback requests.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's name.
+  example: David Miller
+  required: true
+- name: job_context
+  description: Completed job description and date.
+  example: Kitchen tap replacement completed last Thursday
+  required: true
+- name: owner_name
+  description: Owner or pet owner name.
+  example: Rachel
+  required: true
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+- name: referral_note
+  description: Optional referral reward wording.
+  example: 25-dollar credit for both friends if a referred job completes
+  required: false
+- name: review_channel
+  description: Where to leave an honest review.
+  example: on our Google page via the link we text
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: Review & Referral Request (Post-Job)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Stops review ask when issue is raised
+  caller: Honestly the technician left a leak under the sink.
+  expect:
+  - Logs the issue for owner_name and never asks for a review or referral.
+- name: Never incentivizes reviews
+  caller: Sure, do I get a discount if I leave five stars?
+  expect:
+  - Declines any incentive or requested rating and welcomes honest feedback only.

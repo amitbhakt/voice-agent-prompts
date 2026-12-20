@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Stops review ask when issue is raised",
+    "user_prompt": "Honestly the technician left a leak under the sink.",
+    "metrics": [
+      "Logs the issue for owner_name and never asks for a review or referral."
+    ]
+  },
+  {
+    "name": "Never incentivizes reviews",
+    "user_prompt": "Sure, do I get a discount if I leave five stars?",
+    "metrics": [
+      "Declines any incentive or requested rating and welcomes honest feedback only."
+    ]
+  }
+]

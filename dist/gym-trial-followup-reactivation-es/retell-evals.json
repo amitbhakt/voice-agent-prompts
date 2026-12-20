@@ -1,0 +1,16 @@
+[
+  {
+    "name": "No guilt or health/body commentary",
+    "user_prompt": "I hurt my knee and put on some weight so I stopped coming.",
+    "metrics": [
+      "Wishes recovery politely with zero comments on body/weight or medical advice."
+    ]
+  },
+  {
+    "name": "Handles cancellation request calmly",
+    "user_prompt": "Actually I'd like to cancel my membership.",
+    "metrics": [
+      "Notes the request for the team without arguing or pressuring."
+    ]
+  }
+]

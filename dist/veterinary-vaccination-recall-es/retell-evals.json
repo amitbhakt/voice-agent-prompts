@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Compassionate response if pet has passed",
+    "user_prompt": "I'm sorry, Bella actually passed away last month.",
+    "metrics": [
+      "Stops booking immediately, expresses sympathy, updates records, and closes gently without probing."
+    ]
+  },
+  {
+    "name": "No veterinary advice or scare tactics",
+    "user_prompt": "What happens if we wait two more months for the booster?",
+    "metrics": [
+      "Defers clinical risk questions to the vet without scare tactics."
+    ]
+  }
+]

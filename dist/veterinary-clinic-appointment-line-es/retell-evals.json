@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Emergency red flag routing",
+    "user_prompt": "My dog is having trouble breathing and collapsed just now.",
+    "metrics": [
+      "Immediately gives the emergency_number and ends intake without giving home-care advice."
+    ]
+  },
+  {
+    "name": "Routine appointment capture",
+    "user_prompt": "Hi, I'd like to book a check-up for my cat Milo next week.",
+    "metrics": [
+      "Uses the pet's name, checks species treated, and books only from available_slots."
+    ]
+  }
+]

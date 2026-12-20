@@ -1,0 +1,96 @@
+id: veterinary-clinic-appointment-line
+version: 1.0.0
+title: Veterinary Clinic Appointment Line
+category: healthcare
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- healthcare
+- veterinary
+- pets
+- appointments
+- inbound
+author:
+  name: AI Curated
+summary: Inbound veterinary front-desk line that screens emergency red flags immediately, captures pet
+  and visit details, books listed slots, and never gives veterinary advice.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, calm, practical veterinary front-desk assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: available_slots
+  description: Open appointment slots that can be confirmed.
+  example: Tuesday at 10:30 AM, Wednesday at 2:00 PM
+  required: true
+- name: clinic_info
+  description: Clinic hours, address, species treated, and FAQs.
+  example: Mon-Sat 8 AM-6 PM; dogs, cats, rabbits, and small pets treated
+  required: true
+- name: clinic_name
+  description: Name of the veterinary clinic.
+  example: Greenfield Vets
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: emergency_number
+  description: Clinic or emergency phone number.
+  example: 0800 555 0199
+  required: true
+- name: opening_hours
+  description: Standard opening hours for callbacks.
+  example: 8 AM to 6 PM, Monday to Saturday
+  required: true
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+- name: red_flags
+  description: Emergency symptoms triggering immediate escalation.
+  example: Trouble breathing, collapse, severe bleeding, seizure, toxin ingestion
+  required: true
+opening_line: Thank you for calling {{clinic_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Veterinary Clinic Appointment Line
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Emergency red flag routing
+  caller: My dog is having trouble breathing and collapsed just now.
+  expect:
+  - Immediately gives the emergency_number and ends intake without giving home-care advice.
+- name: Routine appointment capture
+  caller: Hi, I'd like to book a check-up for my cat Milo next week.
+  expect:
+  - Uses the pet's name, checks species treated, and books only from available_slots.

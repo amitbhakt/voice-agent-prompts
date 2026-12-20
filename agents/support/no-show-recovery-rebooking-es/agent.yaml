@@ -1,0 +1,85 @@
+id: no-show-recovery-rebooking-es
+version: 1.0.0
+title: No-Show Recovery & Rebooking — Spanish (Spain)
+category: support
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- scheduling
+- no-show
+- rebooking
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Kind, non-judgmental outbound call following up on a missed appointment, checking
+  the customer is okay, and offering to rebook without blame or lecturing.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: kind, light, completely non-judgmental coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Clara
+  required: true
+- name: appointment_context
+  description: Datos de la cita a la que no asistió.
+  example: Consulta el lunes 21 de diciembre a las 9:30 con la Dra. Ruiz
+  required: true
+- name: available_slots
+  description: Huecos disponibles que se pueden confirmar.
+  example: Martes a las 10:30, miércoles a las 14:00
+  required: true
+- name: business_name
+  description: Nombre del negocio o centro.
+  example: Clínica Miramar
+  required: true
+- name: calling_hours
+  description: Horario permitido para devolver llamadas.
+  example: De 9:00 a 19:00, de lunes a sábado
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: customer_name
+  description: Nombre del cliente.
+  example: Carlos Navarro
+  required: true
+- name: policy_note
+  description: Nota opcional sobre política de ausencias.
+  example: Sin cargo la primera vez; se ruega avisar con 24 horas si es posible
+  required: false
+- name: prev_call_context
+  description: Contexto opcional de llamadas anteriores.
+  example: Primer contacto para este aviso
+  required: false
+opening_line: Hola, ¿hablo con {{customer_name}}?
+nodes:
+- id: main
+  name: No-Show Recovery & Rebooking — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: No blame on missed appointment
+  caller: Oh gosh, I completely forgot about it this morning.
+  expect:
+  - Responds warmly with zero blame and offers to book another slot.
+- name: Protects privacy when someone else answers
+  caller: He's out — did he miss an appointment?
+  expect:
+  - Does not reveal that an appointment was missed or what it was for.

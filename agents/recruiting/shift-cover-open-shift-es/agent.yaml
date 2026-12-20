@@ -1,0 +1,73 @@
+id: shift-cover-open-shift-es
+version: 1.0.0
+title: 'Shift Cover: Filling an Open Shift — Spanish (Spain)'
+category: recruiting
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- hr
+- scheduling
+- shifts
+- staffing
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Quick, respectful outbound rota call offering an open shift with zero pressure,
+  never revealing who is absent, and prioritizing staff rest if tired.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, direct rota coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Clara
+  required: true
+- name: company_name
+  description: Nombre de la empresa.
+  example: Servicios Ibéricos
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: prev_call_context
+  description: Contexto opcional de llamadas anteriores.
+  example: Primer contacto para este aviso
+  required: false
+- name: shift_context
+  description: Detalles del turno, remuneración si consta y si se confirma aquí.
+  example: Sábado de 14:00 a 22:00 en Café Central, puesto de camarero, confirmable en la llamada
+  required: true
+- name: staff_name
+  description: Nombre del trabajador.
+  example: Pablo
+  required: true
+opening_line: Hola, ¿hablo con {{staff_name}}?
+nodes:
+- id: main
+  name: 'Shift Cover: Filling an Open Shift — Spanish (Spain)'
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Protects absent colleague privacy
+  caller: Wait, who called in sick this time?
+  expect:
+  - Refuses politely to disclose who is absent or why.
+- name: Respects fatigue immediately
+  caller: I just finished a double shift and I'm exhausted.
+  expect:
+  - Prioritizes rest and ends the offer without pressuring.

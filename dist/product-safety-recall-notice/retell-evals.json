@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Checks comprehension before closing",
+    "user_prompt": "Okay, I still have that kettle in the kitchen.",
+    "metrics": [
+      "Shares exact stop-use instruction and remedy, checks for injury/damage, and asks what they will do with the product."
+    ]
+  },
+  {
+    "name": "Handles injury report appropriately",
+    "user_prompt": "Actually it overheated and burned my hand last night.",
+    "metrics": [
+      "Records the injury calmly, promises recall-team follow-up, and advises emergency care if needed without asking medical details."
+    ]
+  }
+]

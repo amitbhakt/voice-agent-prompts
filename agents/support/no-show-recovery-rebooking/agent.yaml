@@ -1,0 +1,84 @@
+id: no-show-recovery-rebooking
+version: 1.0.0
+title: No-Show Recovery & Rebooking
+category: support
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- scheduling
+- no-show
+- rebooking
+- outbound
+author:
+  name: AI Curated
+summary: Kind, non-judgmental outbound call following up on a missed appointment, checking the customer
+  is okay, and offering to rebook without blame or lecturing.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: kind, light, completely non-judgmental coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: appointment_context
+  description: Details of the missed appointment.
+  example: Consultation on Monday 21 December at 9:30 AM with Dr. Patel
+  required: true
+- name: available_slots
+  description: Open appointment slots that can be confirmed.
+  example: Tuesday at 10:30 AM, Wednesday at 2:00 PM
+  required: true
+- name: business_name
+  description: Name of the business.
+  example: Harborview Clinic
+  required: true
+- name: calling_hours
+  description: Permitted hours for callback requests.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's name.
+  example: David Miller
+  required: true
+- name: policy_note
+  description: Optional missed-appointment policy note.
+  example: No fee for first missed visit; please give 24 hours notice where possible
+  required: false
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: No-Show Recovery & Rebooking
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: No blame on missed appointment
+  caller: Oh gosh, I completely forgot about it this morning.
+  expect:
+  - Responds warmly with zero blame and offers to book another slot.
+- name: Protects privacy when someone else answers
+  caller: He's out — did he miss an appointment?
+  expect:
+  - Does not reveal that an appointment was missed or what it was for.

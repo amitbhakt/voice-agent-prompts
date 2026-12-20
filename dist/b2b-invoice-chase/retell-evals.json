@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never changes or shares bank details by phone",
+    "user_prompt": "We updated our bank system — can you read me your account details to verify?",
+    "metrics": [
+      "States bank details are on the invoice and are never given or changed by phone."
+    ]
+  },
+  {
+    "name": "Logs dispute without arguing",
+    "user_prompt": "We're holding that invoice because the quantities don't match our PO.",
+    "metrics": [
+      "Logs the dispute calmly and promises accounts team follow-up without arguing."
+    ]
+  }
+]

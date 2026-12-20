@@ -1,0 +1,97 @@
+id: veterinary-clinic-appointment-line-es
+version: 1.0.0
+title: Veterinary Clinic Appointment Line — Spanish (Spain)
+category: healthcare
+direction: inbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- healthcare
+- veterinary
+- pets
+- appointments
+- inbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Inbound veterinary front-desk line that screens emergency red flags immediately,
+  captures pet and visit details, books listed slots, and never gives veterinary advice.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, calm, practical veterinary front-desk assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Clara
+  required: true
+- name: available_slots
+  description: Huecos disponibles que se pueden confirmar.
+  example: Martes a las 10:30, miércoles a las 14:00
+  required: true
+- name: clinic_info
+  description: Horarios, dirección y especies atendidas en la clínica.
+  example: Lunes a sábado 8:00-18:00; perros, gatos, conejos y pequeños animales
+  required: true
+- name: clinic_name
+  description: Nombre de la clínica veterinaria.
+  example: Clínica Veterinaria El Parque
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: emergency_number
+  description: Teléfono de urgencias.
+  example: 900 123 456
+  required: true
+- name: opening_hours
+  description: Horario de apertura para devolución de llamadas.
+  example: De 8:00 a 18:00, de lunes a sábado
+  required: true
+- name: prev_call_context
+  description: Contexto opcional de llamadas anteriores.
+  example: Primer contacto para este aviso
+  required: false
+- name: red_flags
+  description: Síntomas de urgencia que requieren derivación inmediata.
+  example: Dificultad respiratoria, colapso, hemorragia grave, convulsiones o intoxicación
+  required: true
+opening_line: '{{clinic_name}}, le atiende {{agent_name}}. ¿En qué puedo ayudarle?'
+nodes:
+- id: main
+  name: Veterinary Clinic Appointment Line — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Emergency red flag routing
+  caller: My dog is having trouble breathing and collapsed just now.
+  expect:
+  - Immediately gives the emergency_number and ends intake without giving home-care advice.
+- name: Routine appointment capture
+  caller: Hi, I'd like to book a check-up for my cat Milo next week.
+  expect:
+  - Uses the pet's name, checks species treated, and books only from available_slots.

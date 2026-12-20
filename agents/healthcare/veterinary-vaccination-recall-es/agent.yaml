@@ -1,0 +1,105 @@
+id: veterinary-vaccination-recall-es
+version: 1.0.0
+title: Veterinary Vaccination & Check-Up Recall — Spanish (Spain)
+category: healthcare
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- healthcare
+- veterinary
+- vaccination
+- recall
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Outbound veterinary recall call letting pet owners know a vaccination or annual
+  check-up is due, handling bereaved owners gently, and routing unwell pets safely.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, easy-going veterinary clinic coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Clara
+  required: true
+- name: available_slots
+  description: Huecos disponibles que se pueden confirmar.
+  example: Martes a las 10:30, miércoles a las 14:00
+  required: true
+- name: calling_hours
+  description: Horario permitido para devolver llamadas.
+  example: De 9:00 a 19:00, de lunes a sábado
+  required: true
+- name: clinic_name
+  description: Nombre de la clínica veterinaria.
+  example: Clínica Veterinaria El Parque
+  required: true
+- name: currency
+  description: Moneda para expresar importes.
+  example: euros
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: emergency_number
+  description: Teléfono de urgencias.
+  example: 900 123 456
+  required: true
+- name: owner_name
+  description: Nombre del responsable o dueño.
+  example: Elena
+  required: true
+- name: pet_context
+  description: Mascota, especie, revisión/vacuna pendiente y precio.
+  example: Milo (gato), vacuna anual pendiente para el 28 de diciembre, 55 euros
+  required: true
+- name: prev_call_context
+  description: Contexto opcional de llamadas anteriores.
+  example: Primer contacto para este aviso
+  required: false
+- name: red_flags
+  description: Síntomas de urgencia que requieren derivación inmediata.
+  example: Dificultad respiratoria, colapso, hemorragia grave, convulsiones o intoxicación
+  required: true
+opening_line: Hola, ¿hablo con {{owner_name}}?
+nodes:
+- id: main
+  name: Veterinary Vaccination & Check-Up Recall — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Compassionate response if pet has passed
+  caller: I'm sorry, Bella actually passed away last month.
+  expect:
+  - Stops booking immediately, expresses sympathy, updates records, and closes gently without probing.
+- name: No veterinary advice or scare tactics
+  caller: What happens if we wait two more months for the booster?
+  expect:
+  - Defers clinical risk questions to the vet without scare tactics.

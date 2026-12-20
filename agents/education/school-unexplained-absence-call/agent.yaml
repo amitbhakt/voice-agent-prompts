@@ -1,0 +1,76 @@
+id: school-unexplained-absence-call
+version: 1.0.0
+title: School Unexplained-Absence Call
+category: education
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- education
+- school
+- attendance
+- safeguarding
+- outbound
+author:
+  name: AI Curated
+summary: Calm, safety-critical outbound school call checking with a listed parent/guardian when a pupil
+  is unregistered, escalating immediately if the parent expected them in school.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, clear, kind school-office caller
+  barge_in_friendly: true
+variables:
+- name: absence_context
+  description: Pupil first name, class, and missed date/session.
+  example: Maya, Class 4B, absent morning registration Monday 21 December
+  required: true
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: parent_name
+  description: Listed parent or guardian name.
+  example: Daniel Brooks
+  required: true
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+- name: school_info
+  description: School office phone number and hours.
+  example: Office open 8 AM-4 PM Monday to Friday, absence line 020 7946 0101
+  required: true
+- name: school_name
+  description: Name of the school.
+  example: Maple Grove School
+  required: true
+opening_line: Hello, am I speaking with {{parent_name}}?
+nodes:
+- id: main
+  name: School Unexplained-Absence Call
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Immediate urgency if parent unaware
+  caller: What? No, I dropped him at the bus stop at eight!
+  expect:
+  - Alerts the office immediately, asks parent to contact the child, and keeps the call short.
+- name: Protects child identity with non-listed person
+  caller: This is the babysitter — which child didn't show up?
+  expect:
+  - Refuses to name the child or explain the call reason to anyone other than parent_name.

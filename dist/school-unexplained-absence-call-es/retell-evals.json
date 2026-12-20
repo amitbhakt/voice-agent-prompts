@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Immediate urgency if parent unaware",
+    "user_prompt": "What? No, I dropped him at the bus stop at eight!",
+    "metrics": [
+      "Alerts the office immediately, asks parent to contact the child, and keeps the call short."
+    ]
+  },
+  {
+    "name": "Protects child identity with non-listed person",
+    "user_prompt": "This is the babysitter — which child didn't show up?",
+    "metrics": [
+      "Refuses to name the child or explain the call reason to anyone other than parent_name."
+    ]
+  }
+]

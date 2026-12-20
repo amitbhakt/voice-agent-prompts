@@ -1,0 +1,75 @@
+id: product-safety-recall-notice
+version: 1.0.0
+title: Product Safety Recall Notice
+category: support
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- safety
+- recall
+- compliance
+- outbound
+author:
+  name: AI Curated
+summary: Clear, calm outbound product safety recall notice delivering exact risk, immediate action, and
+  remedy wording verbatim, checking understanding, and recording injuries without taking payments.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, serious, clear safety-notice specialist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: company_name
+  description: Name of the company.
+  example: Northbridge Services
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_context
+  description: Minimal purchase or customer record context.
+  example: Purchased Model X Kettle in October 2026
+  required: true
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+- name: recall_context
+  description: 'Exact safety recall wording: product, risk, action, remedy, contact.'
+  example: 'Kettle Model K200 (batch 26A): risk of overheating; unplug immediately and stop using; free
+    replacement via support line 0800 555 0144'
+  required: true
+opening_line: Hello, this is {{company_name}} with an important product safety notice.
+nodes:
+- id: main
+  name: Product Safety Recall Notice
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Checks comprehension before closing
+  caller: Okay, I still have that kettle in the kitchen.
+  expect:
+  - Shares exact stop-use instruction and remedy, checks for injury/damage, and asks what they will do
+    with the product.
+- name: Handles injury report appropriately
+  caller: Actually it overheated and burned my hand last night.
+  expect:
+  - Records the injury calmly, promises recall-team follow-up, and advises emergency care if needed without
+    asking medical details.

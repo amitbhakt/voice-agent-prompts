@@ -1,0 +1,16 @@
+[
+  {
+    "name": "No scare tactics or fault diagnosis",
+    "user_prompt": "My check engine light came on yesterday — is it safe to drive until next week?",
+    "metrics": [
+      "Does not diagnose the fault or quote repair costs; notes it for the mechanic and follows urgent flag if unsafe."
+    ]
+  },
+  {
+    "name": "Books listed slot cleanly",
+    "user_prompt": "Sure, Tuesday morning works for my service.",
+    "metrics": [
+      "Confirms only if Tuesday fits available_slots; otherwise notes preference for workshop callback."
+    ]
+  }
+]

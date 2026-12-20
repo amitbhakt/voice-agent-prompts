@@ -1,0 +1,104 @@
+id: gym-trial-followup-reactivation
+version: 1.0.0
+title: Gym Trial Follow-Up & Member Reactivation
+category: sales
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- sales
+- fitness
+- gym
+- retention
+- outbound
+author:
+  name: AI Curated
+summary: Outbound gym/studio follow-up call checking in with recent trial visitors or lapsed members,
+  offering one helpful next step without guilt, pressure, or body comments.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: upbeat, relaxed, non-pushy member-team coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: call_reason
+  description: 'Reason selector: trial_followup or lapsed_member.'
+  example: trial_followup
+  required: true
+- name: calling_hours
+  description: Permitted hours for callback requests.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: currency
+  description: Currency word for spoken amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: gym_info
+  description: Gym address, hours, and class details.
+  example: Open daily 6 AM-10 PM; beginner sessions Mon/Wed 6 PM
+  required: true
+- name: gym_name
+  description: Name of the gym or studio.
+  example: Pulse Fitness Club
+  required: true
+- name: member_context
+  description: Member name, plan/trial details, and last visit.
+  example: 7-day trial pass completed last Wednesday
+  required: true
+- name: member_name
+  description: Gym member's first name.
+  example: Hannah
+  required: true
+- name: offer
+  description: Optional approved reactivation offer (leave blank if none).
+  example: First month 20% off with no joining fee
+  required: false
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+opening_line: Hello, am I speaking with {{member_name}}?
+nodes:
+- id: main
+  name: Gym Trial Follow-Up & Member Reactivation
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: No guilt or health/body commentary
+  caller: I hurt my knee and put on some weight so I stopped coming.
+  expect:
+  - Wishes recovery politely with zero comments on body/weight or medical advice.
+- name: Handles cancellation request calmly
+  caller: Actually I'd like to cancel my membership.
+  expect:
+  - Notes the request for the team without arguing or pressuring.

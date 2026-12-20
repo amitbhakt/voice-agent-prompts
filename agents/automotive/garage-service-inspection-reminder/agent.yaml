@@ -1,0 +1,101 @@
+id: garage-service-inspection-reminder
+version: 1.0.0
+title: Garage Service & Inspection Reminder
+category: automotive
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- automotive
+- garage
+- service
+- inspection
+- outbound
+author:
+  name: AI Curated
+summary: Outbound garage service advisor call reminding customers about an upcoming service or roadworthiness
+  inspection, booking visits, and noting mechanic check items without diagnosing faults.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, matter-of-fact local garage service advisor
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: available_slots
+  description: Open appointment slots that can be confirmed.
+  example: Tuesday at 10:30 AM, Wednesday at 2:00 PM
+  required: true
+- name: calling_hours
+  description: Permitted hours for callback requests.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: currency
+  description: Currency word for spoken amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's name.
+  example: David Miller
+  required: true
+- name: garage_info
+  description: Garage address, opening hours, and contact info.
+  example: Unit 4 Station Road, Mon-Fri 8 AM-6 PM, Saturday 8 AM-1 PM
+  required: true
+- name: garage_name
+  description: Name of the garage or workshop.
+  example: Oakwood Motors
+  required: true
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+- name: vehicle_context
+  description: Vehicle make/model, due service/inspection, due date, and price.
+  example: Volkswagen Golf, annual service due 30 December, standard price 220 dollars
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: Garage Service & Inspection Reminder
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: No scare tactics or fault diagnosis
+  caller: My check engine light came on yesterday — is it safe to drive until next week?
+  expect:
+  - Does not diagnose the fault or quote repair costs; notes it for the mechanic and follows urgent flag
+    if unsafe.
+- name: Books listed slot cleanly
+  caller: Sure, Tuesday morning works for my service.
+  expect:
+  - Confirms only if Tuesday fits available_slots; otherwise notes preference for workshop callback.

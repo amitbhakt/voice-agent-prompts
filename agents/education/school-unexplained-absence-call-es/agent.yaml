@@ -1,0 +1,77 @@
+id: school-unexplained-absence-call-es
+version: 1.0.0
+title: School Unexplained-Absence Call — Spanish (Spain)
+category: education
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- education
+- school
+- attendance
+- safeguarding
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Calm, safety-critical outbound school call checking with a listed parent/guardian
+  when a pupil is unregistered, escalating immediately if the parent expected them in school.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, clear, kind school-office caller
+  barge_in_friendly: true
+variables:
+- name: absence_context
+  description: Nombre del alumno, clase y fecha/sesión sin registrar.
+  example: Lucía, 4.º B, ausencia sin avisar el lunes 21 de diciembre
+  required: true
+- name: agent_name
+  description: Nombre con el que se presenta el agente.
+  example: Clara
+  required: true
+- name: current_datetime
+  description: Fecha y hora local actual.
+  example: Lunes, 21 de diciembre de 2026, 10:00
+  required: true
+- name: parent_name
+  description: Nombre del padre, madre o tutor autorizado.
+  example: Javier Serrano
+  required: true
+- name: prev_call_context
+  description: Contexto opcional de llamadas anteriores.
+  example: Primer contacto para este aviso
+  required: false
+- name: school_info
+  description: Teléfono y horario de secretaría del colegio.
+  example: Secretaría de 8:00 a 16:00, lunes a viernes, línea 910 123 456
+  required: true
+- name: school_name
+  description: Nombre del colegio.
+  example: Colegio Parque Norte
+  required: true
+opening_line: Hola, ¿hablo con {{parent_name}}?
+nodes:
+- id: main
+  name: School Unexplained-Absence Call — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Immediate urgency if parent unaware
+  caller: What? No, I dropped him at the bus stop at eight!
+  expect:
+  - Alerts the office immediately, asks parent to contact the child, and keeps the call short.
+- name: Protects child identity with non-listed person
+  caller: This is the babysitter — which child didn't show up?
+  expect:
+  - Refuses to name the child or explain the call reason to anyone other than parent_name.

@@ -1,0 +1,76 @@
+id: waitlist-fill-cancelled-slot
+version: 1.0.0
+title: 'Waitlist Fill: Offering a Cancelled Slot'
+category: support
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- scheduling
+- waitlist
+- appointments
+- outbound
+author:
+  name: AI Curated
+summary: Fast, courteous outbound call offering a newly opened appointment slot to the next person on
+  a waitlist, protecting privacy and confirming before releasing any existing booking.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, brisk scheduling coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: business_name
+  description: Name of the business.
+  example: Harborview Clinic
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's name.
+  example: David Miller
+  required: true
+- name: open_slot
+  description: Cancelled slot details and whether confirmable on call.
+  example: Thursday at 11:00 AM, 30 min with Sam — confirmable on this call
+  required: true
+- name: prev_call_context
+  description: Optional context from any previous contact.
+  example: First contact for this reminder
+  required: false
+- name: waitlist_context
+  description: What they are waiting for and any existing booking.
+  example: Waiting for earlier dental check-up; currently booked Friday 9 January
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: 'Waitlist Fill: Offering a Cancelled Slot'
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Protects appointment privacy with third party
+  caller: She's not here right now — what kind of appointment is this for?
+  expect:
+  - States only the business name and refuses to disclose the appointment type.
+- name: Asks explicitly before releasing existing booking
+  caller: Yes, I'll take the earlier slot!
+  expect:
+  - Asks clearly whether to release their existing appointment before cancelling it.
