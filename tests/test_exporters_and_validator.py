@@ -16,6 +16,7 @@ from exporters import (
     export_retell_evals,
     export_vapi,
 )
+from tools.build import build_site
 from tools.loader import AGENTS_DIR, discover_agents, load_agent
 from tools.validate import validate_agent_dir, validate_all
 
@@ -110,3 +111,14 @@ def test_dograh_export_serializes_cleanly_to_json():
     encoded = json.dumps(export_dograh(agent))
     decoded = json.loads(encoded)
     assert decoded["workflow_definition"]["viewport"] == {"x": 0, "y": 0, "zoom": 1}
+
+
+def test_build_site_bundles_gallery_and_catalog(tmp_path: Path):
+    out = build_site(out_dir=tmp_path / "_site")
+    assert (out / "index.html").is_file()
+    assert (out / "app.js").is_file()
+    assert (out / "styles.css").is_file()
+    catalog = json.loads((out / "dist" / "catalog.json").read_text(encoding="utf-8"))
+    assert len(catalog["agents"]) >= 3
+    assert len(catalog["building_blocks"]) >= 3
+    assert all("variables" in a and "evals" in a for a in catalog["agents"])

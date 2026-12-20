@@ -19,8 +19,44 @@ from exporters import (
 from tools.loader import AGENTS_DIR, DIST_DIR, REPO_ROOT, LoadedAgent, discover_agents, load_agent
 from tools.validate import validate_all
 
+SITE_DIR = REPO_ROOT / "site"
+SITE_OUT_DIR = REPO_ROOT / "_site"
+BUILDING_BLOCKS_DIR = REPO_ROOT / "building-blocks"
 CATALOG_START = "<!-- CATALOG:START -->"
 CATALOG_END = "<!-- CATALOG:END -->"
+
+
+def _load_building_blocks(blocks_dir: Path = BUILDING_BLOCKS_DIR) -> list[dict]:
+    """Extract metadata and copyable snippet from building-blocks/*.md."""
+    if not blocks_dir.exists():
+        return []
+    blocks: list[dict] = []
+    for path in sorted(blocks_dir.glob("*.md")):
+        text = path.read_text(encoding="utf-8").strip()
+        lines = text.splitlines()
+        title = path.stem.replace("-", " ").title()
+        summary = ""
+        for line in lines:
+            stripped = line.strip()
+            if stripped.startswith("# "):
+                title = stripped[2:].strip()
+            elif stripped and not stripped.startswith("```") and not summary:
+                summary = stripped
+        snippet = text
+        if "```text" in text:
+            after = text.split("```text", 1)[1]
+            if "```" in after:
+                snippet = after.split("```", 1)[0].strip()
+        blocks.append(
+            {
+                "id": path.stem,
+                "title": title,
+                "summary": summary,
+                "snippet": snippet,
+                "source_url": f"https://github.com/amitbhakt/voice-agent-prompts/blob/main/building-blocks/{path.name}",
+            }
+        )
+    return blocks
 
 
 def compile_agent(agent: LoadedAgent, out_root: Path = DIST_DIR) -> dict[str, Path]:
@@ -107,10 +143,22 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
                 "title": agent.title,
                 "category": agent.category,
                 "direction": agent.direction,
+                "difficulty": agent.difficulty,
+                "license": agent.license,
                 "languages": agent.languages,
                 "tags": agent.tags,
                 "summary": agent.summary,
                 "author": agent.author,
+                "source_url": agent.source_url,
+                "opening_line": agent.opening_line,
+                "voice_guidelines": agent.voice_guidelines,
+                "variables": agent.variables,
+                "tools": [
+                    {"name": t["name"], "description": t["description"]}
+                    for t in agent.tools
+                ],
+                "evals": agent.evals,
+                "node_count": len(agent.nodes),
                 "exports": {
                     "markdown": f"dist/{agent.id}/prompt.md",
                     "dograh": f"dist/{agent.id}/dograh.json",
@@ -123,13 +171,33 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
             }
         )
 
+    building_blocks = _load_building_blocks() if agents_dir == AGENTS_DIR else []
     (out_root / "catalog.json").write_text(
-        json.dumps({"schema_version": 1, "agents": index}, indent=2, ensure_ascii=False) + "\n",
+        json.dumps(
+            {
+                "schema_version": 1,
+                "agents": index,
+                "building_blocks": building_blocks,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
         encoding="utf-8",
     )
     if agents_dir == AGENTS_DIR and out_root == DIST_DIR:
         update_readme_catalog(agents)
     return agents
+
+
+def build_site(site_dir: Path = SITE_DIR, dist_dir: Path = DIST_DIR, out_dir: Path = SITE_OUT_DIR) -> Path:
+    """Assemble the deployable static web gallery into _site/."""
+    build_all()
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    shutil.copytree(site_dir, out_dir)
+    shutil.copytree(dist_dir, out_dir / "dist")
+    return out_dir
 
 
 def main() -> int:

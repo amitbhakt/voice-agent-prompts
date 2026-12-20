@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice Agent Prompts — Copy-Paste Prompts for Dograh, Vapi, Retell, LiveKit &amp; Pipecat</title>
+  <meta
+    name="description"
+    content="Open-source voice AI agent prompt library. Write once and export ready-to-import prompts and configs for Dograh, Vapi, Retell AI, LiveKit Agents, Pipecat, or plain copy-paste Markdown."
+  />
+  <meta property="og:title" content="Voice Agent Prompts — Open Voice AI Prompt Library" />
+  <meta
+    property="og:description"
+    content="Reusable, linted voice AI prompts with 1-click copy, live variable preview, and native exports for Dograh, Vapi, Retell, LiveKit, and Pipecat."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://amitbhakt.github.io/voice-agent-prompts/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Voice Agent Prompts",
+      "description": "Open-source library of reusable voice AI agent blueprints exported to Dograh, Vapi, Retell AI, LiveKit Agents, Pipecat, and Markdown.",
+      "url": "https://amitbhakt.github.io/voice-agent-prompts/",
+      "isPartOf": {
+        "@type": "SoftwareSourceCode",
+        "codeRepository": "https://github.com/amitbhakt/voice-agent-prompts",
+        "license": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="Voice Agent Prompts Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">voice-agent-prompts</span>
+      </a>
+      <nav class="topbar-actions" aria-label="Header actions">
+        <a class="nav-link" href="#agents">Agents</a>
+        <a class="nav-link" href="#building-blocks">Building Blocks</a>
+        <a
+          class="nav-link"
+          href="https://github.com/amitbhakt/voice-agent-prompts/blob/main/CONTRIBUTING.md"
+          target="_blank"
+          rel="noreferrer"
+        >Contribute</a>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle color theme">
+          <span id="theme-icon" aria-hidden="true">☀</span>
+        </button>
+        <button id="open-submit-btn" class="btn btn-outline btn-sm" type="button">Submit Prompt</button>
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/amitbhakt/voice-agent-prompts"
+          target="_blank"
+          rel="noreferrer"
+        >GitHub ★</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="eyebrow">Open-source · CC-BY-4.0 prompts · MIT exporters</div>
+        <h1>Write once, run on any<br /><span class="gradient-text">voice AI stack.</span></h1>
+        <p class="hero-sub">
+          Production-ready voice agent blueprints with live variable preview, built-in evals, and
+          1-click exports for <strong>Dograh</strong>, <strong>Vapi</strong>, <strong>Retell AI</strong>,
+          <strong>LiveKit</strong>, <strong>Pipecat</strong>, and plain copy-paste Markdown.
+        </p>
+
+        <div class="search-wrap" role="search">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M9 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm8 2-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search use cases, languages, tools, tags…  (press /)"
+            autocomplete="off"
+            aria-label="Search voice agent prompts"
+          />
+          <button id="search-clear" class="search-clear hidden" type="button" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="platform-strip" aria-label="Supported platforms">
+          <span>Exports to:</span>
+          <span class="chip chip-soft">Plain Prompt</span>
+          <span class="chip chip-soft">Dograh</span>
+          <span class="chip chip-soft">Vapi</span>
+          <span class="chip chip-soft">Retell AI</span>
+          <span class="chip chip-soft">LiveKit</span>
+          <span class="chip chip-soft">Pipecat</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="agents" class="section container">
+      <div class="section-head">
+        <div>
+          <h2>Agent Blueprints</h2>
+          <p id="results-count" class="muted">Loading blueprints…</p>
+        </div>
+        <div class="filters">
+          <div id="category-filters" class="pill-row" role="group" aria-label="Filter by category"></div>
+          <div class="select-row">
+            <select id="direction-filter" aria-label="Filter by call direction">
+              <option value="all">All directions</option>
+              <option value="inbound">Inbound</option>
+              <option value="outbound">Outbound</option>
+              <option value="both">Both</option>
+            </select>
+            <select id="language-filter" aria-label="Filter by language">
+              <option value="all">All languages</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="agents-grid" class="card-grid" aria-live="polite"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <p>No blueprints match your filters.</p>
+        <button id="reset-filters" class="btn btn-outline" type="button">Reset filters</button>
+      </div>
+    </section>
+
+    <section id="building-blocks" class="section container">
+      <div class="section-head">
+        <div>
+          <h2>Reusable Building Blocks</h2>
+          <p class="muted">Drop-in voice prompt rules you can paste into any existing agent.</p>
+        </div>
+      </div>
+      <div id="blocks-grid" class="blocks-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>voice-agent-prompts</strong> · Open, cross-platform voice AI blueprints.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/amitbhakt/voice-agent-prompts" target="_blank" rel="noreferrer">Repository</a>
+        <a href="https://github.com/amitbhakt/voice-agent-prompts/issues/new?template=request-agent.yml" target="_blank" rel="noreferrer">Request a Prompt</a>
+        <a href="https://github.com/amitbhakt/voice-agent-prompts/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">Contribute</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Blueprint Detail Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="modal-badges" class="badge-row"></div>
+          <h2 id="modal-title"></h2>
+          <p id="modal-summary" class="muted"></p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="copy-share-link" class="btn btn-outline btn-sm" type="button">Share Link</button>
+          <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-main">
+          <div class="tabs-bar">
+            <div id="platform-tabs" class="tabs" role="tablist" aria-label="Export platform"></div>
+            <div class="code-actions">
+              <button id="copy-code-btn" class="btn btn-primary btn-sm" type="button">Copy</button>
+              <button id="download-code-btn" class="btn btn-outline btn-sm" type="button">Download</button>
+            </div>
+          </div>
+
+          <div id="import-tip" class="import-tip"></div>
+
+          <div class="code-card">
+            <div class="code-card-meta">
+              <span id="code-filename" class="mono"></span>
+              <span id="code-mode-label" class="muted"></span>
+            </div>
+            <pre id="code-output" class="code-block"><code></code></pre>
+          </div>
+        </div>
+
+        <aside class="modal-side">
+          <div class="side-card">
+            <div class="side-card-head">
+              <h3>Variable Preview</h3>
+              <label class="toggle-inline">
+                <input id="fill-vars-toggle" type="checkbox" checked />
+                <span>Fill values</span>
+              </label>
+            </div>
+            <p class="side-hint">
+              Toggle off to keep <code>{{placeholders}}</code> for prompt caching.
+            </p>
+            <div id="vars-container" class="vars-list"></div>
+          </div>
+
+          <div id="tools-card" class="side-card hidden">
+            <h3>Tools Needed</h3>
+            <ul id="tools-list" class="clean-list"></ul>
+          </div>
+
+          <div id="evals-card" class="side-card hidden">
+            <h3>Test Scenarios</h3>
+            <div id="evals-list" class="evals-list"></div>
+          </div>
+
+          <div class="side-card side-meta">
+            <div id="modal-author"></div>
+            <a id="modal-source-link" target="_blank" rel="noreferrer">View source YAML →</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="submit-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+    <div class="modal-panel submit-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="badge-row"><span class="chip chip-accent">Community Submission</span></div>
+          <h2 id="submit-modal-title">Submit a Voice Prompt</h2>
+          <p class="muted">Share a proven prompt or agent blueprint for review and publishing under CC-BY-4.0.</p>
+        </div>
+        <button id="submit-modal-close" class="icon-btn" type="button" aria-label="Close submission modal">✕</button>
+      </div>
+
+      <form id="submit-form" class="submit-form">
+        <div class="form-grid">
+          <div class="var-field">
+            <label for="sub-name">Your name *</label>
+            <input id="sub-name" name="name" type="text" required placeholder="Jane Doe" />
+          </div>
+          <div class="var-field">
+            <label for="sub-email">Email or @github handle *</label>
+            <input id="sub-email" name="contact" type="text" required placeholder="jane@example.com or @janedoe" />
+          </div>
+        </div>
+
+        <div class="var-field">
+          <label for="sub-title">Prompt / Agent title *</label>
+          <input id="sub-title" name="title" type="text" required placeholder="e.g. Restaurant Table Reservation Assistant" />
+        </div>
+
+        <div class="form-grid form-grid-3">
+          <div class="var-field">
+            <label for="sub-kind">Type</label>
+            <select id="sub-kind" name="kind">
+              <option value="Full Agent Blueprint">Full Agent Blueprint</option>
+              <option value="Reusable Building Block">Reusable Building Block</option>
+            </select>
+          </div>
+          <div class="var-field">
+            <label for="sub-category">Category</label>
+            <select id="sub-category" name="category">
+              <option value="healthcare">healthcare</option>
+              <option value="sales">sales</option>
+              <option value="support">support</option>
+              <option value="finance">finance</option>
+              <option value="hospitality">hospitality</option>
+              <option value="recruiting">recruiting</option>
+              <option value="real-estate">real-estate</option>
+              <option value="education">education</option>
+              <option value="multilingual">multilingual</option>
+              <option value="other">other</option>
+            </select>
+          </div>
+          <div class="var-field">
+            <label for="sub-direction">Direction</label>
+            <select id="sub-direction" name="direction">
+              <option value="inbound">inbound</option>
+              <option value="outbound">outbound</option>
+              <option value="both">both</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="var-field">
+          <label for="sub-languages">Languages</label>
+          <input id="sub-languages" name="languages" type="text" value="en" placeholder="e.g. en, hi-IN, es" />
+        </div>
+
+        <div class="var-field">
+          <label for="sub-opening">Opening line</label>
+          <input id="sub-opening" name="opening" type="text" placeholder="First sentence the agent speaks when the call connects" />
+        </div>
+
+        <div class="var-field">
+          <label for="sub-prompt">Prompt content *</label>
+          <textarea id="sub-prompt" name="prompt" rows="6" required placeholder="Paste your voice prompt here. Use {{placeholders}} instead of real company names, phone numbers, or API keys."></textarea>
+        </div>
+
+        <div class="var-field">
+          <label for="sub-notes">Tools, variables, or test scenarios (optional)</label>
+          <textarea id="sub-notes" name="notes" rows="2" placeholder="List any tools needed or sample caller test prompts."></textarea>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="sub-license" type="checkbox" required />
+          <span>I confirm this prompt contains no secrets or real caller PII and may be published under <strong>CC-BY-4.0</strong>.</span>
+        </label>
+
+        <p class="privacy-note">
+          Opens a pre-filled <strong>GitHub Issue</strong> for review (publicly visible). If you prefer not to publish your email, enter your <code>@github</code> handle or use <strong>Copy Submission</strong>.
+        </p>
+
+        <div class="submit-actions">
+          <button id="sub-copy-btn" class="btn btn-outline" type="button">Copy Submission</button>
+          <button id="sub-submit-btn" class="btn btn-primary" type="submit">Submit for Review →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

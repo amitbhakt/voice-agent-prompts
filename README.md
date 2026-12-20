@@ -2,6 +2,8 @@
 
 **Open-source, copy-paste voice AI agent prompts that work on Dograh, Vapi, Retell AI, LiveKit, and Pipecat.**
 
+**[Browse Web Gallery →](https://amitbhakt.github.io/voice-agent-prompts/)** (search, platform tabs, live variable preview, 1-click Copy & Download)
+
 Every voice agent blueprint is written **once** in clean YAML + Markdown, linted for spoken naturalness, and automatically compiled into ready-to-import configs for every major voice AI platform — no rewriting prompts when you switch stacks.
 
 - **Copy-paste ready:** Plain Markdown system prompts for any LLM (GPT, Gemini, Claude).

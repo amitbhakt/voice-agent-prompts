@@ -1,0 +1,92 @@
+name: "Submit a Voice Agent Prompt"
+description: Share your voice AI prompt or building block for review and inclusion in the library
+title: "[Prompt Submission]: "
+labels: [prompt-submission]
+body:
+  - type: input
+    id: submitter_name
+    attributes:
+      label: Your Name
+      placeholder: "e.g. Jane Doe"
+    validations:
+      required: true
+  - type: input
+    id: submitter_contact
+    attributes:
+      label: Contact (GitHub handle or email)
+      description: "Note: GitHub issues are public. Prefer your @github handle if you don't want your email visible publicly."
+      placeholder: "e.g. @janedoe or jane@example.com"
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Prompt / Agent Title
+      placeholder: "e.g. Restaurant Table Reservation Assistant"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Full Agent Blueprint
+        - Reusable Building Block
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - healthcare
+        - sales
+        - support
+        - finance
+        - hospitality
+        - recruiting
+        - real-estate
+        - education
+        - multilingual
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Call Direction
+      options: [inbound, outbound, both]
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages
+      placeholder: "e.g. en, hi-IN, es"
+    validations:
+      required: true
+  - type: textarea
+    id: opening_line
+    attributes:
+      label: Opening Line
+      placeholder: "What the agent says first when the call connects"
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt Content
+      description: "Please remove any real API keys, phone numbers, client names, or secrets. Use {{placeholders}} instead."
+      placeholder: "Paste your voice prompt here..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Tools, Variables, or Test Scenarios (optional)
+      placeholder: "Any tools needed, {{variables}}, or example caller test lines."
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License Confirmation
+      options:
+        - label: "I confirm this prompt contains no secrets/PII and may be published under CC-BY-4.0."
+          required: true

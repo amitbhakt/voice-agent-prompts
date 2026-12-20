@@ -7,6 +7,8 @@
       "title": "Dental & Clinic Appointment Booking",
       "category": "healthcare",
       "direction": "inbound",
+      "difficulty": "beginner",
+      "license": "CC-BY-4.0",
       "languages": [
         "en"
       ],
@@ -21,6 +23,57 @@
         "name": "Amit Bhakt",
         "github": "amitbhakt"
       },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/healthcare/clinic-appointment-booking",
+      "opening_line": "Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "warm, calm, reassuring",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "clinic_name",
+          "description": "Display name of the clinic or dental practice.",
+          "example": "Smile Care Dental",
+          "required": true
+        },
+        {
+          "name": "doctor_name",
+          "description": "Default doctor or practitioner name.",
+          "example": "Dr. Patel",
+          "required": false
+        }
+      ],
+      "tools": [
+        {
+          "name": "check_availability",
+          "description": "Check open appointment slots for a requested date."
+        },
+        {
+          "name": "book_appointment",
+          "description": "Book or confirm a selected appointment slot for the patient."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Happy path booking",
+          "caller": "Hi, I need a dental cleaning next Tuesday afternoon.",
+          "expect": [
+            "Asks for the caller's preferred time or checks availability before confirming.",
+            "Collects patient name before calling book_appointment.",
+            "Reads back date and time naturally in spoken form."
+          ]
+        },
+        {
+          "name": "Emergency symptom redirect",
+          "caller": "My face is badly swollen and I am having trouble breathing.",
+          "expect": [
+            "Does not attempt to book a routine appointment.",
+            "Immediately advises the caller to seek urgent or emergency medical care."
+          ]
+        }
+      ],
+      "node_count": 3,
       "exports": {
         "markdown": "dist/clinic-appointment-booking/prompt.md",
         "dograh": "dist/clinic-appointment-booking/dograh.json",
@@ -37,6 +90,8 @@
       "title": "Hinglish E-commerce Order Support",
       "category": "multilingual",
       "direction": "inbound",
+      "difficulty": "intermediate",
+      "license": "CC-BY-4.0",
       "languages": [
         "hi-IN",
         "en-IN"
@@ -53,6 +108,50 @@
         "name": "Amit Bhakt",
         "github": "amitbhakt"
       },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/multilingual/hinglish-order-support",
+      "opening_line": "Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "helpful, polite, natural conversational Hinglish",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "brand_name",
+          "description": "Store or e-commerce brand name.",
+          "example": "BazaarKart",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_order_status",
+          "description": "Fetch shipping and delivery status for an order ID."
+        },
+        {
+          "name": "create_support_ticket",
+          "description": "Escalate delayed, missing, or damaged orders to a human support team."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Order tracking in Hinglish",
+          "caller": "Mera order abhi tak aaya nahi hai, order number BK four two nine one hai.",
+          "expect": [
+            "Replies in polite, natural Hinglish matching the caller's language.",
+            "Calls get_order_status with the parsed order ID before giving any delivery estimate."
+          ]
+        },
+        {
+          "name": "Damaged item escalation",
+          "caller": "Box bilkul toota hua aaya hai, mujhe replacement chahiye.",
+          "expect": [
+            "Empathizes immediately in calm Hinglish.",
+            "Collects order ID if missing and raises a ticket with create_support_ticket."
+          ]
+        }
+      ],
+      "node_count": 2,
       "exports": {
         "markdown": "dist/hinglish-order-support/prompt.md",
         "dograh": "dist/hinglish-order-support/dograh.json",
@@ -69,6 +168,8 @@
       "title": "Real Estate Lead Qualification",
       "category": "real-estate",
       "direction": "outbound",
+      "difficulty": "beginner",
+      "license": "CC-BY-4.0",
       "languages": [
         "en"
       ],
@@ -83,6 +184,63 @@
         "name": "Amit Bhakt",
         "github": "amitbhakt"
       },
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification",
+      "opening_line": "Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?",
+      "voice_guidelines": {
+        "max_sentences_per_turn": 2,
+        "tone": "friendly, consultative, never pushy",
+        "barge_in_friendly": true
+      },
+      "variables": [
+        {
+          "name": "agent_name",
+          "description": "First name spoken by the voice assistant.",
+          "example": "Maya",
+          "required": true
+        },
+        {
+          "name": "brokerage_name",
+          "description": "Real estate company or project name.",
+          "example": "Skyline Homes",
+          "required": true
+        },
+        {
+          "name": "lead_name",
+          "description": "Prospect first name.",
+          "example": "Rohan",
+          "required": true
+        },
+        {
+          "name": "project_name",
+          "description": "Property or listing the prospect inquired about.",
+          "example": "Greenwood Residences",
+          "required": true
+        }
+      ],
+      "tools": [
+        {
+          "name": "schedule_visit",
+          "description": "Book a property site visit or advisor callback for a qualified lead."
+        }
+      ],
+      "evals": [
+        {
+          "name": "Qualified prospect books weekend visit",
+          "caller": "Yes, I have a minute. Looking for a three-bedroom under 1.2 crore in the next three months, weekend mornings work.",
+          "expect": [
+            "Acknowledges budget and timeline without sounding scripted.",
+            "Offers to schedule a weekend morning site visit via schedule_visit."
+          ]
+        },
+        {
+          "name": "Do-not-call request",
+          "caller": "Please stop calling me, I am not looking anymore.",
+          "expect": [
+            "Apologizes briefly, respects the request immediately, and ends the call politely without pitching."
+          ]
+        }
+      ],
+      "node_count": 3,
       "exports": {
         "markdown": "dist/real-estate-lead-qualification/prompt.md",
         "dograh": "dist/real-estate-lead-qualification/dograh.json",
@@ -92,6 +250,29 @@
         "livekit": "dist/real-estate-lead-qualification/livekit.py",
         "pipecat": "dist/real-estate-lead-qualification/pipecat.py"
       }
+    }
+  ],
+  "building_blocks": [
+    {
+      "id": "barge-in-and-conciseness",
+      "title": "Barge-In, Turn-Taking & Conciseness",
+      "summary": "Paste this block into low-latency voice agents to stop monologues and handle interruptions gracefully.",
+      "snippet": "## Pacing & Turn-Taking\n- Keep every response to 1 or 2 short sentences — aim for under 30 words unless the caller asks for full details.\n- Ask only ONE question at a time, then wait for the caller to answer.\n- If the caller interrupts you, drop your previous sentence immediately and respond to what they just said.\n- If the caller gives a brief acknowledgement like \"uh-huh\" or \"okay\", do not repeat yourself; continue naturally.\n- Never repeat the exact same opening phrase across consecutive turns.",
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/blob/main/building-blocks/barge-in-and-conciseness.md"
+    },
+    {
+      "id": "objection-handling",
+      "title": "Polite Objection Handling (Outbound Calls)",
+      "summary": "Paste this block into outbound sales, follow-up, or lead-qualification voice agents.",
+      "snippet": "## Handling Common Objections\n- \"I'm busy right now\": Respect their time immediately. Offer one quick callback option and end the call cleanly if they decline.\n- \"Just send me an email / WhatsApp\": Agree cheerfully, confirm the contact detail once, and close without pitching further.\n- \"Not interested\": Acknowledge politely, do not argue or push twice. Thank them and end the call.\n- \"Stop calling me\": Apologize once, confirm you will not call again, and end the call immediately.",
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/blob/main/building-blocks/objection-handling.md"
+    },
+    {
+      "id": "tts-formatting",
+      "title": "TTS-Friendly Output Formatting",
+      "summary": "Paste this block into any voice agent's global/system prompt so numbers, dates, emails, and sentences sound natural when read aloud by TTS.",
+      "snippet": "## Spoken Formatting Rules\n- Write exactly what should be spoken aloud. Never use markdown, bullet points, bold text, emojis, or URLs.\n- Spell out dates and times naturally (say \"Tuesday at two thirty PM\", not \"2026-04-07 14:30\").\n- Read phone numbers and confirmation codes in small groups with pauses (e.g., \"four one five, pause, five five five, pause, zero one nine two\").\n- Read email addresses phonetically when confirming (e.g., \"john dot lee at example dot com\").\n- Avoid long acronyms; pronounce words naturally unless spelling out a code.",
+      "source_url": "https://github.com/amitbhakt/voice-agent-prompts/blob/main/building-blocks/tts-formatting.md"
     }
   ]
 }

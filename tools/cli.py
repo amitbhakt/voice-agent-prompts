@@ -15,6 +15,7 @@ from exporters import (
     export_retell_evals,
     export_vapi,
 )
+from tools.build import build_site
 from tools.build import main as build_main
 from tools.loader import discover_agents, load_agent
 from tools.validate import main as validate_main
@@ -47,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("list", help="List available voice agent blueprints.")
     sub.add_parser("validate", help="Validate all blueprints and run voice lint checks.")
     sub.add_parser("build", help="Compile all blueprints into dist/ and update README.")
+    sub.add_parser("build-site", help="Build the deployable static web gallery into _site/.")
 
     exp = sub.add_parser("export", help="Export one blueprint to a target platform.")
     exp.add_argument("agent_id", help="Blueprint ID (folder name).")
@@ -68,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
         return validate_main()
     if args.command == "build":
         return build_main()
+    if args.command == "build-site":
+        out = build_site()
+        print(f"Built static gallery into {out}/")
+        return 0
     if args.command == "export":
         for d in discover_agents():
             if d.name == args.agent_id:
