@@ -605,6 +605,32 @@ export default {
         return json({ ok: true }, env, origin);
       }
 
+      if (request.method === "GET" && url.pathname === "/traffic/today") {
+        // Unique visitors since midnight UTC, and the top 3 countries by visitors.
+        const [visitors, countries] = await env.DB.batch([
+          env.DB.prepare(
+            `SELECT COUNT(DISTINCT client_id) AS n FROM telemetry_events
+             WHERE event_type = 'page_view' AND created_at >= date('now')`
+          ),
+          env.DB.prepare(
+            `SELECT country, COUNT(DISTINCT client_id) AS visitors FROM telemetry_events
+             WHERE event_type = 'page_view' AND created_at >= date('now')
+               AND country IS NOT NULL AND country != 'XX'
+             GROUP BY country ORDER BY visitors DESC, country LIMIT 3`
+          ),
+        ]);
+        return json(
+          {
+            visitors: (visitors.results[0] as { n?: number } | undefined)?.n ?? 0,
+            top_countries: countries.results,
+          },
+          env,
+          origin,
+          200,
+          "public, max-age=60"
+        );
+      }
+
       if (request.method === "GET" && url.pathname === "/analytics") {
         const [totals, byAgent, byPlatform, topSearches, byCountry, eventCounts] =
           await env.DB.batch([

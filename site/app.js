@@ -15,15 +15,13 @@ function trackEvent(eventType, { agentId = null, platform = null, searchQuery = 
     meta,
   });
   const url = `${STATS_API_URL.replace(/\/$/, "")}/event`;
+  // Sent as text/plain: cross-origin JSON needs a CORS preflight, which
+  // sendBeacon can't do, so those events were silently dropped.
   try {
-    if (navigator.sendBeacon) {
-      const blob = new Blob([payload], { type: "application/json" });
-      navigator.sendBeacon(url, blob);
-      return;
-    }
+    if (navigator.sendBeacon && navigator.sendBeacon(url, payload)) return;
     fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain" },
       body: payload,
       keepalive: true,
     }).catch(() => {});
@@ -1265,6 +1263,44 @@ async function toggleStar() {
   }
 }
 
+// --- "Visitors today" line in the hero ---
+function countryFlag(code) {
+  return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0))) : "";
+}
+
+function countryName(code) {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+async function loadTrafficToday() {
+  const target = el("traffic-today");
+  if (!target || !STATS_API_URL) return;
+  try {
+    const res = await fetch(`${STATS_API_URL.replace(/\/$/, "")}/traffic/today`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const visitors = Number(data.visitors) || 0;
+    if (visitors < 1) return;
+    const dot = document.createElement("span");
+    dot.className = "traffic-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const parts = [`${visitors.toLocaleString()} ${visitors === 1 ? "visitor" : "visitors"} today`];
+    for (const c of (data.top_countries || []).slice(0, 3)) {
+      const code = String(c.country || "").toUpperCase();
+      if (code) parts.push(`${countryFlag(code)} ${countryName(code)}`.trim());
+    }
+    target.textContent = "";
+    target.append(dot, parts.join(" · "));
+    target.classList.remove("hidden");
+  } catch {
+    // Non-critical decoration.
+  }
+}
+
 function updateSubmitCacheEstimate() {
   const prompt = el("sub-prompt").value.trim();
   const opening = el("sub-opening").value.trim();
@@ -1753,6 +1789,7 @@ async function init() {
   wireEvents();
   await loadStats();
   loadStarCount();
+  loadTrafficToday();
   trackEvent("page_view");
   const res = await fetch("dist/catalog.json");
   state.catalog = await res.json();
