@@ -1,0 +1,35 @@
+id: uk-postcode-capture
+version: 1.0.0
+title: UK Postcode capture
+category: real-estate
+direction: outbound
+languages:
+- en
+difficulty: beginner
+license: CC-BY-4.0
+tags:
+- real-estate
+- outbound
+author:
+  name: Amit
+  github: amitbhakt
+summary: Community-submitted real-estate voice agent blueprint for uk postcode capture.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: natural, concise, helpful
+  barge_in_friendly: true
+variables: []
+opening_line: Hello! How can I help you today?
+nodes:
+- id: main
+  name: Main Conversation
+  prompt: prompts/main.md
+evals:
+- name: Primary request
+  caller: Hi, I need help with my request.
+  expect:
+  - Responds concisely in a natural spoken tone.
+- name: Interruption or clarification
+  caller: Wait, can you repeat that more simply?
+  expect:
+  - Clarifies briefly without reading lists or markdown.
