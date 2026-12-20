@@ -123,6 +123,11 @@
             <select id="language-filter" aria-label="Filter by language">
               <option value="all">All languages</option>
             </select>
+            <select id="sort-filter" aria-label="Sort blueprints">
+              <option value="popular">Sort: Top voted</option>
+              <option value="downloads">Sort: Most downloaded</option>
+              <option value="alpha">Sort: A–Z</option>
+            </select>
           </div>
         </div>
       </div>
@@ -168,6 +173,7 @@
           <p id="modal-summary" class="muted"></p>
         </div>
         <div class="modal-header-actions">
+          <div id="modal-stats" class="vote-bar" aria-label="Blueprint popularity"></div>
           <button id="copy-share-link" class="btn btn-outline btn-sm" type="button">Share Link</button>
           <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </div>

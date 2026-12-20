@@ -3,6 +3,11 @@ const REPO_URL = "https://github.com/amitbhakt/voice-agent-prompts";
 // directly without opening a public GitHub issue.
 const SUBMISSION_ENDPOINT = "";
 
+// Optional: set to your deployed Cloudflare Worker URL (see worker/) to enable
+// real global download counts and upvotes/downvotes across all visitors.
+// When empty, counts persist locally per browser so the UI works immediately.
+const STATS_API_URL = "";
+
 const PLATFORMS = [
   {
     key: "markdown",
@@ -54,14 +59,150 @@ const state = {
   category: "all",
   direction: "all",
   language: "all",
+  sort: "popular",
   activeAgent: null,
   activePlatform: "markdown",
   fillVars: true,
   varValues: {},
   rawCache: new Map(),
+  stats: {}, // { [agentId]: { downloads: number, upvotes: number, downvotes: number } }
+  userVotes: {}, // { [agentId]: "up" | "down" | null }
 };
 
 const el = (id) => document.getElementById(id);
+
+function getVoterId() {
+  let id = localStorage.getItem("vap-voter-id");
+  if (!id) {
+    id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    localStorage.setItem("vap-voter-id", id);
+  }
+  return id;
+}
+
+function getStats(agentId) {
+  return state.stats[agentId] || { downloads: 0, upvotes: 0, downvotes: 0 };
+}
+
+function saveLocalStats() {
+  localStorage.setItem("vap-stats", JSON.stringify(state.stats));
+  localStorage.setItem("vap-user-votes", JSON.stringify(state.userVotes));
+}
+
+async function loadStats() {
+  try {
+    state.userVotes = JSON.parse(localStorage.getItem("vap-user-votes") || "{}");
+  } catch {
+    state.userVotes = {};
+  }
+  if (STATS_API_URL) {
+    try {
+      const res = await fetch(`${STATS_API_URL.replace(/\/$/, "")}/stats`);
+      if (res.ok) {
+        const data = await res.json();
+        state.stats = data.stats || {};
+        return;
+      }
+    } catch {
+      // Fall back to local stats if the API is temporarily unreachable.
+    }
+  }
+  try {
+    state.stats = JSON.parse(localStorage.getItem("vap-stats") || "{}");
+  } catch {
+    state.stats = {};
+  }
+}
+
+async function recordDownload(agentId) {
+  const current = { ...getStats(agentId) };
+  current.downloads += 1;
+  state.stats[agentId] = current;
+  saveLocalStats();
+  renderStatsTargets(agentId);
+
+  if (STATS_API_URL) {
+    try {
+      const res = await fetch(
+        `${STATS_API_URL.replace(/\/$/, "")}/stats/${encodeURIComponent(agentId)}/download`,
+        { method: "POST" }
+      );
+      if (res.ok) {
+        state.stats[agentId] = await res.json();
+        renderStatsTargets(agentId);
+      }
+    } catch {
+      // Local increment already shown.
+    }
+  }
+}
+
+async function toggleVote(agentId, direction) {
+  const prev = state.userVotes[agentId] || null;
+  const next = prev === direction ? null : direction;
+  const current = { ...getStats(agentId) };
+
+  if (prev === "up") current.upvotes = Math.max(0, current.upvotes - 1);
+  if (prev === "down") current.downvotes = Math.max(0, current.downvotes - 1);
+  if (next === "up") current.upvotes += 1;
+  if (next === "down") current.downvotes += 1;
+
+  state.userVotes[agentId] = next;
+  state.stats[agentId] = current;
+  saveLocalStats();
+  renderAgents();
+  if (state.activeAgent?.id === agentId) renderModalStats(agentId);
+
+  if (STATS_API_URL) {
+    try {
+      const res = await fetch(
+        `${STATS_API_URL.replace(/\/$/, "")}/stats/${encodeURIComponent(agentId)}/vote`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ voter_id: getVoterId(), vote: next }),
+        }
+      );
+      if (res.ok) {
+        state.stats[agentId] = await res.json();
+        renderAgents();
+        if (state.activeAgent?.id === agentId) renderModalStats(agentId);
+      }
+    } catch {
+      // Local update already reflected.
+    }
+  }
+}
+
+function buildVoteBar(agentId) {
+  const s = getStats(agentId);
+  const myVote = state.userVotes[agentId] || null;
+  const wrap = document.createElement("div");
+  wrap.className = "vote-bar";
+  wrap.innerHTML = `
+    <span class="stat-pill" title="Downloads & copies">↓ ${s.downloads}</span>
+    <button type="button" class="vote-btn ${myVote === "up" ? "active-up" : ""}" data-vote="up" aria-label="Upvote">▲ ${s.upvotes}</button>
+    <button type="button" class="vote-btn ${myVote === "down" ? "active-down" : ""}" data-vote="down" aria-label="Downvote">▼ ${s.downvotes}</button>
+  `;
+  for (const btn of wrap.querySelectorAll(".vote-btn")) {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleVote(agentId, btn.dataset.vote);
+    });
+  }
+  return wrap;
+}
+
+function renderModalStats(agentId) {
+  const host = el("modal-stats");
+  host.innerHTML = "";
+  host.appendChild(buildVoteBar(agentId));
+}
+
+function renderStatsTargets(agentId) {
+  renderAgents();
+  if (state.activeAgent?.id === agentId) renderModalStats(agentId);
+}
 
 function showToast(msg) {
   const toast = el("toast");
@@ -147,7 +288,7 @@ function populateFilters() {
 
 function getFilteredAgents() {
   const q = state.search.trim().toLowerCase();
-  return state.catalog.agents.filter((a) => {
+  const list = state.catalog.agents.filter((a) => {
     if (state.category !== "all" && a.category !== state.category) return false;
     if (state.direction !== "all" && a.direction !== state.direction) return false;
     if (state.language !== "all" && !a.languages.includes(state.language)) return false;
@@ -165,6 +306,20 @@ function getFilteredAgents() {
       .join(" ")
       .toLowerCase();
     return haystack.includes(q);
+  });
+
+  return list.sort((a, b) => {
+    const sa = getStats(a.id);
+    const sb = getStats(b.id);
+    if (state.sort === "downloads") {
+      return sb.downloads - sa.downloads || a.title.localeCompare(b.title);
+    }
+    if (state.sort === "alpha") {
+      return a.title.localeCompare(b.title);
+    }
+    const scoreA = sa.upvotes - sa.downvotes;
+    const scoreB = sb.upvotes - sb.downvotes;
+    return scoreB - scoreA || sb.downloads - sa.downloads || a.title.localeCompare(b.title);
   });
 }
 
@@ -204,10 +359,11 @@ function renderAgents() {
       <h3>${escapeHtml(agent.title)}</h3>
       <p>${escapeHtml(agent.summary)}</p>
       <div class="card-foot">
-        <span>${toolsLabel}${evalsLabel ? ` · ${evalsLabel}` : ""}</span>
-        <span class="card-cta">Copy / Export →</span>
+        <div class="card-meta-stats"></div>
+        <span class="card-cta">${toolsLabel}${evalsLabel ? ` · ${evalsLabel}` : ""} →</span>
       </div>
     `;
+    card.querySelector(".card-meta-stats").appendChild(buildVoteBar(agent.id));
     const open = () => openAgentModal(agent);
     card.addEventListener("click", open);
     card.addEventListener("keydown", (e) => {
@@ -382,6 +538,7 @@ function openAgentModal(agent) {
 
   renderTabs();
   renderSidebar(agent);
+  renderModalStats(agent.id);
   renderCode();
 
   el("modal-backdrop").classList.remove("hidden");
@@ -426,6 +583,11 @@ function wireEvents() {
     renderAgents();
   });
 
+  el("sort-filter").addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    renderAgents();
+  });
+
   el("reset-filters").addEventListener("click", () => {
     state.search = "";
     state.category = "all";
@@ -453,6 +615,7 @@ function wireEvents() {
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
     copyText(code, `Copied ${plat.label} (${plat.filename})`);
+    if (state.activeAgent) recordDownload(state.activeAgent.id);
   });
 
   el("download-code-btn").addEventListener("click", () => {
@@ -460,6 +623,7 @@ function wireEvents() {
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
     downloadFile(`${state.activeAgent.id}-${plat.filename}`, code);
+    recordDownload(state.activeAgent.id);
   });
 
   el("copy-share-link").addEventListener("click", () => {
@@ -580,6 +744,7 @@ async function handlePromptSubmit(e) {
 async function init() {
   initTheme();
   wireEvents();
+  await loadStats();
   const res = await fetch("dist/catalog.json");
   state.catalog = await res.json();
   populateFilters();
