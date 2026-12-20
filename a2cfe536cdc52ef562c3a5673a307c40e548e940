@@ -1,0 +1,30 @@
+worker/src/index.ts
+  s_7aff49a6e9f7df::t_c6bbcb00ec666d 190,205-208,415,450-451,454-463
+.github/ISSUE_TEMPLATE/submit-prompt.yml
+  s_7aff49a6e9f7df::t_fa682f36a33bf2 35,78
+site/index.html
+  s_7aff49a6e9f7df::t_6a4cb8a298f276 304,372,374-375
+site/app.js
+  s_7aff49a6e9f7df::t_2c78aae54bb4f8 1031-1033,1185-1199,1314,1336,1359-1367,1394-1446,1540
+tests/test_sanitize_submission.py
+  s_7aff49a6e9f7df::t_5808426330e80e 150-238
+tools/sanitize_submission.py
+  s_7aff49a6e9f7df::t_fa682f36a33bf2 19-22,24-35,126-152
+  s_7aff49a6e9f7df::t_d76f935da231d7 390-482
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "a2cfe536cdc52ef562c3a5673a307c40e548e940",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

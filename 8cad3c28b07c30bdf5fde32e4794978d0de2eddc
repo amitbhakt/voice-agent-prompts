@@ -1,0 +1,39 @@
+site/app.js
+  s_7aff49a6e9f7df::t_5d37b09a1bbf26 1031-1035,1352,1367-1439,1441-1444,1446-1454,1457-1460
+  s_7aff49a6e9f7df::t_c25fe3e95e433d 1353-1354,1440,1445,1455-1456
+worker/cloudflare.config.ts
+  s_7aff49a6e9f7df::t_19f0b9489356b7 20-21
+site/index.html
+  s_7aff49a6e9f7df::t_b264b8a8082ed6 389-392,394
+site/styles.css
+  s_7aff49a6e9f7df::t_5d37b09a1bbf26 1586
+  s_7aff49a6e9f7df::t_435fbece3ece10 1575-1585,1587-1589
+tools/sanitize_submission.py
+  s_7aff49a6e9f7df::t_d76f935da231d7 163-179,186
+.github/workflows/submissions.yml
+  s_7aff49a6e9f7df::t_f976a3c4234e87 14-19,22-32
+tests/test_sanitize_submission.py
+  s_7aff49a6e9f7df::t_6ff5d5f5259c6d 116-138
+worker/src/index.ts
+  s_7aff49a6e9f7df::t_389da5b66395f5 4-5,76,100-101,104,108
+  s_7aff49a6e9f7df::t_19fb0dee233684 503-514
+  s_7aff49a6e9f7df::t_d272979f0396e7 180-475
+worker/README.md
+  s_7aff49a6e9f7df::t_04052a5cf9b7f7 26-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "8cad3c28b07c30bdf5fde32e4794978d0de2eddc",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+tools/sanitize_submission.py
+  s_7aff49a6e9f7df::t_1628caaae50ba4 5,25-27,225-349,353-359,526-586
+site/app.js
+  s_7aff49a6e9f7df::t_1c1832ef42f88c 1032-1033,1185-1186,1188,1191-1192,1309,1339,1362-1366,1370,1398,1400,1403,1418-1451,1454-1474,1476,1478-1480,1482-1489,1493,1503-1504,1506-1507
+  s_7aff49a6e9f7df::t_3df5df92a19098 1320-1327,1334,1337,1342,1345
+worker/src/index.ts
+  s_7aff49a6e9f7df::t_e1b2fab3f93c8b 208-213,420-423,458,462-466
+site/index.html
+  s_7aff49a6e9f7df::t_e1b2fab3f93c8b 305,375-376
+.github/ISSUE_TEMPLATE/submit-prompt.yml
+  s_7aff49a6e9f7df::t_e1b2fab3f93c8b 36,79
+tests/test_sanitize_submission.py
+  s_7aff49a6e9f7df::t_a862088fb4d6e1 239-342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "d8e7267da9024cfc6a20b21cef91f6e3381be423",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

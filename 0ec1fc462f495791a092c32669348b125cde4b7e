@@ -1,0 +1,22 @@
+site/index.html
+  s_7aff49a6e9f7df::t_7958200d883dc6 283
+site/clarity.js
+  s_7aff49a6e9f7df::t_7958200d883dc6 1
+  s_7aff49a6e9f7df::t_ccf0eb0da5d873 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "0ec1fc462f495791a092c32669348b125cde4b7e",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

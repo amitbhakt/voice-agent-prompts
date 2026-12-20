@@ -1,0 +1,26 @@
+site/index.html
+  s_7aff49a6e9f7df::t_7c3a9d542af6e9 110-111
+site/app.js
+  s_7aff49a6e9f7df::t_5fe018997e2c62 18-19,21,24
+  s_7aff49a6e9f7df::t_7c3a9d542af6e9 1266-1303,1792
+site/styles.css
+  s_7aff49a6e9f7df::t_7c3a9d542af6e9 1596-1612
+worker/src/index.ts
+  s_7aff49a6e9f7df::t_5fe018997e2c62 608-633
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "5b6f7e672617b4056d0220e588aa31d31b5e9d68",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+.github/workflows/submissions.yml
+  s_7aff49a6e9f7df::t_6eff551fb12f31 130
+  s_7aff49a6e9f7df::t_f2a57835e20b26 3-7,10,17-21,27,31-32,51,61,64,66-68,70-71,74-75,78-80,82-85,88-98,100-102,104,111,116-117,119-120,122,125,127-129,131-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "13ad460e27bbfb1121ace2eb618234fc1a497f8f",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

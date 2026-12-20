@@ -1,0 +1,24 @@
+tools/sanitize_submission.py
+  s_7aff49a6e9f7df::t_b008cbe7bc6e4f 18
+site/app.js
+  s_7aff49a6e9f7df::t_957909a3d353e8 1371-1387,1400-1414
+  s_7aff49a6e9f7df::t_b008cbe7bc6e4f 1294
+tests/test_sanitize_submission.py
+  s_7aff49a6e9f7df::t_448fd036810bce 59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "6cf2f93099e64817831c32318fcbd93f3b3e4c63",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}

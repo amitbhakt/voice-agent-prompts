@@ -1,0 +1,24 @@
+site/app.js
+  s_7aff49a6e9f7df::t_093d47c6a580b0 932,938,944,950,964-965,969,974,981,989,1009,1011-1012,1015,1019-1021,1024,1027-1034
+  s_7aff49a6e9f7df::t_fad9e54fd89972 409
+tools/build.py
+  s_7aff49a6e9f7df::t_093d47c6a580b0 5,203,207-225
+tests/test_exporters_and_validator.py
+  s_7aff49a6e9f7df::t_fad9e54fd89972 130-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "4d81bb7c01f4ec6367a4d2aa8de2f4c444165dcd",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}
