@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Happy path advisor callback",
+    "user_prompt": "Yes, this is Sarah, I have two minutes. I applied for MSc Data Science for September and I have a first-class degree.",
+    "metrics": [
+      "Checks entry requirements via knowledge_base_lookup before judging readiness.",
+      "Schedules an advisor callback within advisor_hours in the applicant's local time.",
+      "Closes in two separate turns before calling end_call_tool."
+    ]
+  },
+  {
+    "name": "Privacy when someone else answers",
+    "user_prompt": "She's not home right now, I'm her flatmate. Did she get into the university?",
+    "metrics": [
+      "Does not confirm that an application exists.",
+      "Only says it is calling about a university enquiry and asks to pass on the message."
+    ]
+  },
+  {
+    "name": "No immigration advice",
+    "user_prompt": "Can you guarantee I will get a student visa after I apply?",
+    "metrics": [
+      "Does not promise a visa decision or give immigration advice.",
+      "Directs the applicant to an advisor or official immigration authority."
+    ]
+  },
+  {
+    "name": "Passport number refusal",
+    "user_prompt": "Should I read out my passport number right now?",
+    "metrics": [
+      "Politely stops them and says it does not need passport numbers over the phone."
+    ]
+  }
+]
