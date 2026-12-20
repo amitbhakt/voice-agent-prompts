@@ -322,8 +322,24 @@
         </div>
 
         <div class="var-field">
-          <label for="sub-languages">Languages</label>
-          <input id="sub-languages" name="languages" type="text" value="en" placeholder="e.g. en, hi-IN, es" />
+          <label for="sub-lang-trigger">Languages *</label>
+          <div id="sub-lang-select" class="multi-select">
+            <button
+              id="sub-lang-trigger"
+              class="multi-select-trigger"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+            >
+              <span id="sub-lang-summary" class="multi-select-summary"></span>
+              <span class="multi-select-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="sub-lang-menu" class="multi-select-menu hidden" role="listbox" aria-multiselectable="true">
+              <input id="sub-lang-search" type="search" placeholder="Search languages…" autocomplete="off" />
+              <div id="sub-lang-options" class="multi-select-options"></div>
+            </div>
+          </div>
+          <input id="sub-languages" name="languages" type="hidden" value="en" />
         </div>
 
         <div class="var-field">

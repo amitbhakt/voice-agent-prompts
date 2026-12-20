@@ -81,6 +81,36 @@ const PLATFORMS = [
 ];
 
 const PAGE_SIZE = 9;
+const LANGUAGE_OPTIONS = [
+  { code: "en", label: "English" },
+  { code: "en-US", label: "English (US)" },
+  { code: "en-IN", label: "English (India)" },
+  { code: "en-GB", label: "English (UK)" },
+  { code: "hi-IN", label: "Hindi" },
+  { code: "hi-en", label: "Hinglish" },
+  { code: "es", label: "Spanish" },
+  { code: "fr", label: "French" },
+  { code: "de", label: "German" },
+  { code: "pt", label: "Portuguese" },
+  { code: "ar", label: "Arabic" },
+  { code: "zh", label: "Mandarin Chinese" },
+  { code: "ja", label: "Japanese" },
+  { code: "ko", label: "Korean" },
+  { code: "it", label: "Italian" },
+  { code: "nl", label: "Dutch" },
+  { code: "ru", label: "Russian" },
+  { code: "tr", label: "Turkish" },
+  { code: "id", label: "Indonesian" },
+  { code: "ta-IN", label: "Tamil" },
+  { code: "te-IN", label: "Telugu" },
+  { code: "bn-IN", label: "Bengali" },
+  { code: "mr-IN", label: "Marathi" },
+  { code: "gu-IN", label: "Gujarati" },
+  { code: "kn-IN", label: "Kannada" },
+  { code: "ml-IN", label: "Malayalam" },
+  { code: "pa-IN", label: "Punjabi" },
+];
+
 const state = {
   catalog: { agents: [], building_blocks: [] },
   search: "",
@@ -89,6 +119,7 @@ const state = {
   language: "all",
   sort: "popular",
   page: 1,
+  selectedLanguages: new Set(["en"]),
   activeAgent: null,
   activePlatform: "markdown",
   fillVars: true,
@@ -896,8 +927,86 @@ function wireEvents() {
   el("sub-prompt").addEventListener("input", updateSubmitCacheEstimate);
   el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
+  initLanguageMultiSelect();
   el("github-star-btn")?.addEventListener("click", () => {
     trackEvent("share_click", { meta: { target: "github_star" } });
+  });
+}
+
+function renderLangSummary() {
+  const summary = el("sub-lang-summary");
+  const hidden = el("sub-languages");
+  if (!summary || !hidden) return;
+  const codes = [...state.selectedLanguages];
+  hidden.value = codes.join(", ");
+  if (codes.length === 0) {
+    summary.innerHTML = `<span class="muted">Select one or more languages…</span>`;
+    return;
+  }
+  summary.innerHTML = codes
+    .map((code) => {
+      const opt = LANGUAGE_OPTIONS.find((l) => l.code === code);
+      const label = opt ? `${opt.label} (${code})` : code;
+      return `<span class="chip chip-accent">${escapeHtml(label)}</span>`;
+    })
+    .join("");
+}
+
+function renderLangOptions(filter = "") {
+  const list = el("sub-lang-options");
+  if (!list) return;
+  const q = filter.trim().toLowerCase();
+  list.innerHTML = "";
+  for (const opt of LANGUAGE_OPTIONS) {
+    if (q && !opt.label.toLowerCase().includes(q) && !opt.code.toLowerCase().includes(q)) {
+      continue;
+    }
+    const row = document.createElement("label");
+    row.className = "lang-option";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = opt.code;
+    checkbox.checked = state.selectedLanguages.has(opt.code);
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        state.selectedLanguages.add(opt.code);
+      } else {
+        state.selectedLanguages.delete(opt.code);
+      }
+      renderLangSummary();
+    });
+    const text = document.createElement("span");
+    text.textContent = opt.label;
+    const codeEl = document.createElement("code");
+    codeEl.textContent = opt.code;
+    row.append(checkbox, text, codeEl);
+    list.appendChild(row);
+  }
+}
+
+function initLanguageMultiSelect() {
+  const trigger = el("sub-lang-trigger");
+  const menu = el("sub-lang-menu");
+  const search = el("sub-lang-search");
+  const root = el("sub-lang-select");
+  if (!trigger || !menu || !search || !root) return;
+
+  renderLangSummary();
+  renderLangOptions();
+
+  trigger.addEventListener("click", () => {
+    const open = menu.classList.toggle("hidden") === false;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) search.focus();
+  });
+
+  search.addEventListener("input", () => renderLangOptions(search.value));
+
+  document.addEventListener("click", (e) => {
+    if (!root.contains(e.target) && !menu.classList.contains("hidden")) {
+      menu.classList.add("hidden");
+      trigger.setAttribute("aria-expanded", "false");
+    }
   });
 }
 
@@ -1017,6 +1126,9 @@ function scanSubmissionClient(data) {
     }
   }
   const combined = Object.values(data).join("\n");
+  if (!data.languages || !data.languages.trim()) {
+    blockers.push("Select at least one language.");
+  }
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(combined)) {
     blockers.push("Remove hidden control or invisible characters.");
   }
@@ -1070,6 +1182,9 @@ async function handlePromptSubmit(e) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       showToast("Submitted for review! Thank you.");
       el("submit-form").reset();
+      state.selectedLanguages = new Set(["en"]);
+      renderLangSummary();
+      renderLangOptions();
       closeSubmitModal();
       return;
     } catch {
