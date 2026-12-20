@@ -10,6 +10,7 @@ on:
     types: [opened, edited, reopened]
 
 permissions:
+  actions: write
   contents: write
   issues: write
   pull-requests: write
@@ -139,3 +140,5 @@ jobs:
               --title "feat: add community prompt ${SLUG}" \
               --body-file pr_body.md
           fi
+          # Run the required validate-and-build check on the PR's commit.
+          gh workflow run ci.yml --ref "$BRANCH"
