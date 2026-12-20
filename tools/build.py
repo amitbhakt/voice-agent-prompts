@@ -193,40 +193,67 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
 
     agents = [load_agent(d) for d in discover_agents(agents_dir)]
     index: list[dict] = []
+    slim_index: list[dict] = []
     for agent in agents:
         compile_agent(agent, out_root)
-        index.append(
+        cache_metrics = compute_cache_metrics(agent)
+        entry = {
+            "id": agent.id,
+            "version": agent.version,
+            "title": agent.title,
+            "category": agent.category,
+            "direction": agent.direction,
+            "difficulty": agent.difficulty,
+            "license": agent.license,
+            "languages": agent.languages,
+            "tags": agent.tags,
+            "summary": agent.summary,
+            "author": agent.author,
+            "source_url": agent.source_url,
+            "opening_line": agent.opening_line,
+            "voice_guidelines": agent.voice_guidelines,
+            "variables": agent.variables,
+            "tools": [
+                {"name": t["name"], "description": t["description"]}
+                for t in agent.tools
+            ],
+            "evals": agent.evals,
+            "node_count": len(agent.nodes),
+            "cache_metrics": cache_metrics,
+            "exports": {
+                "markdown": f"dist/{agent.id}/prompt.md",
+                "dograh": f"dist/{agent.id}/dograh.json",
+                "vapi": f"dist/{agent.id}/vapi.json",
+                "retell": f"dist/{agent.id}/retell.json",
+                "retell_evals": f"dist/{agent.id}/retell-evals.json",
+                "livekit": f"dist/{agent.id}/livekit.py",
+                "pipecat": f"dist/{agent.id}/pipecat.py",
+            },
+        }
+        index.append(entry)
+        # Per-agent full metadata loaded lazily when a card modal opens
+        (out_root / agent.id / "meta.json").write_text(
+            json.dumps(entry, separators=(",", ":"), ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        # Lightweight summary entry for fast initial gallery render
+        slim_index.append(
             {
                 "id": agent.id,
                 "version": agent.version,
                 "title": agent.title,
                 "category": agent.category,
                 "direction": agent.direction,
-                "difficulty": agent.difficulty,
-                "license": agent.license,
                 "languages": agent.languages,
                 "tags": agent.tags,
                 "summary": agent.summary,
                 "author": agent.author,
-                "source_url": agent.source_url,
-                "opening_line": agent.opening_line,
-                "voice_guidelines": agent.voice_guidelines,
-                "variables": agent.variables,
-                "tools": [
-                    {"name": t["name"], "description": t["description"]}
-                    for t in agent.tools
-                ],
-                "evals": agent.evals,
-                "node_count": len(agent.nodes),
-                "cache_metrics": compute_cache_metrics(agent),
-                "exports": {
-                    "markdown": f"dist/{agent.id}/prompt.md",
-                    "dograh": f"dist/{agent.id}/dograh.json",
-                    "vapi": f"dist/{agent.id}/vapi.json",
-                    "retell": f"dist/{agent.id}/retell.json",
-                    "retell_evals": f"dist/{agent.id}/retell-evals.json",
-                    "livekit": f"dist/{agent.id}/livekit.py",
-                    "pipecat": f"dist/{agent.id}/pipecat.py",
+                "tool_count": len(agent.tools),
+                "tool_names": [t["name"] for t in agent.tools],
+                "eval_count": len(agent.evals),
+                "cache_metrics": {
+                    "cacheable_pct": cache_metrics["cacheable_pct"],
+                    "tokenizer": cache_metrics["tokenizer"],
                 },
             }
         )
@@ -239,7 +266,20 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
                 "agents": index,
                 "building_blocks": building_blocks,
             },
-            indent=2,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (out_root / "catalog-index.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "agents": slim_index,
+                "building_blocks": building_blocks,
+            },
+            separators=(",", ":"),
             ensure_ascii=False,
         )
         + "\n",

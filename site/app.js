@@ -478,7 +478,7 @@ function getFilteredAgents() {
       ...(a.tags || []),
       ...(a.languages || []),
       ...(a.languages || []).map((l) => getLanguageLabel(l)),
-      ...(a.tools || []).map((t) => t.name),
+      ...(a.tool_names || (a.tools || []).map((t) => t.name)),
     ]
       .join(" ")
       .toLowerCase();
@@ -586,8 +586,10 @@ function renderAgents() {
       cacheBadge,
     ].join("");
 
-    const toolsLabel = agent.tools?.length ? `${agent.tools.length} tool${agent.tools.length > 1 ? "s" : ""}` : "No tools";
-    const evalsLabel = agent.evals?.length ? `${agent.evals.length} eval${agent.evals.length > 1 ? "s" : ""}` : "";
+    const toolCount = agent.tool_count ?? agent.tools?.length ?? 0;
+    const evalCount = agent.eval_count ?? agent.evals?.length ?? 0;
+    const toolsLabel = toolCount ? `${toolCount} tool${toolCount > 1 ? "s" : ""}` : "No tools";
+    const evalsLabel = evalCount ? `${evalCount} eval${evalCount > 1 ? "s" : ""}` : "";
 
     card.innerHTML = `
       <div class="badge-row">${badges}</div>
@@ -887,9 +889,20 @@ function renderSidebar(agent) {
   if (sourceHref) el("modal-source-link").href = sourceHref;
 }
 
-function openAgentModal(agent) {
+async function ensureAgentMeta(agent) {
+  if (agent._full || (agent.variables && agent.exports)) {
+    agent._full = true;
+    return agent;
+  }
+  const res = await fetch(`dist/${agent.id}/meta.json`);
+  if (!res.ok) return agent;
+  const full = await res.json();
+  Object.assign(agent, full, { _full: true });
+  return agent;
+}
+
+async function openAgentModal(agent) {
   state.activeAgent = agent;
-  state.varValues = Object.fromEntries((agent.variables || []).map((v) => [v.name, v.example || ""]));
   el("modal-badges").innerHTML = [
     `<span class="chip chip-accent">${escapeHtml(agent.category)}</span>`,
     `<span class="chip">${escapeHtml(agent.direction)}</span>`,
@@ -900,16 +913,28 @@ function openAgentModal(agent) {
   el("modal-summary").textContent = agent.summary;
   el("fill-vars-toggle").checked = state.fillVars;
 
+  el("modal-backdrop").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  history.replaceState(null, "", `#agent/${agent.id}`);
+
+  if (!agent._full && (!agent.variables || !agent.exports)) {
+    const codeEl = el("code-output")?.querySelector("code");
+    if (codeEl) codeEl.textContent = "Loading blueprint…";
+    try {
+      await ensureAgentMeta(agent);
+    } catch {
+      showToast("Failed to load blueprint details");
+    }
+    if (state.activeAgent !== agent) return;
+  }
+
+  state.varValues = Object.fromEntries((agent.variables || []).map((v) => [v.name, v.example || ""]));
   renderTabs();
   renderPlatformConfigCard();
   renderSidebar(agent);
   renderModalStats(agent.id);
   renderCode();
   renderComments(agent.id);
-
-  el("modal-backdrop").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-  history.replaceState(null, "", `#agent/${agent.id}`);
   trackEvent("agent_view", { agentId: agent.id, platform: state.activePlatform });
 }
 
@@ -1838,12 +1863,18 @@ function buildGithubSubmissionUrl(data) {
 async function init() {
   initTheme();
   wireEvents();
-  await loadStats();
+
+  // Start catalog & API calls in parallel so cards render immediately without
+  // waiting on the stats Worker cold start.
+  const catalogPromise = fetch("dist/catalog-index.json")
+    .then((res) => (res.ok ? res.json() : fetch("dist/catalog.json").then((r) => r.json())));
+  const statsPromise = loadStats();
+
   loadStarCount();
   loadTrafficToday();
   trackEvent("page_view");
-  const res = await fetch("dist/catalog.json");
-  state.catalog = await res.json();
+
+  state.catalog = await catalogPromise;
   populateFilters();
   renderAgents();
   renderBuildingBlocks();
@@ -1853,6 +1884,11 @@ async function init() {
     const match = state.catalog.agents.find((a) => a.id === id);
     if (match) openAgentModal(match);
   }
+
+  // Refresh vote/copy counts & sort order once live stats arrive.
+  await statsPromise;
+  renderAgents();
+  if (state.activeAgent) renderModalStats(state.activeAgent.id);
 }
 
 init();
