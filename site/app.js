@@ -972,18 +972,21 @@ function wireEvents() {
   });
 
   el("copy-curl-btn")?.addEventListener("click", () => {
-    const payload = el("code-output").querySelector("code").textContent;
-    let delim = "VAPI_EOF";
-    while (payload.includes(delim)) delim += "_X";
+    const raw = el("code-output").querySelector("code").textContent;
+    let compact = raw;
+    try {
+      compact = JSON.stringify(JSON.parse(raw));
+    } catch {
+      // Fall back to raw text if payload isn't valid JSON.
+    }
+    const escaped = compact.replaceAll("'", "'\\''");
     const cmd = [
       `curl -X POST https://api.vapi.ai/assistant \\`,
       `  -H "Authorization: Bearer YOUR_VAPI_PRIVATE_API_KEY" \\`,
       `  -H "Content-Type: application/json" \\`,
-      `  --data-binary @- <<'${delim}'`,
-      payload,
-      delim,
+      `  --data-binary '${escaped}'`,
     ].join("\n");
-    copyText(cmd, "Copied Vapi curl command — swap your API key in terminal");
+    copyText(cmd, "Copied compact Vapi curl command — swap your API key in terminal");
     if (state.activeAgent) recordDownload(state.activeAgent.id, "copy", "vapi");
   });
 
