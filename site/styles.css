@@ -1926,3 +1926,14 @@ textarea.mono {
 .seo-prompt pre { white-space: pre-wrap; word-break: break-word; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-code); color: #e2e8f0; font-size: 0.82rem; }
 .seo-prompt table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .seo-prompt th, .seo-prompt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+.agent-card h3 .card-link { color: inherit; text-decoration: none; }
+.agent-card h3 .card-link:hover { text-decoration: underline; }
+.hub-intro { max-width: 760px; }
+.hub-intro p { margin: 0 0 8px; }
+.hub-intro ol { margin: 4px 0 0; padding-left: 20px; text-align: left; display: inline-block; }
+.hub-crumbs a { color: inherit; }
+.hub-links { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); }
+.hub-links a { color: var(--muted); margin-right: 10px; white-space: nowrap; }
+.hub-links a:hover { color: var(--text); }
+.hub-links strong { color: var(--text); margin-right: 10px; }

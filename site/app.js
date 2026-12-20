@@ -732,7 +732,7 @@ function renderAgents() {
 
     card.innerHTML = `
       <div class="badge-row">${badges}</div>
-      <h3>${escapeHtml(agent.title)}</h3>
+      <h3><a class="card-link" href="${escapeHtml(promptUrl(agent.id))}">${escapeHtml(agent.title)}</a></h3>
       <p>${escapeHtml(agent.summary)}</p>
       <div class="card-foot">
         <div class="card-meta-stats"></div>
@@ -741,6 +741,15 @@ function renderAgents() {
     `;
     card.querySelector(".card-meta-stats").appendChild(buildVoteBar(agent.id));
     const open = () => openAgentModal(agent);
+    // The title is a real link (crawlable, opens in a new tab with Cmd/Ctrl-click);
+    // a plain click opens the dialog like the rest of the card.
+    card.querySelector(".card-link").addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        e.stopPropagation();
+        return;
+      }
+      e.preventDefault();
+    });
     card.addEventListener("click", open);
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -2038,8 +2047,13 @@ function buildGithubSubmissionUrl(data) {
 async function init() {
   initTheme();
   wireEvents();
-  // On a /prompts/<id>/ page the SEO copy of the prompt gives way to the dialog.
-  el("seo-prompt")?.classList.add("hidden");
+  // Crawler copies (prompt text, hub link lists) give way to the live gallery and dialog.
+  document.querySelectorAll("[data-seo-only]").forEach((node) => node.classList.add("hidden"));
+  // Hub pages (/categories/x/, /languages/x/, /platforms/x/) start pre-filtered.
+  const hub = el("top")?.dataset || {};
+  if (hub.hubCategory) state.category = hub.hubCategory;
+  if (hub.hubLanguage) state.language = hub.hubLanguage;
+  if (hub.hubPlatform && PLATFORMS.some((p) => p.key === hub.hubPlatform)) state.activePlatform = hub.hubPlatform;
 
   // Start catalog & API calls in parallel so cards render immediately without
   // waiting on the stats Worker cold start.

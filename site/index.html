@@ -47,20 +47,42 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=4b1a353186" />
+  <link rel="stylesheet" href="styles.css?v=c54fad51d2" />
   <script src="clarity.js" async></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "Voice Agent Prompts",
-      "description": "Open-source library of reusable voice AI agent blueprints exported to Dograh, Vapi, Retell AI, LiveKit Agents, Pipecat, and Markdown.",
-      "url": "https://voiceaiprompts.pages.dev/",
-      "isPartOf": {
-        "@type": "SoftwareSourceCode",
-        "codeRepository": "https://github.com/amitbhakt/voice-agent-prompts",
-        "license": "https://creativecommons.org/licenses/by/4.0/"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://voiceaiprompts.pages.dev/#org",
+          "name": "Voice Agent Prompts",
+          "url": "https://voiceaiprompts.pages.dev/",
+          "logo": "https://voiceaiprompts.pages.dev/favicon.svg",
+          "founder": { "@type": "Person", "name": "Amit Bhakt", "url": "https://github.com/amitbhakt" },
+          "sameAs": ["https://github.com/amitbhakt/voice-agent-prompts"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://voiceaiprompts.pages.dev/#website",
+          "name": "Voice Agent Prompts",
+          "url": "https://voiceaiprompts.pages.dev/",
+          "publisher": { "@id": "https://voiceaiprompts.pages.dev/#org" },
+          "inLanguage": "en"
+        },
+        {
+          "@type": "CollectionPage",
+          "name": "Voice Agent Prompts",
+          "description": "Open-source library of reusable voice AI agent blueprints exported to Dograh, Vapi, Retell AI, LiveKit Agents, Pipecat, and Markdown.",
+          "url": "https://voiceaiprompts.pages.dev/",
+          "isPartOf": { "@id": "https://voiceaiprompts.pages.dev/#website" },
+          "about": {
+            "@type": "SoftwareSourceCode",
+            "codeRepository": "https://github.com/amitbhakt/voice-agent-prompts",
+            "license": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
     }
   </script>
 </head>
@@ -193,6 +215,10 @@
       <div id="blocks-grid" class="blocks-grid"></div>
     </section>
   </main>
+
+  <!-- hub-links:start -->
+  <nav class="hub-links container" aria-label="Browse prompts"><div><strong>By platform</strong> <a href="platforms/dograh/">Dograh</a> <a href="platforms/vapi/">Vapi</a> <a href="platforms/retell/">Retell AI</a> <a href="platforms/livekit/">LiveKit Agents</a> <a href="platforms/pipecat/">Pipecat</a></div><div><strong>By industry</strong> <a href="categories/automotive/">Automotive</a> <a href="categories/education/">Education</a> <a href="categories/finance/">Finance</a> <a href="categories/government/">Government</a> <a href="categories/healthcare/">Healthcare</a> <a href="categories/home-services/">Home Services</a> <a href="categories/hospitality/">Hospitality</a> <a href="categories/insurance/">Insurance</a> <a href="categories/legal/">Legal</a> <a href="categories/logistics/">Logistics</a> <a href="categories/multilingual/">Multilingual</a> <a href="categories/other/">Other</a> <a href="categories/real-estate/">Real Estate</a> <a href="categories/recruiting/">Recruiting</a> <a href="categories/research/">Research</a> <a href="categories/sales/">Sales</a> <a href="categories/support/">Support</a> <a href="categories/telecom/">Telecom</a> <a href="categories/training/">Training</a> <a href="categories/utilities/">Utilities</a></div><div><strong>By language</strong> <a href="languages/de/">German</a> <a href="languages/en/">English</a> <a href="languages/en-in/">English (India)</a> <a href="languages/es/">Spanish (Spain)</a> <a href="languages/fr/">French (France)</a> <a href="languages/hi-in/">Hindi (India)</a> <a href="languages/it/">Italian</a> · <a href="prompts/">All prompts</a></div></nav>
+  <!-- hub-links:end -->
 
   <footer class="footer">
     <div class="container footer-inner">
@@ -555,6 +581,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=21db01a334"></script>
+  <script type="module" src="app.js?v=ce68a4df81"></script>
 </body>
 </html>

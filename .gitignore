@@ -9,3 +9,4 @@ dist/.tmp/
 _site/
 node_modules/
 .cloudflare/
+hf-dataset/

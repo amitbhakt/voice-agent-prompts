@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("validate", help="Validate all blueprints and run voice lint checks.")
     sub.add_parser("build", help="Compile all blueprints into dist/ and update README.")
     sub.add_parser("build-site", help="Build the deployable static web gallery into _site/.")
+    hf = sub.add_parser("hf-dataset", help="Write Hugging Face dataset files (JSONL + dataset card).")
+    hf.add_argument("--out", default=None, help="Output folder (default: hf-dataset/).")
 
     exp = sub.add_parser("export", help="Export one blueprint to a target platform.")
     exp.add_argument("agent_id", help="Blueprint ID (folder name).")
@@ -73,6 +75,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "build-site":
         out = build_site()
         print(f"Built static gallery into {out}/")
+        return 0
+    if args.command == "hf-dataset":
+        from pathlib import Path
+
+        from tools.hf_dataset import DEFAULT_OUT, build_hf_dataset
+
+        out = build_hf_dataset(Path(args.out) if args.out else DEFAULT_OUT)
+        print(f"Wrote Hugging Face dataset files to {out}/")
         return 0
     if args.command == "export":
         for d in discover_agents():

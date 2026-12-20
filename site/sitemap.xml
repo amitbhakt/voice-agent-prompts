@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://voiceaiprompts.pages.dev/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,9 +13,372 @@
     </image:image>
   </url>
   <url>
-    <loc>https://voiceaiprompts.pages.dev/prompts/abandoned-cart-application-followup/</loc>
+    <loc>https://voiceaiprompts.pages.dev/platforms/dograh/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>237 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/platforms/vapi/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>237 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/platforms/retell/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>237 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/platforms/livekit/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>237 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/platforms/pipecat/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>237 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/automotive/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>4 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/education/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>5 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/finance/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>15 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/government/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>3 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/healthcare/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>21 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/home-services/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>31 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/hospitality/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>17 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/insurance/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>9 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/legal/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>6 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/logistics/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>8 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/multilingual/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>1 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/other/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>1 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/real-estate/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>16 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/recruiting/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>11 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/research/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>2 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/sales/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>14 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/support/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>20 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/telecom/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>6 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/training/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>34 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/categories/utilities/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>13 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/de/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>20 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/en/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>107 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/en-in/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>1 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/es/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>53 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/fr/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>20 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/hi-in/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>1 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/languages/it/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>36 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/prompts/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
+      <image:title>Voice Agent Prompts</image:title>
+      <image:caption>237 voice AI agent prompts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://voiceaiprompts.pages.dev/prompts/abandoned-cart-application-followup/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -25,8 +388,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/accountant-tax-document-reminder/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -36,8 +399,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -47,8 +410,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -58,8 +421,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -69,8 +432,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -80,8 +443,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -91,8 +454,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/angry-customer-deescalation-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -102,8 +465,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/angry-customer-deescalation-roleplay-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -113,8 +476,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/angry-customer-deescalation-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -124,8 +487,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/angry-customer-deescalation-roleplay-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -135,8 +498,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/angry-customer-deescalation-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -146,8 +509,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/appliance-warranty-repair-booking/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -157,8 +520,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/appliance-warranty-repair-booking-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -169,7 +532,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/b2b-inbound-order-line/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -179,8 +542,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/b2b-invoice-chase/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -190,8 +553,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/b2b-invoice-chase-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -202,7 +565,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/b2b-reorder-call/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -212,8 +575,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/b2b-sales-meeting-confirmation/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -223,8 +586,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/bank-suspicious-transaction-check/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -234,8 +597,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/bank-suspicious-transaction-check-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -245,8 +608,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/bank-suspicious-transaction-check-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -256,8 +619,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/bank-suspicious-transaction-check-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -267,8 +630,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/bank-suspicious-transaction-check-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -279,7 +642,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/car-dealership-test-drive-booking/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -290,7 +653,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/car-dealership-test-drive-enquiry/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -301,7 +664,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/churned-customer-winback/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -312,7 +675,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -322,8 +685,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -334,7 +697,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -344,8 +707,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -356,7 +719,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -367,7 +730,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/clinic-appointment-booking/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -377,8 +740,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/clinic-new-patient-intake/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -388,8 +751,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/clinic-new-patient-intake-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -399,8 +762,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/clinic-new-patient-intake-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -410,8 +773,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/clinic-new-patient-intake-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -421,8 +784,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/clinic-new-patient-intake-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -432,8 +795,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cold-call-gatekeeper-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -443,8 +806,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cold-call-gatekeeper-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -454,8 +817,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/cold-call-gatekeeper-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -465,8 +828,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/collections-empathy-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -476,8 +839,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/collections-empathy-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -487,8 +850,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/collections-empathy-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -498,8 +861,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/compliance-check-call-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -509,8 +872,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/compliance-check-call-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -520,8 +883,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/compliance-check-call-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -532,7 +895,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/customer-upsell-plan-upgrade/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -543,7 +906,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/delivery-service-visit-confirmation/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -554,7 +917,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/delivery-service-visit-rescheduling/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -565,7 +928,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/doctor-appointment-booking/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -576,7 +939,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -586,8 +949,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -598,7 +961,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -608,8 +971,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -620,7 +983,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -631,7 +994,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/electrician-job-intake-triage/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -641,8 +1004,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/electrician-job-intake-triage-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -653,7 +1016,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/electrician-job-intake-triage-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -663,8 +1026,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/electrician-job-intake-triage-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -675,7 +1038,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/electrician-job-intake-triage-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -685,8 +1048,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/employment-reference-check/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -696,8 +1059,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/employment-reference-check-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -708,7 +1071,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-bill-tariff-queries/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -718,8 +1081,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-bill-tariff-queries-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -730,7 +1093,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-bill-tariff-queries-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -740,8 +1103,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-bill-tariff-queries-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -752,7 +1115,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-bill-tariff-queries-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -763,7 +1126,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-meter-reading/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -773,8 +1136,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-meter-reading-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -785,7 +1148,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-meter-reading-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -795,8 +1158,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-meter-reading-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -807,7 +1170,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/energy-utility-meter-reading-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -817,8 +1180,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/event-venue-wedding-enquiry-intake/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -829,7 +1192,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/event-webinar-registration-followup/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -839,8 +1202,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/exit-interview/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -850,8 +1213,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/garage-service-inspection-reminder/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -861,8 +1224,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/garage-service-inspection-reminder-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -872,8 +1235,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/gig-worker-courier-onboarding/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -883,8 +1246,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/gym-trial-followup-reactivation/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -894,8 +1257,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/gym-trial-followup-reactivation-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -906,7 +1269,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hinglish-order-support/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -917,7 +1280,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-booking-enquiries/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -927,8 +1290,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-booking-enquiries-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -939,7 +1302,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-booking-enquiries-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -949,8 +1312,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-booking-enquiries-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -961,7 +1324,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-booking-enquiries-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -972,7 +1335,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-pre-arrival-confirmation/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -983,7 +1346,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-pre-arrival-confirmation-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -994,7 +1357,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hotel-pre-arrival-confirmation-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1005,7 +1368,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hvac-boiler-service-reminder/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1015,8 +1378,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hvac-boiler-service-reminder-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1027,7 +1390,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hvac-boiler-service-reminder-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1037,8 +1400,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hvac-boiler-service-reminder-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1049,7 +1412,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/hvac-boiler-service-reminder-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1059,8 +1422,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-claim-fnol/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1070,8 +1433,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-claim-fnol-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1081,8 +1444,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-claim-fnol-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1092,8 +1455,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-claim-fnol-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1103,8 +1466,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-claim-fnol-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1115,7 +1478,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-quote-intake-inbound/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1126,7 +1489,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-quote-intake-outbound/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1137,7 +1500,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-renewal-queries/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1148,7 +1511,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/insurance-renewal-reminder/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1158,8 +1521,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/internal-it-helpdesk-intake/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1169,8 +1532,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/internal-it-helpdesk-intake-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1181,7 +1544,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/interview-shift-confirmation/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1192,7 +1555,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/interview-shift-queries-changes/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1203,7 +1566,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/kyc-document-pending-reminder/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1214,7 +1577,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/kyc-document-queries/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1224,8 +1587,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/language-practice-customer-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1235,8 +1598,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/language-practice-customer-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1246,8 +1609,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/language-practice-customer-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1257,8 +1620,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/law-firm-hearing-court-reminder/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1268,8 +1631,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/law-firm-new-client-intake/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1279,8 +1642,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/law-firm-new-client-intake-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1290,8 +1653,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/law-firm-new-client-intake-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1301,8 +1664,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/law-firm-new-client-intake-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1312,8 +1675,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/law-firm-new-client-intake-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1323,8 +1686,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/local-council-municipal-services/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1334,8 +1697,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/local-council-municipal-services-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1345,8 +1708,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/local-council-municipal-services-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1357,7 +1720,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/locksmith-roadside-urgent-dispatch/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1368,7 +1731,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/locksmith-roadside-urgent-dispatch-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1379,7 +1742,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/locksmith-roadside-urgent-dispatch-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1389,8 +1752,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/logistics-driver-checkin-eta/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1400,8 +1763,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/logistics-driver-checkin-eta-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1411,8 +1774,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/logistics-driver-checkin-eta-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1423,7 +1786,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/market-research-voc-interview/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1433,8 +1796,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-job-interview-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1444,8 +1807,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-job-interview-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1455,8 +1818,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-job-interview-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1466,8 +1829,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-sales-discovery-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1477,8 +1840,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-sales-discovery-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1488,8 +1851,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-sales-discovery-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1499,8 +1862,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-support-call-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1510,8 +1873,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-support-call-roleplay-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1521,8 +1884,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-support-call-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1532,8 +1895,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-support-call-roleplay-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1543,8 +1906,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mock-support-call-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1555,7 +1918,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mortgage-loan-pre-qualification/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1565,8 +1928,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mystery-shopper-call/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1576,8 +1939,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mystery-shopper-call-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1587,8 +1950,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/mystery-shopper-call-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1598,8 +1961,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/new-hire-first-day-logistics/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1609,8 +1972,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/no-show-recovery-rebooking/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1620,8 +1983,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/no-show-recovery-rebooking-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1631,8 +1994,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/nonprofit-donor-thankyou-renewal/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1643,7 +2006,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/nps-csat-survey/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1653,8 +2016,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/objection-handling-drill-roleplay/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1664,8 +2027,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/objection-handling-drill-roleplay-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1675,8 +2038,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/objection-handling-drill-roleplay-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1687,7 +2050,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/onboarding-welcome-activation/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1697,8 +2060,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/outage-service-disruption-alerts/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1708,8 +2071,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/outage-service-disruption-alerts-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1719,8 +2082,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/outage-service-disruption-alerts-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1730,8 +2093,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/parcel-redelivery-inbound/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1741,8 +2104,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/parcel-redelivery-outbound/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1752,8 +2115,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/pharmacy-prescription-ready-notice/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1764,7 +2127,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/plumbing-job-intake-triage/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1774,8 +2137,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/plumbing-job-intake-triage-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1786,7 +2149,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/plumbing-job-intake-triage-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1796,8 +2159,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/plumbing-job-intake-triage-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1808,7 +2171,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/plumbing-job-intake-triage-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1818,8 +2181,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/post-discharge-followup-check/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1829,8 +2192,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/post-discharge-followup-check-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1840,8 +2203,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/post-discharge-followup-check-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1852,7 +2215,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/post-purchase-feedback-issue-check/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1862,8 +2225,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/pre-procedure-instructions-confirmation/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1873,8 +2236,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/prescription-refill-request-line/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1884,8 +2247,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/prescription-refill-request-line-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1895,8 +2258,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/prescription-refill-request-line-it/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1906,8 +2269,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/product-safety-recall-notice/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1917,8 +2280,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/product-safety-recall-notice-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1929,7 +2292,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1939,8 +2302,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1951,7 +2314,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1961,8 +2324,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1973,7 +2336,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/property-management-maintenance-line-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1983,8 +2346,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/reactivating-old-leads/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -1995,7 +2358,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-enquiry-qualification/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2006,7 +2369,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-lead-qualification/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2017,7 +2380,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-booking/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2027,8 +2390,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-booking-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2039,7 +2402,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-booking-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2049,8 +2412,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-booking-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2061,7 +2424,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-booking-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2072,7 +2435,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-followup/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2083,7 +2446,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-followup-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2094,7 +2457,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/real-estate-valuation-followup-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2105,7 +2468,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/recruitment-candidate-screening/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2115,8 +2478,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/removals-house-move-quote-intake/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2127,7 +2490,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-reservation-line/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2137,8 +2500,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-reservation-line-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2149,7 +2512,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-reservation-line-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2159,8 +2522,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-reservation-line-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2171,7 +2534,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-reservation-line-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2182,7 +2545,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-table-booking/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2192,8 +2555,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/restaurant-takeaway-delivery-orders/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2203,8 +2566,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/review-referral-request/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2214,8 +2577,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/review-referral-request-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2226,7 +2589,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/saas-demo-lead-qualification/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2236,8 +2599,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/salon-barber-spa-booking-line/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2247,8 +2610,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/school-absence-reporting-line/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2258,8 +2621,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/school-absence-reporting-line-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2269,8 +2632,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/school-unexplained-absence-call/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2280,8 +2643,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/school-unexplained-absence-call-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2291,8 +2654,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/shift-cover-open-shift/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2302,8 +2665,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/shift-cover-open-shift-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2314,7 +2677,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/soft-collections-payment-queries/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2325,7 +2688,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/soft-collections-payment-reminder/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2336,7 +2699,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/solar-home-improvement-quote-qualification/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2346,8 +2709,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/staff-absence-reporting-line/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2357,8 +2720,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/staff-absence-reporting-line-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2369,7 +2732,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/subscription-payment-queries/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2380,7 +2743,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/subscription-renewal-failed-payment/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2391,7 +2754,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/telecom-contract-renewal/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2401,8 +2764,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/telecom-contract-renewal-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2413,7 +2776,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/telecom-contract-renewal-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2423,8 +2786,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/telecom-contract-renewal-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2435,7 +2798,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/telecom-contract-renewal-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2446,7 +2809,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/trades-quote-followup/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2456,8 +2819,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/trades-quote-followup-de/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2468,7 +2831,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/trades-quote-followup-es/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2478,8 +2841,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/trades-quote-followup-fr/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2490,7 +2853,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/trades-quote-followup-it/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2501,7 +2864,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/uk-postcode-capture/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2512,7 +2875,7 @@
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/university-admissions-followup/</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2522,8 +2885,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/unreturned-equipment-recovery/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2533,8 +2896,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/veterinary-clinic-appointment-line/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2544,8 +2907,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/veterinary-clinic-appointment-line-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2555,8 +2918,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/veterinary-vaccination-recall/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2566,8 +2929,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/veterinary-vaccination-recall-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2577,8 +2940,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/waitlist-fill-cancelled-slot/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2588,8 +2951,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/waitlist-fill-cancelled-slot-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2599,8 +2962,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/wellbeing-checkin-older-isolated/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
@@ -2610,8 +2973,8 @@
   </url>
   <url>
     <loc>https://voiceaiprompts.pages.dev/prompts/wellbeing-checkin-older-isolated-es/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://voiceaiprompts.pages.dev/og-image.png?v=2</image:loc>
