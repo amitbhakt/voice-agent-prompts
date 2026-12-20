@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Primary request",
+    "user_prompt": "Hi, I need help with my request.",
+    "metrics": [
+      "Responds concisely in a natural spoken tone."
+    ]
+  },
+  {
+    "name": "Interruption or clarification",
+    "user_prompt": "Wait, can you repeat that more simply?",
+    "metrics": [
+      "Clarifies briefly without reading lists or markdown."
+    ]
+  }
+]
