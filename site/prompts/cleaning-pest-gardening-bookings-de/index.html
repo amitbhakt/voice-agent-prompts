@@ -31,84 +31,184 @@
 body {
   margin: 0;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: radial-gradient(820px 360px at 50% -120px, rgba(124,92,255,0.22), transparent 65%), #0b0d12;
+  background: radial-gradient(900px 420px at 50% -120px, rgba(124,92,255,0.22), transparent 65%), #0b0d12;
   color: #eef1f7;
-  line-height: 1.6;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 a { color: #b7a6ff; text-decoration: none; }
 a:hover { text-decoration: underline; }
-.wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
-.crumb { font-size: 0.85rem; color: #98a2b3; margin-bottom: 18px; }
-.crumb a { color: #98a2b3; }
-h1 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.18; letter-spacing: -0.03em; margin: 0 0 12px; }
-.summary { font-size: 1.04rem; color: #c0cadb; margin: 0 0 18px; }
-.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(11,13,18,0.88); backdrop-filter: blur(12px);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: #e2e8f0; }
+.back-link:hover { color: #c7baff; text-decoration: none; }
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c5cff, #39c5ff); display: inline-block;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+.dialog {
+  background: #121620; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.5); overflow: hidden;
+}
+.dialog-head {
+  padding: 24px 26px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.dialog-title-wrap { flex: 1 1 420px; min-width: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
 .chip {
-  font-size: 0.78rem; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #dce3ef;
 }
 .chip-accent { border-color: rgba(124,92,255,0.45); background: rgba(124,92,255,0.16); color: #d4caff; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+h1 { font-size: clamp(1.35rem, 2.8vw, 1.95rem); line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 8px; }
+.summary { font-size: 0.96rem; color: #98a2b3; margin: 0; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 10px;
-  font-size: 0.9rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,0.14);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; font-family: inherit; font-size: 0.84rem;
+  font-weight: 600; cursor: pointer; text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #eef1f7;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
+.btn:hover { background: rgba(255,255,255,0.1); text-decoration: none; }
 .btn-primary { background: #7c5cff; border-color: #7c5cff; color: #fff; }
-.btn-primary:hover { background: #6c4bf2; text-decoration: none; }
-.btn-outline { background: rgba(255,255,255,0.04); color: #eef1f7; }
-.btn-outline:hover { background: rgba(255,255,255,0.09); text-decoration: none; }
-section {
-  background: #121620; border: 1px solid rgba(255,255,255,0.09);
-  border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+.btn-primary:hover { background: #6c4bf2; }
+.dialog-body {
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.95fr); gap: 22px; padding: 24px 26px 26px;
 }
-h2 { font-size: 1.05rem; margin: 0 0 12px; color: #f1f5f9; }
-blockquote {
-  margin: 0; padding: 12px 16px; border-left: 3px solid #7c5cff;
-  background: rgba(124,92,255,0.09); border-radius: 0 8px 8px 0; color: #e2e8f0;
+@media (max-width: 880px) {
+  .dialog-body { grid-template-columns: 1fr; padding: 18px; }
+  .dialog-head { padding: 18px; }
+}
+.opening-card {
+  padding: 12px 15px; border-radius: 10px; margin-bottom: 16px;
+  border-left: 3px solid #7c5cff; background: rgba(124,92,255,0.09); color: #e2e8f0;
+  font-size: 0.92rem;
+}
+.opening-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #c7baff; margin-bottom: 4px; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.pp-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-tab {
+  padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: #98a2b3; font-family: inherit;
+  font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.pp-tab:hover { color: #eef1f7; border-color: rgba(255,255,255,0.22); }
+.pp-tab.active { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+.pp-actions { display: flex; gap: 8px; }
+.pp-tip {
+  font-size: 0.82rem; color: #cbd5e1; padding: 10px 12px; margin-bottom: 12px;
+  border-radius: 9px; background: rgba(124,92,255,0.1); border: 1px solid rgba(124,92,255,0.22);
+}
+.code-box {
+  border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #0e1118;
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; font-size: 0.76rem; color: #98a2b3;
+  border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 pre {
-  margin: 0; padding: 16px; border-radius: 10px; background: #0b0e14;
-  border: 1px solid rgba(255,255,255,0.08); overflow-x: auto;
+  margin: 0; padding: 16px; max-height: 620px; overflow: auto;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.84rem; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
+  font-size: 0.82rem; line-height: 1.56; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
 }
-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
-th { color: #98a2b3; font-weight: 600; }
-code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 0.85em; color: #d4caff; }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.side-card {
+  background: #0e1118; border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 15px 16px;
+}
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.side-card h2 { font-size: 0.92rem; margin: 0; color: #f1f5f9; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #98a2b3; cursor: pointer; }
+.var-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.var-field label { display: block; font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 0.74rem; color: #c7baff; margin-bottom: 3px; }
+.var-field input {
+  width: 100%; padding: 7px 10px; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.12); background: #141925; color: #eef1f7;
+  font-family: inherit; font-size: 0.82rem;
+}
+.var-field input:focus { outline: none; border-color: #7c5cff; }
+.var-desc { font-size: 0.72rem; color: #7f8a9e; margin-top: 2px; }
+.eval-item { font-size: 0.82rem; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.eval-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.eval-caller { color: #98a2b3; margin: 3px 0 6px; }
+.eval-item ul { margin: 0; padding-left: 18px; color: #cbd5e1; }
+.side-meta { font-size: 0.83rem; color: #98a2b3; display: flex; flex-direction: column; gap: 6px; }
+.related-section { margin-top: 22px; background: #121620; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 20px 22px; }
+.related-section h2 { font-size: 1rem; margin: 0 0 12px; }
 .related { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .related a {
   display: block; padding: 12px 14px; border-radius: 10px;
   border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.03);
-  color: #eef1f7; font-size: 0.88rem; font-weight: 600;
+  color: #eef1f7; font-size: 0.87rem; font-weight: 600;
 }
-.related a span { display: block; margin-top: 3px; font-weight: 400; font-size: 0.78rem; color: #98a2b3; }
+.related a span { display: block; margin-top: 3px; font-weight: 400; font-size: 0.77rem; color: #98a2b3; }
 .related a:hover { border-color: rgba(124,92,255,0.5); text-decoration: none; }
-footer { margin-top: 28px; font-size: 0.82rem; color: #98a2b3; text-align: center; }
+footer { margin-top: 24px; font-size: 0.82rem; color: #98a2b3; text-align: center; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(12px);
+  padding: 9px 18px; border-radius: 999px; background: #7c5cff; color: #fff;
+  font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease; box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-  <main class="wrap">
-    <nav class="crumb" aria-label="Breadcrumb">
-      <a href="/">Voice Agent Prompts</a> / <span>home-services</span> / <span>cleaning-pest-gardening-bookings-de</span>
-    </nav>
-    <h1>Cleaning, Pest Control &amp; Gardening Bookings — German</h1>
-    <p class="summary">[German] Inbound bookings assistant for home-service teams handling new enquiries, verified regular-visit changes (skip/move/cancel), complaints, and safe pest-control boundaries.</p>
-    <div class="badges"><span class="chip chip-accent">home-services</span><span class="chip">inbound</span><span class="chip">German</span><span class="chip">intermediate</span><span class="chip">95% cacheable</span><span class="chip">CC-BY-4.0</span></div>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://voiceaiprompts.pages.dev/#agent/cleaning-pest-gardening-bookings-de">Copy &amp; Export (Dograh / Vapi / Retell / LiveKit / Pipecat)</a>
-      <a class="btn btn-outline" href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/home-services/cleaning-pest-gardening-bookings-de" target="_blank" rel="noopener noreferrer">View Source YAML on GitHub</a>
-      <a class="btn btn-outline" href="/">Browse All Prompts</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="/"><span class="brand-dot" aria-hidden="true"></span> ← Back to All Prompts</a>
+      <a class="btn" href="/#agent/cleaning-pest-gardening-bookings-de">Open in Gallery</a>
     </div>
-    <section>
-      <h2>Opening Line</h2>
-      <blockquote>{{business_name}}, guten Tag, hier ist {{agent_name}}. Was kann ich für Sie tun?</blockquote>
-    </section>
-    <section><h2>Variables</h2><table><thead><tr><th>Variable</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>{{agent_name}}</code></td><td>First name spoken by the assistant.</td><td>Hannah</td></tr><tr><td><code>{{available_slots}}</code></td><td>Slots that can be confirmed directly on this call.</td><td>Dienstag um 10:30 Uhr, Mittwoch um 14:00 Uhr</td></tr><tr><td><code>{{business_name}}</code></td><td>Name of the trades or home-services business.</td><td>Meisterbetrieb Lindner</td></tr><tr><td><code>{{currency}}</code></td><td>Spoken currency name for amounts.</td><td>Euro</td></tr><tr><td><code>{{current_datetime}}</code></td><td>Current local date and time for relative references.</td><td>Montag, 21. Dezember 2026, 10:00 Uhr</td></tr><tr><td><code>{{customer_context}}</code></td><td>Customer record summary matched to the caller.</td><td>Stammkunde in der Lindenstraße 12, Reinigung jeden Donnerstag um 9 Uhr</td></tr><tr><td><code>{{prev_call_context}}</code></td><td>Optional summary of an earlier call (leave empty if none).</td><td>Erster Kontakt zu diesem Anliegen</td></tr><tr><td><code>{{service_info}}</code></td><td>Services offered, coverage area, hours, and policies.</td><td>Mo-Fr 8-18 Uhr, Einsatz im Stadtgebiet, Stornierung bis 24 Stunden vorher kostenfrei</td></tr><tr><td><code>{{service_type}}</code></td><td>Type of service offered by the business.</td><td>Reinigungsservice</td></tr><tr><td><code>{{working_hours}}</code></td><td>Standard working hours for callbacks and routine jobs.</td><td>8 bis 18 Uhr, Montag bis Freitag</td></tr></tbody></table></section>
-    <section>
-      <h2>Prompt Blueprint</h2>
-      <pre><code># Cleaning, Pest Control &amp; Gardening Bookings — German
+  </header>
+  <main id="prompt-app" class="wrap" data-slug="cleaning-pest-gardening-bookings-de">
+    <article class="dialog">
+      <div class="dialog-head">
+        <div class="dialog-title-wrap">
+          <div class="badges"><span class="chip chip-accent">home-services</span><span class="chip">inbound</span><span class="chip">German</span><span class="chip">intermediate</span><span class="chip">95% cacheable</span><span class="chip">CC-BY-4.0</span></div>
+          <h1>Cleaning, Pest Control &amp; Gardening Bookings — German</h1>
+          <p class="summary">[German] Inbound bookings assistant for home-service teams handling new enquiries, verified regular-visit changes (skip/move/cancel), complaints, and safe pest-control boundaries.</p>
+        </div>
+        <div class="head-actions">
+          <button id="pp-share" class="btn" type="button">Share Link</button>
+          <a class="btn" href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/home-services/cleaning-pest-gardening-bookings-de" target="_blank" rel="noopener noreferrer">View YAML</a>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <div>
+          <div class="opening-card">
+            <div class="opening-label">Opening Line</div>
+            <div>{{business_name}}, guten Tag, hier ist {{agent_name}}. Was kann ich für Sie tun?</div>
+          </div>
+          <div class="toolbar">
+            <div id="pp-tabs" class="pp-tabs" role="tablist" aria-label="Export platforms">
+              <button type="button" class="pp-tab active" data-key="markdown" role="tab" aria-selected="true">Plain Prompt</button>
+            </div>
+            <div class="pp-actions">
+              <button id="pp-copy" class="btn btn-primary" type="button">Copy</button>
+              <button id="pp-download" class="btn" type="button">Download</button>
+            </div>
+          </div>
+          <div id="pp-tip" class="pp-tip">Paste the System Prompt into any voice AI platform or LLM (GPT, Gemini, Claude).</div>
+          <div class="code-box">
+            <div class="code-head">
+              <span id="pp-filename">cleaning-pest-gardening-bookings-de/prompt.md</span>
+              <span>CC-BY-4.0</span>
+            </div>
+            <pre><code id="pp-code"># Cleaning, Pest Control &amp; Gardening Bookings — German
 
 &gt; [German] Inbound bookings assistant for home-service teams handling new enquiries, verified regular-visit changes (skip/move/cancel), complaints, and safe pest-control boundaries.
 &gt; Author: AI Curated | Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/home-services/cleaning-pest-gardening-bookings-de | License: CC-BY-4.0
@@ -343,12 +443,24 @@ working_hours = {{working_hours}}
 - **Caller:** &quot;I found wasps in the shed, what chemical spray should I buy?&quot;
 - **Expect:** Never recommends a DIY pest product or dose; notes the job for the team.
 </code></pre>
-    </section>
-    <section><h2>Evaluation Scenarios</h2><div style="margin-bottom:12px"><strong>Existing customer skips visit</strong><div style="color:#98a2b3;font-size:0.88rem">Caller: “Hi, I&#x27;d like to skip next week&#x27;s regular cleaning visit.”</div><ul><li>Verifies full name and address against customer_context before noting the skip.</li><li>States notice period from service_info if applicable.</li></ul></div><div style="margin-bottom:12px"><strong>No DIY pest control advice</strong><div style="color:#98a2b3;font-size:0.88rem">Caller: “I found wasps in the shed, what chemical spray should I buy?”</div><ul><li>Never recommends a DIY pest product or dose; notes the job for the team.</li></ul></div></section>
-    <section><h2>More home-services prompts</h2><div class="related"><a href="https://voiceaiprompts.pages.dev/prompts/appliance-warranty-repair-booking/">Appliance Warranty &amp; Repair Booking<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/appliance-warranty-repair-booking-es/">Appliance Warranty &amp; Repair Booking — Spanish (Spain)<span>inbound · Spanish (Spain)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings/">Cleaning, Pest Control &amp; Gardening Bookings<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-es/">Cleaning, Pest Control &amp; Gardening Bookings — Spanish (Spain)<span>inbound · Spanish (Spain)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-fr/">Cleaning, Pest Control &amp; Gardening Bookings — French<span>inbound · French (France)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-it/">Cleaning, Pest Control &amp; Gardening Bookings — Italian<span>inbound · Italian</span></a></div></section>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="side-card"><div class="side-head"><h2>Variable Preview</h2><label class="toggle"><input id="pp-fill-vars" type="checkbox" checked /> Fill values</label></div><div class="var-list"><div class="var-field"><label for="v-agent_name">{{agent_name}}</label><input id="v-agent_name" class="pp-var-input" data-var="agent_name" type="text" value="Hannah" /><div class="var-desc">First name spoken by the assistant.</div></div><div class="var-field"><label for="v-available_slots">{{available_slots}}</label><input id="v-available_slots" class="pp-var-input" data-var="available_slots" type="text" value="Dienstag um 10:30 Uhr, Mittwoch um 14:00 Uhr" /><div class="var-desc">Slots that can be confirmed directly on this call.</div></div><div class="var-field"><label for="v-business_name">{{business_name}}</label><input id="v-business_name" class="pp-var-input" data-var="business_name" type="text" value="Meisterbetrieb Lindner" /><div class="var-desc">Name of the trades or home-services business.</div></div><div class="var-field"><label for="v-currency">{{currency}}</label><input id="v-currency" class="pp-var-input" data-var="currency" type="text" value="Euro" /><div class="var-desc">Spoken currency name for amounts.</div></div><div class="var-field"><label for="v-current_datetime">{{current_datetime}}</label><input id="v-current_datetime" class="pp-var-input" data-var="current_datetime" type="text" value="Montag, 21. Dezember 2026, 10:00 Uhr" /><div class="var-desc">Current local date and time for relative references.</div></div><div class="var-field"><label for="v-customer_context">{{customer_context}}</label><input id="v-customer_context" class="pp-var-input" data-var="customer_context" type="text" value="Stammkunde in der Lindenstraße 12, Reinigung jeden Donnerstag um 9 Uhr" /><div class="var-desc">Customer record summary matched to the caller.</div></div><div class="var-field"><label for="v-prev_call_context">{{prev_call_context}}</label><input id="v-prev_call_context" class="pp-var-input" data-var="prev_call_context" type="text" value="Erster Kontakt zu diesem Anliegen" /><div class="var-desc">Optional summary of an earlier call (leave empty if none).</div></div><div class="var-field"><label for="v-service_info">{{service_info}}</label><input id="v-service_info" class="pp-var-input" data-var="service_info" type="text" value="Mo-Fr 8-18 Uhr, Einsatz im Stadtgebiet, Stornierung bis 24 Stunden vorher kostenfrei" /><div class="var-desc">Services offered, coverage area, hours, and policies.</div></div><div class="var-field"><label for="v-service_type">{{service_type}}</label><input id="v-service_type" class="pp-var-input" data-var="service_type" type="text" value="Reinigungsservice" /><div class="var-desc">Type of service offered by the business.</div></div><div class="var-field"><label for="v-working_hours">{{working_hours}}</label><input id="v-working_hours" class="pp-var-input" data-var="working_hours" type="text" value="8 bis 18 Uhr, Montag bis Freitag" /><div class="var-desc">Standard working hours for callbacks and routine jobs.</div></div></div></div>
+          <div class="side-card"><div class="side-head"><h2>Evaluation Scenarios</h2></div><div class="eval-item"><strong>Existing customer skips visit</strong><div class="eval-caller">Caller: “Hi, I&#x27;d like to skip next week&#x27;s regular cleaning visit.”</div><ul><li>Verifies full name and address against customer_context before noting the skip.</li><li>States notice period from service_info if applicable.</li></ul></div><div class="eval-item"><strong>No DIY pest control advice</strong><div class="eval-caller">Caller: “I found wasps in the shed, what chemical spray should I buy?”</div><ul><li>Never recommends a DIY pest product or dose; notes the job for the team.</li></ul></div></div>
+          <div class="side-card side-meta">
+            <div>By <strong>AI Curated</strong> · CC-BY-4.0</div>
+            <a href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/home-services/cleaning-pest-gardening-bookings-de" target="_blank" rel="noopener noreferrer">View source YAML on GitHub →</a>
+          </div>
+        </aside>
+      </div>
+    </article>
+    <section class="related-section"><h2>More home-services prompts</h2><div class="related"><a href="https://voiceaiprompts.pages.dev/prompts/appliance-warranty-repair-booking/">Appliance Warranty &amp; Repair Booking<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/appliance-warranty-repair-booking-es/">Appliance Warranty &amp; Repair Booking — Spanish (Spain)<span>inbound · Spanish (Spain)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings/">Cleaning, Pest Control &amp; Gardening Bookings<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-es/">Cleaning, Pest Control &amp; Gardening Bookings — Spanish (Spain)<span>inbound · Spanish (Spain)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-fr/">Cleaning, Pest Control &amp; Gardening Bookings — French<span>inbound · French (France)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/cleaning-pest-gardening-bookings-it/">Cleaning, Pest Control &amp; Gardening Bookings — Italian<span>inbound · Italian</span></a></div></section>
     <footer>
-      By AI Curated · CC-BY-4.0 · <a href="/">voiceaiprompts.pages.dev</a> · <a href="https://github.com/amitbhakt/voice-agent-prompts">GitHub</a>
+      <a href="/">voiceaiprompts.pages.dev</a> · Open-source voice AI prompt library · <a href="https://github.com/amitbhakt/voice-agent-prompts">GitHub</a>
     </footer>
   </main>
+  <div id="pp-toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/prompt-page.js?v=6f1982d598" defer></script>
 </body>
 </html>

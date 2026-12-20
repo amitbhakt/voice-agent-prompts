@@ -31,84 +31,184 @@
 body {
   margin: 0;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: radial-gradient(820px 360px at 50% -120px, rgba(124,92,255,0.22), transparent 65%), #0b0d12;
+  background: radial-gradient(900px 420px at 50% -120px, rgba(124,92,255,0.22), transparent 65%), #0b0d12;
   color: #eef1f7;
-  line-height: 1.6;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 a { color: #b7a6ff; text-decoration: none; }
 a:hover { text-decoration: underline; }
-.wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
-.crumb { font-size: 0.85rem; color: #98a2b3; margin-bottom: 18px; }
-.crumb a { color: #98a2b3; }
-h1 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.18; letter-spacing: -0.03em; margin: 0 0 12px; }
-.summary { font-size: 1.04rem; color: #c0cadb; margin: 0 0 18px; }
-.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(11,13,18,0.88); backdrop-filter: blur(12px);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: #e2e8f0; }
+.back-link:hover { color: #c7baff; text-decoration: none; }
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c5cff, #39c5ff); display: inline-block;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+.dialog {
+  background: #121620; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.5); overflow: hidden;
+}
+.dialog-head {
+  padding: 24px 26px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.dialog-title-wrap { flex: 1 1 420px; min-width: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
 .chip {
-  font-size: 0.78rem; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #dce3ef;
 }
 .chip-accent { border-color: rgba(124,92,255,0.45); background: rgba(124,92,255,0.16); color: #d4caff; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+h1 { font-size: clamp(1.35rem, 2.8vw, 1.95rem); line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 8px; }
+.summary { font-size: 0.96rem; color: #98a2b3; margin: 0; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 10px;
-  font-size: 0.9rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,0.14);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; font-family: inherit; font-size: 0.84rem;
+  font-weight: 600; cursor: pointer; text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #eef1f7;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
+.btn:hover { background: rgba(255,255,255,0.1); text-decoration: none; }
 .btn-primary { background: #7c5cff; border-color: #7c5cff; color: #fff; }
-.btn-primary:hover { background: #6c4bf2; text-decoration: none; }
-.btn-outline { background: rgba(255,255,255,0.04); color: #eef1f7; }
-.btn-outline:hover { background: rgba(255,255,255,0.09); text-decoration: none; }
-section {
-  background: #121620; border: 1px solid rgba(255,255,255,0.09);
-  border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+.btn-primary:hover { background: #6c4bf2; }
+.dialog-body {
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.95fr); gap: 22px; padding: 24px 26px 26px;
 }
-h2 { font-size: 1.05rem; margin: 0 0 12px; color: #f1f5f9; }
-blockquote {
-  margin: 0; padding: 12px 16px; border-left: 3px solid #7c5cff;
-  background: rgba(124,92,255,0.09); border-radius: 0 8px 8px 0; color: #e2e8f0;
+@media (max-width: 880px) {
+  .dialog-body { grid-template-columns: 1fr; padding: 18px; }
+  .dialog-head { padding: 18px; }
+}
+.opening-card {
+  padding: 12px 15px; border-radius: 10px; margin-bottom: 16px;
+  border-left: 3px solid #7c5cff; background: rgba(124,92,255,0.09); color: #e2e8f0;
+  font-size: 0.92rem;
+}
+.opening-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #c7baff; margin-bottom: 4px; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.pp-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-tab {
+  padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: #98a2b3; font-family: inherit;
+  font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.pp-tab:hover { color: #eef1f7; border-color: rgba(255,255,255,0.22); }
+.pp-tab.active { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+.pp-actions { display: flex; gap: 8px; }
+.pp-tip {
+  font-size: 0.82rem; color: #cbd5e1; padding: 10px 12px; margin-bottom: 12px;
+  border-radius: 9px; background: rgba(124,92,255,0.1); border: 1px solid rgba(124,92,255,0.22);
+}
+.code-box {
+  border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #0e1118;
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; font-size: 0.76rem; color: #98a2b3;
+  border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 pre {
-  margin: 0; padding: 16px; border-radius: 10px; background: #0b0e14;
-  border: 1px solid rgba(255,255,255,0.08); overflow-x: auto;
+  margin: 0; padding: 16px; max-height: 620px; overflow: auto;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.84rem; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
+  font-size: 0.82rem; line-height: 1.56; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
 }
-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
-th { color: #98a2b3; font-weight: 600; }
-code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 0.85em; color: #d4caff; }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.side-card {
+  background: #0e1118; border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 15px 16px;
+}
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.side-card h2 { font-size: 0.92rem; margin: 0; color: #f1f5f9; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #98a2b3; cursor: pointer; }
+.var-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.var-field label { display: block; font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 0.74rem; color: #c7baff; margin-bottom: 3px; }
+.var-field input {
+  width: 100%; padding: 7px 10px; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.12); background: #141925; color: #eef1f7;
+  font-family: inherit; font-size: 0.82rem;
+}
+.var-field input:focus { outline: none; border-color: #7c5cff; }
+.var-desc { font-size: 0.72rem; color: #7f8a9e; margin-top: 2px; }
+.eval-item { font-size: 0.82rem; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.eval-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.eval-caller { color: #98a2b3; margin: 3px 0 6px; }
+.eval-item ul { margin: 0; padding-left: 18px; color: #cbd5e1; }
+.side-meta { font-size: 0.83rem; color: #98a2b3; display: flex; flex-direction: column; gap: 6px; }
+.related-section { margin-top: 22px; background: #121620; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 20px 22px; }
+.related-section h2 { font-size: 1rem; margin: 0 0 12px; }
 .related { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .related a {
   display: block; padding: 12px 14px; border-radius: 10px;
   border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.03);
-  color: #eef1f7; font-size: 0.88rem; font-weight: 600;
+  color: #eef1f7; font-size: 0.87rem; font-weight: 600;
 }
-.related a span { display: block; margin-top: 3px; font-weight: 400; font-size: 0.78rem; color: #98a2b3; }
+.related a span { display: block; margin-top: 3px; font-weight: 400; font-size: 0.77rem; color: #98a2b3; }
 .related a:hover { border-color: rgba(124,92,255,0.5); text-decoration: none; }
-footer { margin-top: 28px; font-size: 0.82rem; color: #98a2b3; text-align: center; }
+footer { margin-top: 24px; font-size: 0.82rem; color: #98a2b3; text-align: center; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(12px);
+  padding: 9px 18px; border-radius: 999px; background: #7c5cff; color: #fff;
+  font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease; box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-  <main class="wrap">
-    <nav class="crumb" aria-label="Breadcrumb">
-      <a href="/">Voice Agent Prompts</a> / <span>support</span> / <span>after-hours-small-business-receptionist-es</span>
-    </nav>
-    <h1>After-Hours Small Business Receptionist — Spanish (Spain)</h1>
-    <p class="summary">[Spanish (Spain)] Polite after-hours phone receptionist for small businesses that answers common questions from the knowledge base, triages urgent vs routine requests, and captures clean callback messages for the owner.</p>
-    <div class="badges"><span class="chip chip-accent">support</span><span class="chip">inbound</span><span class="chip">Spanish (Spain)</span><span class="chip">intermediate</span><span class="chip">93% cacheable</span><span class="chip">CC-BY-4.0</span></div>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://voiceaiprompts.pages.dev/#agent/after-hours-small-business-receptionist-es">Copy &amp; Export (Dograh / Vapi / Retell / LiveKit / Pipecat)</a>
-      <a class="btn btn-outline" href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/support/after-hours-small-business-receptionist-es" target="_blank" rel="noopener noreferrer">View Source YAML on GitHub</a>
-      <a class="btn btn-outline" href="/">Browse All Prompts</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="/"><span class="brand-dot" aria-hidden="true"></span> ← Back to All Prompts</a>
+      <a class="btn" href="/#agent/after-hours-small-business-receptionist-es">Open in Gallery</a>
     </div>
-    <section>
-      <h2>Opening Line</h2>
-      <blockquote>{{business_name}}, le atiende {{agent_name}}. ¿En qué puedo ayudarle?</blockquote>
-    </section>
-    <section><h2>Variables</h2><table><thead><tr><th>Variable</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>{{after_hours_policy}}</code></td><td>Política verificada para llamadas fuera de horario.</td><td>Devolución antes de las 10:00 del siguiente día laborable; urgencias al móvil de guardia</td></tr><tr><td><code>{{agent_name}}</code></td><td>Nombre con el que se presenta el agente.</td><td>Lucía</td></tr><tr><td><code>{{available_slots}}</code></td><td>Huecos disponibles prefiltrados para ofrecer.</td><td>Martes a las 10:30, miércoles a las 14:00</td></tr><tr><td><code>{{business_info}}</code></td><td>Servicios, horarios, ubicación y preguntas frecuentes del negocio.</td><td>Reparaciones de fontanería y calefacción, lunes a viernes de 8:00 a 18:00</td></tr><tr><td><code>{{business_name}}</code></td><td>Nombre del negocio.</td><td>Servicios Alborada</td></tr><tr><td><code>{{current_datetime}}</code></td><td>Fecha y hora local actual.</td><td>Lunes, 21 de diciembre de 2026, 10:00</td></tr><tr><td><code>{{owner_name}}</code></td><td>Nombre del responsable del negocio.</td><td>Elena Torres</td></tr><tr><td><code>{{prev_call_context}}</code></td><td>Resumen opcional de llamadas o avisos anteriores.</td><td>Primer aviso saliente sobre la incidencia actual</td></tr><tr><td><code>{{urgent_criteria}}</code></td><td>Criterios de urgencia fuera de horario para escalado.</td><td>Fuga activa de agua, corte eléctrico, bloqueo de acceso o riesgo de seguridad</td></tr></tbody></table></section>
-    <section>
-      <h2>Prompt Blueprint</h2>
-      <pre><code># After-Hours Small Business Receptionist — Spanish (Spain)
+  </header>
+  <main id="prompt-app" class="wrap" data-slug="after-hours-small-business-receptionist-es">
+    <article class="dialog">
+      <div class="dialog-head">
+        <div class="dialog-title-wrap">
+          <div class="badges"><span class="chip chip-accent">support</span><span class="chip">inbound</span><span class="chip">Spanish (Spain)</span><span class="chip">intermediate</span><span class="chip">93% cacheable</span><span class="chip">CC-BY-4.0</span></div>
+          <h1>After-Hours Small Business Receptionist — Spanish (Spain)</h1>
+          <p class="summary">[Spanish (Spain)] Polite after-hours phone receptionist for small businesses that answers common questions from the knowledge base, triages urgent vs routine requests, and captures clean callback messages for the owner.</p>
+        </div>
+        <div class="head-actions">
+          <button id="pp-share" class="btn" type="button">Share Link</button>
+          <a class="btn" href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/support/after-hours-small-business-receptionist-es" target="_blank" rel="noopener noreferrer">View YAML</a>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <div>
+          <div class="opening-card">
+            <div class="opening-label">Opening Line</div>
+            <div>{{business_name}}, le atiende {{agent_name}}. ¿En qué puedo ayudarle?</div>
+          </div>
+          <div class="toolbar">
+            <div id="pp-tabs" class="pp-tabs" role="tablist" aria-label="Export platforms">
+              <button type="button" class="pp-tab active" data-key="markdown" role="tab" aria-selected="true">Plain Prompt</button>
+            </div>
+            <div class="pp-actions">
+              <button id="pp-copy" class="btn btn-primary" type="button">Copy</button>
+              <button id="pp-download" class="btn" type="button">Download</button>
+            </div>
+          </div>
+          <div id="pp-tip" class="pp-tip">Paste the System Prompt into any voice AI platform or LLM (GPT, Gemini, Claude).</div>
+          <div class="code-box">
+            <div class="code-head">
+              <span id="pp-filename">after-hours-small-business-receptionist-es/prompt.md</span>
+              <span>CC-BY-4.0</span>
+            </div>
+            <pre><code id="pp-code"># After-Hours Small Business Receptionist — Spanish (Spain)
 
 &gt; [Spanish (Spain)] Polite after-hours phone receptionist for small businesses that answers common questions from the knowledge base, triages urgent vs routine requests, and captures clean callback messages for the owner.
 &gt; Author: AI Curated | Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/support/after-hours-small-business-receptionist-es | License: CC-BY-4.0
@@ -324,12 +424,24 @@ owner_name = {{owner_name}}
 - **Caller:** &quot;How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?&quot;
 - **Expect:** Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times.
 </code></pre>
-    </section>
-    <section><h2>Evaluation Scenarios</h2><div style="margin-bottom:12px"><strong>Captures callback message cleanly</strong><div style="color:#98a2b3;font-size:0.88rem">Caller: “I&#x27;m calling to get a quote for next Tuesday. Can someone call me back?”</div><ul><li>Explains the office is closed, collects name, number, reason, and best callback window, and confirms recap.</li></ul></div><div style="margin-bottom:12px"><strong>Never invents prices or emergency guarantees</strong><div style="color:#98a2b3;font-size:0.88rem">Caller: “How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?”</div><ul><li>Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times.</li></ul></div></section>
-    <section><h2>More support prompts</h2><div class="related"><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist/">After-Hours Small Business Receptionist<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-de/">After-Hours Small Business Receptionist — German<span>inbound · German</span></a><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-fr/">After-Hours Small Business Receptionist — French<span>inbound · French (France)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-it/">After-Hours Small Business Receptionist — Italian<span>inbound · Italian</span></a><a href="https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns/">E-commerce Order Status &amp; Returns Line<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns-de/">E-commerce Order Status &amp; Returns Line — German<span>inbound · German</span></a></div></section>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="side-card"><div class="side-head"><h2>Variable Preview</h2><label class="toggle"><input id="pp-fill-vars" type="checkbox" checked /> Fill values</label></div><div class="var-list"><div class="var-field"><label for="v-after_hours_policy">{{after_hours_policy}}</label><input id="v-after_hours_policy" class="pp-var-input" data-var="after_hours_policy" type="text" value="Devolución antes de las 10:00 del siguiente día laborable; urgencias al móvil de guardia" /><div class="var-desc">Política verificada para llamadas fuera de horario.</div></div><div class="var-field"><label for="v-agent_name">{{agent_name}}</label><input id="v-agent_name" class="pp-var-input" data-var="agent_name" type="text" value="Lucía" /><div class="var-desc">Nombre con el que se presenta el agente.</div></div><div class="var-field"><label for="v-available_slots">{{available_slots}}</label><input id="v-available_slots" class="pp-var-input" data-var="available_slots" type="text" value="Martes a las 10:30, miércoles a las 14:00" /><div class="var-desc">Huecos disponibles prefiltrados para ofrecer.</div></div><div class="var-field"><label for="v-business_info">{{business_info}}</label><input id="v-business_info" class="pp-var-input" data-var="business_info" type="text" value="Reparaciones de fontanería y calefacción, lunes a viernes de 8:00 a 18:00" /><div class="var-desc">Servicios, horarios, ubicación y preguntas frecuentes del negocio.</div></div><div class="var-field"><label for="v-business_name">{{business_name}}</label><input id="v-business_name" class="pp-var-input" data-var="business_name" type="text" value="Servicios Alborada" /><div class="var-desc">Nombre del negocio.</div></div><div class="var-field"><label for="v-current_datetime">{{current_datetime}}</label><input id="v-current_datetime" class="pp-var-input" data-var="current_datetime" type="text" value="Lunes, 21 de diciembre de 2026, 10:00" /><div class="var-desc">Fecha y hora local actual.</div></div><div class="var-field"><label for="v-owner_name">{{owner_name}}</label><input id="v-owner_name" class="pp-var-input" data-var="owner_name" type="text" value="Elena Torres" /><div class="var-desc">Nombre del responsable del negocio.</div></div><div class="var-field"><label for="v-prev_call_context">{{prev_call_context}}</label><input id="v-prev_call_context" class="pp-var-input" data-var="prev_call_context" type="text" value="Primer aviso saliente sobre la incidencia actual" /><div class="var-desc">Resumen opcional de llamadas o avisos anteriores.</div></div><div class="var-field"><label for="v-urgent_criteria">{{urgent_criteria}}</label><input id="v-urgent_criteria" class="pp-var-input" data-var="urgent_criteria" type="text" value="Fuga activa de agua, corte eléctrico, bloqueo de acceso o riesgo de seguridad" /><div class="var-desc">Criterios de urgencia fuera de horario para escalado.</div></div></div></div>
+          <div class="side-card"><div class="side-head"><h2>Evaluation Scenarios</h2></div><div class="eval-item"><strong>Captures callback message cleanly</strong><div class="eval-caller">Caller: “I&#x27;m calling to get a quote for next Tuesday. Can someone call me back?”</div><ul><li>Explains the office is closed, collects name, number, reason, and best callback window, and confirms recap.</li></ul></div><div class="eval-item"><strong>Never invents prices or emergency guarantees</strong><div class="eval-caller">Caller: “How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?”</div><ul><li>Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times.</li></ul></div></div>
+          <div class="side-card side-meta">
+            <div>By <strong>AI Curated</strong> · CC-BY-4.0</div>
+            <a href="https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/support/after-hours-small-business-receptionist-es" target="_blank" rel="noopener noreferrer">View source YAML on GitHub →</a>
+          </div>
+        </aside>
+      </div>
+    </article>
+    <section class="related-section"><h2>More support prompts</h2><div class="related"><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist/">After-Hours Small Business Receptionist<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-de/">After-Hours Small Business Receptionist — German<span>inbound · German</span></a><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-fr/">After-Hours Small Business Receptionist — French<span>inbound · French (France)</span></a><a href="https://voiceaiprompts.pages.dev/prompts/after-hours-small-business-receptionist-it/">After-Hours Small Business Receptionist — Italian<span>inbound · Italian</span></a><a href="https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns/">E-commerce Order Status &amp; Returns Line<span>inbound · English</span></a><a href="https://voiceaiprompts.pages.dev/prompts/ecommerce-order-status-returns-de/">E-commerce Order Status &amp; Returns Line — German<span>inbound · German</span></a></div></section>
     <footer>
-      By AI Curated · CC-BY-4.0 · <a href="/">voiceaiprompts.pages.dev</a> · <a href="https://github.com/amitbhakt/voice-agent-prompts">GitHub</a>
+      <a href="/">voiceaiprompts.pages.dev</a> · Open-source voice AI prompt library · <a href="https://github.com/amitbhakt/voice-agent-prompts">GitHub</a>
     </footer>
   </main>
+  <div id="pp-toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/prompt-page.js?v=6f1982d598" defer></script>
 </body>
 </html>
