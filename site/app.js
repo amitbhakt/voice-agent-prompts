@@ -406,7 +406,7 @@ function initTheme() {
   const saved = localStorage.getItem("vap-theme");
   const preferred = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   applyTheme(saved || preferred);
-  el("theme-toggle").addEventListener("click", () => {
+  el("theme-toggle")?.addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
   });
 }
@@ -929,25 +929,25 @@ function wireEvents() {
     searchInput.focus();
   });
 
-  el("direction-filter").addEventListener("change", (e) => {
+  el("direction-filter")?.addEventListener("change", (e) => {
     state.direction = e.target.value;
     state.page = 1;
     renderAgents();
   });
 
-  el("language-filter").addEventListener("change", (e) => {
+  el("language-filter")?.addEventListener("change", (e) => {
     state.language = e.target.value;
     state.page = 1;
     renderAgents();
   });
 
-  el("sort-filter").addEventListener("change", (e) => {
+  el("sort-filter")?.addEventListener("change", (e) => {
     state.sort = e.target.value;
     state.page = 1;
     renderAgents();
   });
 
-  el("reset-filters").addEventListener("click", () => {
+  el("reset-filters")?.addEventListener("click", () => {
     state.search = "";
     state.category = "all";
     state.direction = "all";
@@ -961,24 +961,24 @@ function wireEvents() {
     renderAgents();
   });
 
-  el("modal-close").addEventListener("click", closeModal);
-  el("modal-backdrop").addEventListener("click", (e) => {
+  el("modal-close")?.addEventListener("click", closeModal);
+  el("modal-backdrop")?.addEventListener("click", (e) => {
     if (e.target === el("modal-backdrop")) closeModal();
   });
 
-  el("fill-vars-toggle").addEventListener("change", (e) => {
+  el("fill-vars-toggle")?.addEventListener("change", (e) => {
     state.fillVars = e.target.checked;
     renderCode();
   });
 
-  el("copy-code-btn").addEventListener("click", () => {
+  el("copy-code-btn")?.addEventListener("click", () => {
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
     copyText(code, `Copied ${plat.label} (${plat.filename})`);
     if (state.activeAgent) recordDownload(state.activeAgent.id, "copy", plat.key);
   });
 
-  el("download-code-btn").addEventListener("click", () => {
+  el("download-code-btn")?.addEventListener("click", () => {
     if (!state.activeAgent) return;
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
@@ -986,7 +986,7 @@ function wireEvents() {
     recordDownload(state.activeAgent.id, "download", plat.key);
   });
 
-  el("copy-share-link").addEventListener("click", () => {
+  el("copy-share-link")?.addEventListener("click", () => {
     copyText(location.href, "Share link copied");
     if (state.activeAgent) trackEvent("share_click", { agentId: state.activeAgent.id });
   });
@@ -1006,32 +1006,32 @@ function wireEvents() {
     }
   });
 
-  el("open-guide-btn").addEventListener("click", openGuide);
+  el("open-guide-btn")?.addEventListener("click", openGuide);
   el("sub-open-guide")?.addEventListener("click", openGuide);
-  el("guide-close").addEventListener("click", closeGuide);
-  el("guide-backdrop").addEventListener("click", (e) => {
+  el("guide-close")?.addEventListener("click", closeGuide);
+  el("guide-backdrop")?.addEventListener("click", (e) => {
     if (e.target === el("guide-backdrop")) closeGuide();
   });
-  el("guide-copy-template").addEventListener("click", () => {
+  el("guide-copy-template")?.addEventListener("click", () => {
     copyText(el("guide-template").textContent, "Starter prompt template copied");
   });
 
-  el("open-submit-btn").addEventListener("click", openSubmitModal);
-  el("submit-modal-close").addEventListener("click", closeSubmitModal);
-  el("submit-modal-backdrop").addEventListener("click", (e) => {
+  el("open-submit-btn")?.addEventListener("click", openSubmitModal);
+  el("submit-modal-close")?.addEventListener("click", closeSubmitModal);
+  el("submit-modal-backdrop")?.addEventListener("click", (e) => {
     if (e.target === el("submit-modal-backdrop")) closeSubmitModal();
   });
-  el("sub-copy-btn").addEventListener("click", () => {
+  el("sub-copy-btn")?.addEventListener("click", () => {
     copyText(formatSubmissionBody(readSubmitForm()), "Formatted submission copied");
   });
-  el("sub-prompt").addEventListener("input", updateSubmitCacheEstimate);
-  el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
-  el("sub-email").addEventListener("input", updateContactValidationHint);
-  el("submit-form").addEventListener("submit", handlePromptSubmit);
-  el("sub-kind").addEventListener("change", updateSubmitKindUi);
-  el("sub-file-upload").addEventListener("click", () => el("sub-file-input").click());
-  el("sub-file-input").addEventListener("change", handleSubmitFile);
-  el("gh-signin-btn").addEventListener("click", () => {
+  el("sub-prompt")?.addEventListener("input", updateSubmitCacheEstimate);
+  el("sub-opening")?.addEventListener("input", updateSubmitCacheEstimate);
+  el("sub-email")?.addEventListener("input", updateContactValidationHint);
+  el("submit-form")?.addEventListener("submit", handlePromptSubmit);
+  el("sub-kind")?.addEventListener("change", updateSubmitKindUi);
+  el("sub-file-upload")?.addEventListener("click", () => el("sub-file-input").click());
+  el("sub-file-input")?.addEventListener("change", handleSubmitFile);
+  el("gh-signin-btn")?.addEventListener("click", () => {
     if (githubAuth.token) signOutGithub();
     else startGithubSignIn();
   });

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import sys
@@ -199,7 +200,29 @@ def build_site(site_dir: Path = SITE_DIR, dist_dir: Path = DIST_DIR, out_dir: Pa
         shutil.rmtree(out_dir)
     shutil.copytree(site_dir, out_dir)
     shutil.copytree(dist_dir, out_dir / "dist")
+    _version_assets(out_dir)
     return out_dir
+
+
+VERSIONED_ASSETS = ("app.js", "styles.css")
+
+
+def _version_assets(out_dir: Path) -> None:
+    """Add ?v=<content hash> to script/style links in index.html.
+
+    Browsers cache index.html and app.js separately; without this, a cached
+    old page can load a new script (or the reverse) and break after a deploy.
+    """
+    index = out_dir / "index.html"
+    html = index.read_text(encoding="utf-8")
+    for name in VERSIONED_ASSETS:
+        asset = out_dir / name
+        if not asset.exists():
+            continue
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:10]
+        for attr in ("src", "href"):
+            html = html.replace(f'{attr}="{name}"', f'{attr}="{name}?v={digest}"')
+    index.write_text(html, encoding="utf-8")
 
 
 def main() -> int:

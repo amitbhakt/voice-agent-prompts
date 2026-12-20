@@ -127,3 +127,14 @@ def test_build_site_bundles_gallery_and_catalog(tmp_path: Path):
         assert 0 <= cm["cacheable_pct"] <= 100
         assert cm["static_tokens"] > 0
         assert cm["total_tokens"] == cm["static_tokens"] + cm["dynamic_tokens"]
+
+
+def test_build_site_versions_script_and_style_links(tmp_path):
+    import re
+
+    from tools.build import build_site
+
+    out = build_site(out_dir=tmp_path / "_site")
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'src="app\.js\?v=[0-9a-f]{10}"', html)
+    assert re.search(r'href="styles\.css\?v=[0-9a-f]{10}"', html)
