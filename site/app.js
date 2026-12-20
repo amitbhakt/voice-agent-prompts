@@ -1182,7 +1182,10 @@ function wireEvents() {
   });
 
   el("copy-share-link")?.addEventListener("click", () => {
-    copyText(location.href, "Share link copied");
+    const shareUrl = state.activeAgent
+      ? `${location.origin}/prompts/${encodeURIComponent(state.activeAgent.id)}/`
+      : location.href;
+    copyText(shareUrl, "Share link copied");
     if (state.activeAgent) trackEvent("share_click", { agentId: state.activeAgent.id });
   });
 
