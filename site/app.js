@@ -1037,9 +1037,7 @@ function wireEvents() {
   });
   window.addEventListener("message", handleGithubAuthMessage);
   initLanguageMultiSelect();
-  el("github-star-btn")?.addEventListener("click", () => {
-    trackEvent("share_click", { meta: { target: "github_star" } });
-  });
+  el("github-star-btn")?.addEventListener("click", handleStarClick);
 }
 
 function renderLangSummary() {
@@ -1156,25 +1154,114 @@ function initLanguageMultiSelect() {
   });
 }
 
-async function loadStarCount() {
+// --- GitHub stars: exact count, and starring with the visitor's own sign-in ---
+const REPO_API = "https://api.github.com/repos/amitbhakt/voice-agent-prompts";
+const STAR_API = "https://api.github.com/user/starred/amitbhakt/voice-agent-prompts";
+const STAR_CACHE_KEY = "vap-stars-v2";
+const STAR_CACHE_MS = 60 * 1000;
+// starred: true/false once known for the signed-in user, null when unknown.
+// linkOnly: starring from the page failed, so the button just opens GitHub.
+const starState = { count: null, starred: null, busy: false, linkOnly: false };
+
+function githubHeaders() {
+  const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (githubAuth.token) headers.Authorization = `Bearer ${githubAuth.token}`;
+  return headers;
+}
+
+function renderStar() {
   const badge = el("star-count");
-  if (!badge) return;
+  const label = el("star-label");
+  const btn = el("github-star-btn");
+  if (badge && starState.count !== null) {
+    badge.textContent = starState.count.toLocaleString();
+    badge.classList.remove("hidden");
+  }
+  if (label) label.textContent = starState.starred ? "★ Starred" : "★ Star";
+  if (btn) {
+    btn.title = starState.starred
+      ? "You starred amitbhakt/voice-agent-prompts. Click to unstar."
+      : "Star amitbhakt/voice-agent-prompts on GitHub";
+  }
+}
+
+async function loadStarCount({ fresh = false } = {}) {
   try {
-    const cached = sessionStorage.getItem("vap-stars");
-    if (cached !== null) {
-      badge.textContent = cached;
-      badge.classList.remove("hidden");
+    const cached = JSON.parse(sessionStorage.getItem(STAR_CACHE_KEY) || "null");
+    if (!fresh && cached && Date.now() - cached.at < STAR_CACHE_MS) {
+      starState.count = cached.count;
+      renderStar();
       return;
     }
-    const res = await fetch("https://api.github.com/repos/amitbhakt/voice-agent-prompts");
+    const res = await fetch(REPO_API, { headers: githubHeaders(), cache: "no-store" });
     if (!res.ok) return;
     const data = await res.json();
-    const count = String(data.stargazers_count ?? 0);
-    sessionStorage.setItem("vap-stars", count);
-    badge.textContent = count;
-    badge.classList.remove("hidden");
+    if (typeof data.stargazers_count !== "number") return;
+    starState.count = data.stargazers_count;
+    sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ count: starState.count, at: Date.now() }));
+    renderStar();
   } catch {
     // Non-critical decoration.
+  }
+}
+
+async function refreshStarredState() {
+  if (!githubAuth.token) return;
+  try {
+    const res = await fetch(STAR_API, { headers: githubHeaders(), cache: "no-store" });
+    if (res.status === 204) starState.starred = true;
+    else if (res.status === 404) starState.starred = false;
+    renderStar();
+  } catch {
+    // Leave the state unknown.
+  }
+}
+
+function handleStarClick(e) {
+  trackEvent("share_click", { meta: { target: "github_star" } });
+  if (starState.linkOnly || !STATS_API_URL) return; // plain link to the repo
+  e.preventDefault();
+  if (!githubAuth.token) {
+    githubAuth.afterSignIn = "star";
+    startGithubSignIn();
+    if (!githubAuth.popup) {
+      githubAuth.afterSignIn = "";
+      window.open(el("github-star-btn").href, "_blank", "noopener,noreferrer");
+    }
+    return;
+  }
+  toggleStar();
+}
+
+async function toggleStar() {
+  if (starState.busy) return;
+  starState.busy = true;
+  const wasKnown = starState.starred !== null;
+  const star = !starState.starred;
+  try {
+    const res = await fetch(STAR_API, { method: star ? "PUT" : "DELETE", headers: githubHeaders() });
+    if (res.status === 204) {
+      starState.starred = star;
+      if (wasKnown && starState.count !== null) starState.count = Math.max(0, starState.count + (star ? 1 : -1));
+      sessionStorage.removeItem(STAR_CACHE_KEY);
+      renderStar();
+      if (!wasKnown) loadStarCount({ fresh: true });
+      showToast(star ? "Thanks for the star! ★" : "Star removed");
+      return;
+    }
+    if (res.status === 401) {
+      signOutGithub();
+      showToast("Your GitHub sign-in expired. Click Star to sign in again.");
+      return;
+    }
+    // Usually the GitHub App lacks the Starring permission.
+    starState.linkOnly = true;
+    renderStar();
+    showToast("Couldn't star from here. Click Star again to open GitHub.");
+  } catch {
+    showToast("Couldn't reach GitHub. Try again.");
+  } finally {
+    starState.busy = false;
   }
 }
 
@@ -1509,7 +1596,7 @@ async function handleSubmitFile(e) {
 
 // --- GitHub sign-in + on-page submission (via the stats worker) ---
 // The token lives only in memory: it is gone on reload and never stored.
-const githubAuth = { token: "", login: "", popup: null };
+const githubAuth = { token: "", login: "", popup: null, afterSignIn: "" };
 
 function startGithubSignIn() {
   if (!STATS_API_URL) return;
@@ -1535,7 +1622,14 @@ function handleGithubAuthMessage(event) {
   githubAuth.login = String(msg.login || "");
   prefillFromGithub(String(msg.name || ""));
   renderGithubAuth();
-  showToast(`Signed in as @${githubAuth.login}`);
+  const action = githubAuth.afterSignIn;
+  githubAuth.afterSignIn = "";
+  refreshStarredState().then(() => {
+    if (action !== "star") return;
+    if (starState.starred) showToast(`You've already starred this repo, @${githubAuth.login}. Thanks!`);
+    else toggleStar();
+  });
+  if (action !== "star") showToast(`Signed in as @${githubAuth.login}`);
 }
 
 /** Fill name and contact from the GitHub profile, without overwriting what the user typed. */
@@ -1552,7 +1646,9 @@ function prefillFromGithub(name) {
 function signOutGithub() {
   githubAuth.token = "";
   githubAuth.login = "";
+  starState.starred = null;
   renderGithubAuth();
+  renderStar();
 }
 
 function renderGithubAuth() {
