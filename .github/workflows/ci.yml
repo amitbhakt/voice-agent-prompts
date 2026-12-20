@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by the submissions workflow on the PRs it opens, since GitHub
+  # doesn't run pull_request workflows for PRs created by the workflow bot.
+  workflow_dispatch:
 
 jobs:
   validate-and-build:
