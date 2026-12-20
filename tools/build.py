@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,6 +27,8 @@ SITE_OUT_DIR = REPO_ROOT / "_site"
 BUILDING_BLOCKS_DIR = REPO_ROOT / "building-blocks"
 CATALOG_START = "<!-- CATALOG:START -->"
 CATALOG_END = "<!-- CATALOG:END -->"
+README_CATALOG_LIMIT = 10
+CATALOG_MD_PATH = REPO_ROOT / "CATALOG.md"
 
 
 def _load_building_blocks(blocks_dir: Path = BUILDING_BLOCKS_DIR) -> list[dict]:
@@ -84,13 +87,44 @@ def compile_agent(agent: LoadedAgent, out_root: Path = DIST_DIR) -> dict[str, Pa
     return written
 
 
+def _agent_added_timestamps() -> dict[str, int]:
+    """Return unix timestamp when each agent was first added in git (single fast call)."""
+    try:
+        out = subprocess.check_output(
+            ["git", "log", "--diff-filter=A", "--name-only", "--format=COMMIT:%ct", "--", "agents"],
+            cwd=REPO_ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+
+    timestamps: dict[str, int] = {}
+    current_ts = 0
+    for line in out.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("COMMIT:"):
+            try:
+                current_ts = int(line.split(":", 1)[1])
+            except ValueError:
+                current_ts = 0
+        elif line.endswith("/agent.yaml"):
+            parts = line.split("/")
+            if len(parts) >= 3:
+                # git log walks newest -> oldest, so keep the earliest (last seen) add timestamp
+                timestamps[parts[2]] = current_ts
+    return timestamps
+
+
 def _render_catalog_table(agents: list[LoadedAgent]) -> str:
     header = [
         "| Agent | Category | Direction | Languages | Exports |",
         "|---|---|---|---|---|",
     ]
     rows = []
-    for agent in sorted(agents, key=lambda a: (a.category, a.id)):
+    for agent in agents:
         rel = agent.path.relative_to(REPO_ROOT).as_posix()
         langs = ", ".join(agent.languages)
         exports = (
@@ -107,6 +141,22 @@ def _render_catalog_table(agents: list[LoadedAgent]) -> str:
     return "\n".join(header + rows)
 
 
+def write_full_catalog(agents: list[LoadedAgent], catalog_path: Path | None = None) -> None:
+    """Write the complete catalog of all prompts into CATALOG.md."""
+    catalog_path = catalog_path or CATALOG_MD_PATH
+    sorted_agents = sorted(agents, key=lambda a: (a.category, a.id))
+    table = _render_catalog_table(sorted_agents)
+    content = (
+        "# Full Voice AI Prompt Catalog\n\n"
+        f"**{len(sorted_agents)} open-source prompts** across all categories. "
+        "Works with Dograh, Vapi, Retell AI, LiveKit, and Pipecat.\n\n"
+        "[← Back to README](README.md) · "
+        "[Browse Web Gallery →](https://voiceaiprompts.pages.dev/)\n\n"
+        f"{table}\n"
+    )
+    catalog_path.write_text(content, encoding="utf-8")
+
+
 def update_readme_catalog(agents: list[LoadedAgent], readme_path: Path | None = None) -> None:
     readme_path = readme_path or (REPO_ROOT / "README.md")
     if not readme_path.is_file():
@@ -116,7 +166,14 @@ def update_readme_catalog(agents: list[LoadedAgent], readme_path: Path | None = 
         return
     before, rest = content.split(CATALOG_START, 1)
     _, after = rest.split(CATALOG_END, 1)
-    table = _render_catalog_table(agents)
+    ts_map = _agent_added_timestamps()
+    latest = sorted(agents, key=lambda a: (-ts_map.get(a.id, 0), a.category, a.id))[:README_CATALOG_LIMIT]
+    table = _render_catalog_table(latest)
+    if len(agents) > README_CATALOG_LIMIT:
+        table += (
+            f"\n\nShowing latest **{len(latest)}** of **{len(agents)}** prompts · "
+            f"**[See all {len(agents)} prompts →](CATALOG.md)**"
+        )
     readme_path.write_text(
         f"{before}{CATALOG_START}\n{table}\n{CATALOG_END}{after}", encoding="utf-8"
     )
@@ -189,6 +246,7 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
         encoding="utf-8",
     )
     if agents_dir == AGENTS_DIR and out_root == DIST_DIR:
+        write_full_catalog(agents)
         update_readme_catalog(agents)
     return agents
 
