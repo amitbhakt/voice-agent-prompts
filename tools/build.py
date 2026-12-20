@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -299,6 +300,8 @@ def build_site(site_dir: Path = SITE_DIR, dist_dir: Path = DIST_DIR, out_dir: Pa
     shutil.copytree(site_dir, out_dir)
     shutil.copytree(dist_dir, out_dir / "dist")
     _version_assets(out_dir)
+    if site_dir.resolve() == SITE_DIR.resolve():
+        _version_assets(site_dir)
     return out_dir
 
 
@@ -306,10 +309,11 @@ VERSIONED_ASSETS = ("app.js", "styles.css")
 
 
 def _version_assets(out_dir: Path) -> None:
-    """Add ?v=<content hash> to script/style links in index.html.
+    """Add or update ?v=<content hash> on script/style links in index.html.
 
-    Browsers cache index.html and app.js separately; without this, a cached
-    old page can load a new script (or the reverse) and break after a deploy.
+    Browsers cache index.html and app.js/styles.css separately; without this,
+    a cached old stylesheet/script can pair with a new HTML document and break
+    after a deploy (especially on hosts that copy site/ directly).
     """
     index = out_dir / "index.html"
     html = index.read_text(encoding="utf-8")
@@ -318,8 +322,12 @@ def _version_assets(out_dir: Path) -> None:
         if not asset.exists():
             continue
         digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:10]
-        for attr in ("src", "href"):
-            html = html.replace(f'{attr}="{name}"', f'{attr}="{name}?v={digest}"')
+        escaped = re.escape(name)
+        html = re.sub(
+            rf'((?:src|href)="{escaped})(?:\?v=[0-9a-f]+)?"',
+            rf'\1?v={digest}"',
+            html,
+        )
     index.write_text(html, encoding="utf-8")
 
 

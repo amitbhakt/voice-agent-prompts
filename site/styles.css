@@ -539,9 +539,12 @@ select:focus {
 @media (max-width: 640px) {
   .select-row {
     width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .dd {
     flex: 1 1 auto;
+    min-width: 0;
   }
   .dd-trigger {
     width: 100%;
@@ -549,6 +552,11 @@ select:focus {
   }
   .dd-menu {
     min-width: 100%;
+    max-width: calc(100vw - 32px);
+  }
+  .dd[data-dd="language"] .dd-menu {
+    left: auto;
+    right: 0;
   }
 }
 
