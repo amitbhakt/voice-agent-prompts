@@ -1465,7 +1465,8 @@ function scanSubmissionClient(data) {
   if (/\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=/i.test(shapeText)) {
     blockers.push("Inline event handlers (e.g. onerror=) are not allowed.");
   }
-  if (/\b(?:javascript|vbscript|data)\s*:/i.test(shapeText)) {
+  // Real URL schemes only, so prose like "sensitive data: ..." passes.
+  if (/\b(?:java|vb)script\s*:(?!\s)|\bdata\s*:\s*(?:[a-z]+\/[\w.+-]+|,)/i.test(shapeText)) {
     blockers.push("Dangerous URL schemes (javascript:, vbscript:, data:) are not allowed.");
   }
   if (

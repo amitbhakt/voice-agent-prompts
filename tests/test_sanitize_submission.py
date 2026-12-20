@@ -340,3 +340,20 @@ def test_livekit_code_is_parsed_not_run(tmp_path: Path):
 def test_livekit_code_in_python_fence_from_website():
     fields = _livekit_fields(f"```python\n{LIVEKIT_SINGLE.strip()}\n```")
     assert scan_fields(fields).ok
+
+
+def test_url_scheme_check_blocks_links_not_prose():
+    for prose in [
+        "Never ask for sensitive data: no ID numbers.",
+        "Patient data: name and age only.",
+        "JavaScript: not relevant to callers.",
+    ]:
+        assert scan_fields(_clean_fields(prompt=prose)).ok, prose
+    for evil in [
+        "[click](javascript:alert(1))",
+        "vbscript:msgbox(1)",
+        "see data:text/html;base64,PHNjcmlwdD4=",
+        "img data:image/png;base64,AAAA",
+        "x data:,hello",
+    ]:
+        assert not scan_fields(_clean_fields(prompt=evil)).ok, evil

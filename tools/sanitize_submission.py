@@ -46,7 +46,11 @@ HTML_TAG_RE = re.compile(
 )
 ANY_HTML_RE = re.compile(r"<\s*/?\s*[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>")
 EVENT_HANDLER_RE = re.compile(r"\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=", re.IGNORECASE)
-DANGEROUS_SCHEME_RE = re.compile(r"\b(?:javascript|vbscript|data)\s*:", re.IGNORECASE)
+# Real URL schemes only: "javascript:alert(1)", "data:text/html,...". Plain prose
+# like "sensitive data: no IDs" or "JavaScript: the language" is fine.
+DANGEROUS_SCHEME_RE = re.compile(
+    r"\b(?:java|vb)script\s*:(?!\s)|\bdata\s*:\s*(?:[a-z]+/[\w.+-]+|,)", re.IGNORECASE
+)
 CONTROL_BIDI_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 REPEAT_FLOOD_RE = re.compile(r"(.)\1{" + str(MAX_REPEAT_RUN) + r",}")
 SECRET_PATTERNS = [
