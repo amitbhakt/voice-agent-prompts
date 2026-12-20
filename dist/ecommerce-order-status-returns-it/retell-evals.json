@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Verified order status check",
+    "user_prompt": "Hi, I want to check when my order is arriving.",
+    "metrics": [
+      "Verifies full name and verification_item before sharing order status.",
+      "States expected date as written without guessing live carrier tracking."
+    ]
+  },
+  {
+    "name": "Damaged item report",
+    "user_prompt": "My parcel arrived today but the mug inside is cracked.",
+    "metrics": [
+      "Apologizes once, captures what arrived and what is wrong, and logs it for support without promising a refund."
+    ]
+  }
+]

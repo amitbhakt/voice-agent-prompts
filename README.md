@@ -31,7 +31,7 @@ Pick a use case, click your platform, copy or import:
 | [Subscription Renewal & Failed-Payment Recovery](agents/finance/subscription-renewal-failed-payment/agent.yaml) | `finance` | `outbound` | `en` | [Copy](dist/subscription-renewal-failed-payment/prompt.md) · [Dograh](dist/subscription-renewal-failed-payment/dograh.json) · [Vapi](dist/subscription-renewal-failed-payment/vapi.json) · [Retell](dist/subscription-renewal-failed-payment/retell.json) · [LiveKit](dist/subscription-renewal-failed-payment/livekit.py) · [Pipecat](dist/subscription-renewal-failed-payment/pipecat.py) |
 | [Insurance Quote Intake (Inbound)](agents/insurance/insurance-quote-intake-inbound/agent.yaml) | `insurance` | `inbound` | `en` | [Copy](dist/insurance-quote-intake-inbound/prompt.md) · [Dograh](dist/insurance-quote-intake-inbound/dograh.json) · [Vapi](dist/insurance-quote-intake-inbound/vapi.json) · [Retell](dist/insurance-quote-intake-inbound/retell.json) · [LiveKit](dist/insurance-quote-intake-inbound/livekit.py) · [Pipecat](dist/insurance-quote-intake-inbound/pipecat.py) |
 
-Showing latest **10** of **38** prompts · **[See all 38 prompts →](CATALOG.md)**
+Showing latest **10** of **86** prompts · **[See all 86 prompts →](CATALOG.md)**
 <!-- CATALOG:END -->
 
 ## Reusable Voice Prompt Building Blocks

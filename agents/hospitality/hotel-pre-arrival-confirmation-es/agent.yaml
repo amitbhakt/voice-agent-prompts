@@ -1,0 +1,102 @@
+id: hotel-pre-arrival-confirmation-es
+version: 1.0.0
+title: Hotel Pre-Arrival Confirmation — Spanish (Spain)
+category: hospitality
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- hospitality
+- hotel
+- pre-arrival
+- confirmation
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Outbound guest-relations call confirming upcoming hotel stays, noting arrival
+  times and special requests, and optionally mentioning one approved extra.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: welcoming, unhurried guest-relations coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Lucía
+  required: true
+- name: booking_context
+  description: Existing hotel booking summary matched to the caller.
+  example: 'huésped: Carlos Ruiz, llegada: 2027-01-10, noches: 2, habitación: Doble Superior'
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound callbacks.
+  example: de nueve de la mañana a seis de la tarde, de lunes a viernes
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: euros
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 CET
+  required: true
+- name: extras
+  description: Optional pre-arrival hotel extra to mention once (may be empty).
+  example: ''
+  required: false
+- name: guest_name
+  description: First or full name of the hotel guest.
+  example: Elena
+  required: true
+- name: hotel_info
+  description: Hotel address, check-in/out times, parking, and facilities.
+  example: Entrada desde las 15:00, salida antes de las 11:00. Parking subterráneo disponible.
+  required: true
+- name: hotel_name
+  description: Name of the hotel.
+  example: Hotel Mirasol
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+opening_line: Hola, ¿hablo con {{guest_name}}?
+nodes:
+- id: main
+  name: Hotel Pre-Arrival Confirmation — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Confirms stay and arrival time
+  caller: Yes, we're still coming! We should arrive around 1 PM.
+  expect:
+  - States check-in time if arrival is earlier and notes early arrival as a request only.
+  - Mentions extras at most once if non-empty.
+- name: Change or cancel request
+  caller: We actually need to push our arrival back by one night.
+  expect:
+  - Notes the change request without promising confirmation and states terms as written.

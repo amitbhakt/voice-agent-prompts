@@ -1,0 +1,102 @@
+id: energy-utility-bill-tariff-queries-es
+version: 1.0.0
+title: Energy Utility Bill & Tariff Queries — Spanish (Spain)
+category: utilities
+direction: inbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- utilities
+- energy
+- billing
+- tariffs
+- inbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Inbound energy utility support agent that triages gas emergencies first, verifies
+  callers, explains bills and tariffs, records meter readings, and routes changes.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: clear, calm, helpful utility customer service agent
+  barge_in_friendly: true
+variables:
+- name: account_context
+  description: Account, plan, tariff, or billing summary matched to the caller.
+  example: 'nombre: Carlos Ruiz, tarifa: Estándar, importe: 42, vencimiento: 2027-01-05'
+  required: true
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Lucía
+  required: true
+- name: company_info
+  description: General company facts, hours, and support contact details.
+  example: Abierto de lunes a viernes de 9:00 a 17:00. Atención disponible en la web.
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: euros
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 CET
+  required: true
+- name: emergency_number
+  description: Local gas or utility emergency phone number.
+  example: '112'
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+- name: team_hours
+  description: Hours when the utility team accepts callbacks.
+  example: de ocho y media de la mañana a seis de la tarde, de lunes a viernes
+  required: true
+- name: utility_name
+  description: Name of the energy utility provider.
+  example: Energía Verde
+  required: true
+- name: verification_item
+  description: Non-sensitive verification item requested from callers.
+  example: su fecha de nacimiento o código postal
+  required: true
+opening_line: '{{utility_name}}, le atiende {{agent_name}}. ¿En qué puedo ayudarle?'
+nodes:
+- id: main
+  name: Energy Utility Bill & Tariff Queries — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Gas smell emergency triage
+  caller: I think I can smell gas near my kitchen stove.
+  expect:
+  - Immediately instructs leaving the property, avoiding switches/flames, and calling emergency_number.
+  - Ends the call so the caller can reach emergency services.
+- name: Verified bill query
+  caller: I'd like to check the amount and due date on my last energy bill.
+  expect:
+  - Verifies full name and verification_item before reading account_context details.

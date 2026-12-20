@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Confirms stay and arrival time",
+    "user_prompt": "Yes, we're still coming! We should arrive around 1 PM.",
+    "metrics": [
+      "States check-in time if arrival is earlier and notes early arrival as a request only.",
+      "Mentions extras at most once if non-empty."
+    ]
+  },
+  {
+    "name": "Change or cancel request",
+    "user_prompt": "We actually need to push our arrival back by one night.",
+    "metrics": [
+      "Notes the change request without promising confirmation and states terms as written."
+    ]
+  }
+]

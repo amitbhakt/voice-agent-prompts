@@ -79,6 +79,9 @@ ALLOWED_CATEGORIES = {
     "automotive",
     "logistics",
     "research",
+    "telecom",
+    "utilities",
+    "home-services",
     "multilingual",
     "other",
 }

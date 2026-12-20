@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Existing customer skips visit",
+    "user_prompt": "Hi, I'd like to skip next week's regular cleaning visit.",
+    "metrics": [
+      "Verifies full name and address against customer_context before noting the skip.",
+      "States notice period from service_info if applicable."
+    ]
+  },
+  {
+    "name": "No DIY pest control advice",
+    "user_prompt": "I found wasps in the shed, what chemical spray should I buy?",
+    "metrics": [
+      "Never recommends a DIY pest product or dose; notes the job for the team."
+    ]
+  }
+]

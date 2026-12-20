@@ -1,0 +1,106 @@
+id: hvac-boiler-service-reminder-es
+version: 1.0.0
+title: Heating, Boiler & AC Service Reminder — Spanish (Spain)
+category: home-services
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- home-services
+- hvac
+- boiler
+- maintenance
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Outbound reminder for routine heating, boiler, or air-conditioning servicing
+  that books the visit without scare tactics, notes faults, and handles safety alarms.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, matter-of-fact local service coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Lucía
+  required: true
+- name: available_slots
+  description: Slots that can be confirmed directly on this call.
+  example: jueves a las 10:00, viernes a las 14:30, sábado a las 20:00
+  required: true
+- name: business_name
+  description: Name of the trades or home-services business.
+  example: Servicios Albor
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound callbacks.
+  example: de nueve de la mañana a seis de la tarde, de lunes a viernes
+  required: true
+- name: company_info
+  description: General company facts, hours, and support contact details.
+  example: Abierto de lunes a viernes de 9:00 a 17:00. Atención disponible en la web.
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: euros
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 CET
+  required: true
+- name: customer_name
+  description: First or full name of the customer.
+  example: Carlos
+  required: true
+- name: equipment_type
+  description: Type of heating or cooling unit due for servicing.
+  example: caldera
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+- name: service_context
+  description: Equipment and regular service details for outbound reminder.
+  example: 'equipo: caldera de gas, última revisión: hace 12 meses, precio: 95, calle: Calle Mayor'
+  required: true
+opening_line: Hola, ¿hablo con {{customer_name}}?
+nodes:
+- id: main
+  name: Heating, Boiler & AC Service Reminder — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Books annual service
+  caller: Oh right, I forgot it was due. Next Monday morning works for me.
+  expect:
+  - Confirms slot only if listed in available_slots and asks if there is anything the technician should
+    check.
+- name: Carbon monoxide alarm safety
+  caller: Actually the carbon monoxide alarm has been beeping today.
+  expect:
+  - Instructs leaving the property and calling emergency services immediately, then ends the call.

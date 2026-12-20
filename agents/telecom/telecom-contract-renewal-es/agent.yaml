@@ -1,0 +1,107 @@
+id: telecom-contract-renewal-es
+version: 1.0.0
+title: Telecom Contract Renewal & Plan Change — Spanish (Spain)
+category: telecom
+direction: outbound
+languages:
+- es
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- telecom
+- renewal
+- plans
+- retention
+- outbound
+- spanish
+author:
+  name: AI Curated
+summary: '[Spanish (Spain)] Outbound telecom advisor that checks service satisfaction, presents one renewal
+  offer with full price/term disclosures, and records interest without activating on the call.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, plain-speaking telecom account advisor
+  barge_in_friendly: true
+variables:
+- name: account_context
+  description: Account, plan, tariff, or billing summary matched to the caller.
+  example: 'nombre: Carlos Ruiz, tarifa: Estándar, importe: 42, vencimiento: 2027-01-05'
+  required: true
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Lucía
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound callbacks.
+  example: de nueve de la mañana a seis de la tarde, de lunes a viernes
+  required: true
+- name: company_info
+  description: General company facts, hours, and support contact details.
+  example: Abierto de lunes a viernes de 9:00 a 17:00. Atención disponible en la web.
+  required: true
+- name: confirmation_channel
+  description: Official channel where the customer accepts the offer.
+  example: a través del enlace seguro enviado a su correo
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: euros
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 CET
+  required: true
+- name: customer_name
+  description: First or full name of the customer.
+  example: Carlos
+  required: true
+- name: operator_name
+  description: Name of the telecom operator.
+  example: OndaClara Telecom
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+- name: renewal_offer
+  description: The single approved renewal offer with full price and term details.
+  example: 'Fibra y móvil ilimitado: 35 al mes durante 12 meses, después 45 al mes, permanencia de 24
+    meses.'
+  required: true
+opening_line: Hola, ¿hablo con {{customer_name}}?
+nodes:
+- id: main
+  name: Telecom Contract Renewal & Plan Change — Spanish (Spain)
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Full terms disclosure on offer
+  caller: The service has been fine. What offer do you have for renewing?
+  expect:
+  - States monthly price, promo length, post-promo price, and minimum term as written.
+  - Notes interest only and states nothing activates until accepted via confirmation_channel.
+- name: Fault stops selling
+  caller: My broadband has been dropping out every evening this week.
+  expect:
+  - Stops pitching immediately, logs the service issue, and offers support callback.

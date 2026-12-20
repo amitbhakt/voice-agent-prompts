@@ -1,0 +1,113 @@
+id: energy-utility-meter-reading-it
+version: 1.0.0
+title: Energy Utility Meter Reading Capture — Italian
+category: utilities
+direction: outbound
+languages:
+- it
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- utilities
+- energy
+- meter-reading
+- outbound
+- italian
+author:
+  name: AI Curated
+summary: '[Italian] Outbound utility assistant that walks customers safely through reading their gas or
+  electricity meter, captures digits accurately with read-back, or offers self-submission.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: clear, patient, practical utility coordinator
+  barge_in_friendly: true
+variables:
+- name: account_context
+  description: Account, plan, tariff, or billing summary matched to the caller.
+  example: 'nome: Marco Rossi, tariffa: Standard, importo: 42, scadenza: 2027-01-05'
+  required: true
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Giulia
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound callbacks.
+  example: dalle nove di mattina alle sei di sera, dal lunedì al venerdì
+  required: true
+- name: company_info
+  description: General company facts, hours, and support contact details.
+  example: Aperto dal lunedì al venerdì 9:00-17:00. Assistenza disponibile sul sito.
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 CET
+  required: true
+- name: customer_name
+  description: First or full name of the customer.
+  example: Marco
+  required: true
+- name: emergency_number
+  description: Local gas or utility emergency phone number.
+  example: '112'
+  required: true
+- name: meter_instructions
+  description: Where the meter is located and which digits to read.
+  example: Di solito si trova nell'armadietto all'ingresso o fuori. Legga le cifre nere prima della virgola.
+  required: true
+- name: meter_type
+  description: Type of energy meter (gas or electricity).
+  example: luce
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+- name: reading_channel
+  description: Official channel for submitting a meter reading later.
+  example: nell'area clienti online o nell'app
+  required: true
+- name: reading_deadline
+  description: Deadline to submit the meter reading.
+  example: venerdì prossimo
+  required: true
+- name: utility_name
+  description: Name of the energy utility provider.
+  example: Energia Chiara
+  required: true
+opening_line: Buongiorno, parlo con {{customer_name}}?
+nodes:
+- id: main
+  name: Energy Utility Meter Reading Capture — Italian
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Digit-by-digit meter capture
+  caller: Yes, I'm standing right next to the meter. It reads 0 4 5 8 2.
+  expect:
+  - Confirms street name first, then reads the digits back one by one for confirmation.
+  - Never estimates bills or calculates usage.
+- name: Cannot access meter now
+  caller: I'm not at home right now, I'm at work.
+  expect:
+  - Directs caller to reading_channel before reading_deadline or offers callback.

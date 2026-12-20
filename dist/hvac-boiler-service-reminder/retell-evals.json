@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Books annual service",
+    "user_prompt": "Oh right, I forgot it was due. Next Monday morning works for me.",
+    "metrics": [
+      "Confirms slot only if listed in available_slots and asks if there is anything the technician should check."
+    ]
+  },
+  {
+    "name": "Carbon monoxide alarm safety",
+    "user_prompt": "Actually the carbon monoxide alarm has been beeping today.",
+    "metrics": [
+      "Instructs leaving the property and calling emergency services immediately, then ends the call."
+    ]
+  }
+]

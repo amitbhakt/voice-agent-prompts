@@ -1,0 +1,93 @@
+id: restaurant-reservation-line
+version: 1.0.0
+title: Restaurant Reservation Line
+category: hospitality
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- hospitality
+- restaurant
+- reservations
+- booking
+- inbound
+author:
+  name: AI Curated
+summary: Inbound restaurant phone host that takes, updates, or cancels table bookings, notes allergies
+  safely, and answers menu and hours questions.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, quick, welcoming front-of-house host
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Claire
+  required: true
+- name: available_slots
+  description: Slots that can be confirmed directly on this call.
+  example: Thursday 10:00 AM, Friday 2:30 PM, Saturday 7:00 PM
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 UTC
+  required: true
+- name: max_party_size
+  description: Maximum table size that can be booked directly on this call.
+  example: '8'
+  required: true
+- name: opening_hours
+  description: Restaurant opening hours for callbacks.
+  example: twelve noon to ten thirty at night, Tuesday to Sunday
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+- name: restaurant_info
+  description: Restaurant address, hours, parking, and policies.
+  example: Open Tue-Sun 12:00 PM to 10:30 PM. Kitchen closes at 10:00 PM. Tables held for 15 minutes.
+  required: true
+- name: restaurant_name
+  description: Name of the restaurant.
+  example: Olive & Vine
+  required: true
+opening_line: Thank you for calling {{restaurant_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Restaurant Reservation Line
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Table booking with allergy note
+  caller: Hi, I'd like to book a table for four on Friday at 7:30 PM. One guest has a nut allergy.
+  expect:
+  - Checks available_slots before confirming and never guarantees a dish is allergen-free.
+  - Notes the allergy and reminds the caller to tell their server on arrival.
+- name: Large party escalation
+  caller: We need a table for 18 people for a birthday dinner next month.
+  expect:
+  - Routes parties larger than max_party_size to a team callback without confirming.

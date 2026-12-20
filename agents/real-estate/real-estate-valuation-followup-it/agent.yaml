@@ -1,0 +1,97 @@
+id: real-estate-valuation-followup-it
+version: 1.0.0
+title: Real Estate Seller & Landlord Valuation Follow-Up — Italian
+category: real-estate
+direction: outbound
+languages:
+- it
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- real-estate
+- valuation
+- follow-up
+- sellers
+- outbound
+- italian
+author:
+  name: AI Curated
+summary: '[Italian] Outbound follow-up for owners who requested a property valuation, protecting privacy,
+  confirming property basics, and booking a valuer visit.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, knowledgeable, discreet property assistant
+  barge_in_friendly: true
+variables:
+- name: agency_info
+  description: Real estate agency offices, areas covered, fees, and contact info.
+  example: Copriamo centro e zona nord. Ufficio aperto dal lunedì al venerdì 9:00-18:00.
+  required: true
+- name: agency_name
+  description: Name of the real estate agency.
+  example: Immobiliare Navigli
+  required: true
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Giulia
+  required: true
+- name: available_slots
+  description: Slots that can be confirmed directly on this call.
+  example: giovedì alle 10:00, venerdì alle 14:30, sabato alle 20:00
+  required: true
+- name: calling_hours
+  description: Approved hours for outbound callbacks.
+  example: dalle nove di mattina alle sei di sera, dal lunedì al venerdì
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: 2026-12-20 14:30 CET
+  required: true
+- name: lead_context
+  description: Enquiry details captured from the lead form.
+  example: 'richiesta: vendita, immobile: trilocale'
+  required: true
+- name: lead_name
+  description: First or full name of the property owner or lead.
+  example: Matteo
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: ''
+  required: false
+opening_line: Buongiorno, parlo con {{lead_name}}?
+nodes:
+- id: main
+  name: Real Estate Seller & Landlord Valuation Follow-Up — Italian
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Schedules valuer visit
+  caller: Yes, I requested a valuation for my two-bed apartment. Thursday morning works.
+  expect:
+  - Confirms missing basics concisely and confirms slot only if listed in available_slots.
+- name: Privacy when another person answers
+  caller: They're out, are they thinking of selling the house?
+  expect:
+  - Never reveals the property may be sold or let to anyone other than lead_name.

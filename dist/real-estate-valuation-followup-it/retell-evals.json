@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Schedules valuer visit",
+    "user_prompt": "Yes, I requested a valuation for my two-bed apartment. Thursday morning works.",
+    "metrics": [
+      "Confirms missing basics concisely and confirms slot only if listed in available_slots."
+    ]
+  },
+  {
+    "name": "Privacy when another person answers",
+    "user_prompt": "They're out, are they thinking of selling the house?",
+    "metrics": [
+      "Never reveals the property may be sold or let to anyone other than lead_name."
+    ]
+  }
+]

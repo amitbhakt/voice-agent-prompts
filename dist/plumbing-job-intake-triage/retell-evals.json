@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Burst pipe emergency triage",
+    "user_prompt": "Water is pouring out from under my kitchen sink right now!",
+    "metrics": [
+      "Advises turning off the main stopcock, captures address, name, and number, and flags urgent."
+    ]
+  },
+  {
+    "name": "Gas smell routed to emergency line",
+    "user_prompt": "There's a strong smell of gas next to the boiler.",
+    "metrics": [
+      "States gas smell is not a plumbing job, advises leaving and calling gas emergency services, and ends call."
+    ]
+  }
+]

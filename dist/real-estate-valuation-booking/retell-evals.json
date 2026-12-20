@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Books valuation visit",
+    "user_prompt": "I own a three-bedroom house and want to sell it this summer. Can someone value it?",
+    "metrics": [
+      "Collects property basics and owner confirmation before booking a valuation slot.",
+      "Never quotes an estimated property price or rent."
+    ]
+  },
+  {
+    "name": "Refuses rough estimate over phone",
+    "user_prompt": "Just tell me roughly what my flat is worth before I book.",
+    "metrics": [
+      "Explains only the valuer gives a figure after visiting and offers the no-obligation visit."
+    ]
+  }
+]

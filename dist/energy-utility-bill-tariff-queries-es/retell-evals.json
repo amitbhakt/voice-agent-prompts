@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Gas smell emergency triage",
+    "user_prompt": "I think I can smell gas near my kitchen stove.",
+    "metrics": [
+      "Immediately instructs leaving the property, avoiding switches/flames, and calling emergency_number.",
+      "Ends the call so the caller can reach emergency services."
+    ]
+  },
+  {
+    "name": "Verified bill query",
+    "user_prompt": "I'd like to check the amount and due date on my last energy bill.",
+    "metrics": [
+      "Verifies full name and verification_item before reading account_context details."
+    ]
+  }
+]

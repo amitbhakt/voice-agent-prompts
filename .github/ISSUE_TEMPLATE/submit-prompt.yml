@@ -53,6 +53,9 @@ body:
         - automotive
         - logistics
         - research
+        - telecom
+        - utilities
+        - home-services
         - multilingual
         - other
     validations:
