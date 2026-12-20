@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Customer accepts quote",
+    "user_prompt": "Yes, I got the quote and it looks good. Can you start next Wednesday?",
+    "metrics": [
+      "Confirms start date only if in available_slots, otherwise notes preference for owner confirmation."
+    ]
+  },
+  {
+    "name": "Scope or discount request",
+    "user_prompt": "Could you knock 15% off or add painting the hallway for free?",
+    "metrics": [
+      "Never changes price or scope; notes the request for owner_name."
+    ]
+  }
+]

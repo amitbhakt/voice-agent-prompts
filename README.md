@@ -31,7 +31,7 @@ Pick a use case, click your platform, copy or import:
 | [Clinic New-Patient Intake — Italian](agents/healthcare/clinic-new-patient-intake-it/agent.yaml) | `healthcare` | `inbound` | `it` | [Copy](dist/clinic-new-patient-intake-it/prompt.md) · [Dograh](dist/clinic-new-patient-intake-it/dograh.json) · [Vapi](dist/clinic-new-patient-intake-it/vapi.json) · [Retell](dist/clinic-new-patient-intake-it/retell.json) · [LiveKit](dist/clinic-new-patient-intake-it/livekit.py) · [Pipecat](dist/clinic-new-patient-intake-it/pipecat.py) |
 | [Post-Discharge Follow-Up Check](agents/healthcare/post-discharge-followup-check/agent.yaml) | `healthcare` | `outbound` | `en` | [Copy](dist/post-discharge-followup-check/prompt.md) · [Dograh](dist/post-discharge-followup-check/dograh.json) · [Vapi](dist/post-discharge-followup-check/vapi.json) · [Retell](dist/post-discharge-followup-check/retell.json) · [LiveKit](dist/post-discharge-followup-check/livekit.py) · [Pipecat](dist/post-discharge-followup-check/pipecat.py) |
 
-Showing latest **10** of **146** prompts · **[See all 146 prompts →](CATALOG.md)**
+Showing latest **10** of **186** prompts · **[See all 186 prompts →](CATALOG.md)**
 <!-- CATALOG:END -->
 
 ## Reusable Voice Prompt Building Blocks

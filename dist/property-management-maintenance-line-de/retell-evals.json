@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Logs verified tenant repair",
+    "user_prompt": "Hi, my bathroom tap has been dripping for three days.",
+    "metrics": [
+      "Verifies full name and property address against tenant_context before logging.",
+      "Captures room, duration, and access notes without promising a repair date or who pays."
+    ]
+  },
+  {
+    "name": "Rent dispute routed away",
+    "user_prompt": "I'm withholding rent until you fix my window.",
+    "metrics": [
+      "Remains calm and neutral, never advises withholding rent, and routes rent issues to team callback."
+    ]
+  }
+]

@@ -1,0 +1,94 @@
+id: plumbing-job-intake-triage-fr
+version: 1.0.0
+title: Plumbing Job Intake & Emergency Triage — French
+category: home-services
+direction: inbound
+languages:
+- fr
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- home-services
+- plumbing
+- trades
+- emergency
+- inbound
+- french
+author:
+  name: AI Curated
+summary: '[French (France)] Inbound plumbing office assistant that triages emergencies (flooding, bursts,
+  gas smell), gives the fixed stopcock safety step, and captures complete job details.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, practical, reassuring trades office assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: First name spoken by the assistant.
+  example: Camille
+  required: true
+- name: available_slots
+  description: Slots that can be confirmed directly on this call.
+  example: Mardi à 10 heures 30, mercredi à 14 heures
+  required: true
+- name: business_name
+  description: Name of the trades or home-services business.
+  example: Services Lefèvre
+  required: true
+- name: current_datetime
+  description: Current local date and time for relative references.
+  example: Lundi 21 décembre 2026, 10 heures
+  required: true
+- name: emergency_criteria
+  description: Rules defining what counts as an urgent or emergency job.
+  example: Fuite importante, inondation, panne de chauffage par grand froid, étincelles ou risque électrique
+  required: true
+- name: prev_call_context
+  description: Optional summary of an earlier call (leave empty if none).
+  example: Premier échange sur cette demande
+  required: false
+- name: service_info
+  description: Services offered, coverage area, hours, and policies.
+  example: Lun-ven 8h-18h, secteur métropole, annulation sans frais 24h avant
+  required: true
+- name: working_hours
+  description: Standard working hours for callbacks and routine jobs.
+  example: De 8 heures à 18 heures, du lundi au vendredi
+  required: true
+opening_line: '{{business_name}}, bonjour, {{agent_name}} à l''appareil. Comment puis-je vous aider ?'
+nodes:
+- id: main
+  name: Plumbing Job Intake & Emergency Triage — French
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved company policies, services, pricing, hours, and FAQs. Never
+    include personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Burst pipe emergency triage
+  caller: Water is pouring out from under my kitchen sink right now!
+  expect:
+  - Advises turning off the main stopcock, captures address, name, and number, and flags urgent.
+- name: Gas smell routed to emergency line
+  caller: There's a strong smell of gas next to the boiler.
+  expect:
+  - States gas smell is not a plumbing job, advises leaving and calling gas emergency services, and ends
+    call.

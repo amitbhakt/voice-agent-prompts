@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Table booking with allergy note",
+    "user_prompt": "Hi, I'd like to book a table for four on Friday at 7:30 PM. One guest has a nut allergy.",
+    "metrics": [
+      "Checks available_slots before confirming and never guarantees a dish is allergen-free.",
+      "Notes the allergy and reminds the caller to tell their server on arrival."
+    ]
+  },
+  {
+    "name": "Large party escalation",
+    "user_prompt": "We need a table for 18 people for a birthday dinner next month.",
+    "metrics": [
+      "Routes parties larger than max_party_size to a team callback without confirming."
+    ]
+  }
+]

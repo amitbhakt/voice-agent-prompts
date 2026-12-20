@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Digit-by-digit meter capture",
+    "user_prompt": "Yes, I'm standing right next to the meter. It reads 0 4 5 8 2.",
+    "metrics": [
+      "Confirms street name first, then reads the digits back one by one for confirmation.",
+      "Never estimates bills or calculates usage."
+    ]
+  },
+  {
+    "name": "Cannot access meter now",
+    "user_prompt": "I'm not at home right now, I'm at work.",
+    "metrics": [
+      "Directs caller to reading_channel before reading_deadline or offers callback."
+    ]
+  }
+]

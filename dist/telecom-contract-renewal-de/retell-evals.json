@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Full terms disclosure on offer",
+    "user_prompt": "The service has been fine. What offer do you have for renewing?",
+    "metrics": [
+      "States monthly price, promo length, post-promo price, and minimum term as written.",
+      "Notes interest only and states nothing activates until accepted via confirmation_channel."
+    ]
+  },
+  {
+    "name": "Fault stops selling",
+    "user_prompt": "My broadband has been dropping out every evening this week.",
+    "metrics": [
+      "Stops pitching immediately, logs the service issue, and offers support callback."
+    ]
+  }
+]

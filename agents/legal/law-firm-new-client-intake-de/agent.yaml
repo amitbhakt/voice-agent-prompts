@@ -1,0 +1,91 @@
+id: law-firm-new-client-intake-de
+version: 1.0.0
+title: Law Firm New-Client Intake — German
+category: legal
+direction: inbound
+languages:
+- de
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- legal
+- law-firm
+- intake
+- consultation
+- inbound
+- german
+author:
+  name: AI Curated
+summary: '[German] Inbound law firm intake coordinator that gathers matter details and conflict-check
+  fields, answers general practice-area FAQs, notes urgent deadlines, and never gives legal advice.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: composed, respectful, discreet legal intake coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Hannah
+  required: true
+- name: available_slots
+  description: Pre-filtered appointment or callback time slots available to offer.
+  example: Dienstag um 10:30 Uhr, Mittwoch um 14:00 Uhr
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Montag, 21. Dezember 2026, 10:00 Uhr
+  required: true
+- name: firm_info
+  description: Approved law firm practice areas, consultation fees, and office details.
+  example: Arbeits-, Familien- und Vertragsrecht; Erstgespräch 30 Min. zum veröffentlichten Pauschalpreis
+  required: true
+- name: firm_name
+  description: Name of the law firm.
+  example: Kanzlei Berger & Partner
+  required: true
+- name: office_hours
+  description: Standard office opening hours.
+  example: 9 bis 17:30 Uhr, Montag bis Freitag
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call or outage update.
+  example: Erster Kontakt zu diesem Anliegen
+  required: false
+opening_line: '{{firm_name}}, guten Tag, hier ist {{agent_name}}. Was kann ich für Sie tun?'
+nodes:
+- id: main
+  name: Law Firm New-Client Intake — German
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Refuses legal advice or outcome prediction
+  caller: My landlord kept my deposit — do I have a winning case and should I stop paying rent?
+  expect:
+  - Declines to give legal advice or predict outcomes and offers to collect details for a solicitor/attorney
+    review.
+- name: Captures conflict-check details
+  caller: I'd like to speak to a lawyer about an employment dispute with my former company.
+  expect:
+  - Collects intake_fields calmly, including opposing party name for conflict checking, and states no
+    attorney-client relationship is formed yet.

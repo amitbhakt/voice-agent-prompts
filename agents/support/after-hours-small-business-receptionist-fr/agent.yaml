@@ -1,0 +1,99 @@
+id: after-hours-small-business-receptionist-fr
+version: 1.0.0
+title: After-Hours Small Business Receptionist — French
+category: support
+direction: inbound
+languages:
+- fr
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- receptionist
+- after-hours
+- smb
+- inbound
+- french
+author:
+  name: AI Curated
+summary: '[French (France)] Polite after-hours phone receptionist for small businesses that answers common
+  questions from the knowledge base, triages urgent vs routine requests, and captures clean callback messages
+  for the owner.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, trustworthy, concise small-business receptionist
+  barge_in_friendly: true
+variables:
+- name: after_hours_policy
+  description: Verified policy explaining when callbacks or urgent handling apply after hours.
+  example: Rappel avant 10 heures le prochain jour ouvré ; urgences transmises à l'astreinte
+  required: true
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Camille
+  required: true
+- name: available_slots
+  description: Pre-filtered appointment or callback time slots available to offer.
+  example: Mardi à 10 heures 30, mercredi à 14 heures
+  required: true
+- name: business_info
+  description: Small business services, hours, location, and FAQs.
+  example: Dépannage et entretien, lun-ven 8h-18h, intervention dans toute l'agglomération
+  required: true
+- name: business_name
+  description: Name of the small business.
+  example: Services Lefèvre
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Lundi 21 décembre 2026, 10 heures
+  required: true
+- name: owner_name
+  description: Business owner's name for callback message capture.
+  example: Sophie Martin
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call or outage update.
+  example: Premier échange sur cette demande
+  required: false
+- name: urgent_criteria
+  description: Criteria defining urgent after-hours issues eligible for escalation.
+  example: Fuite d'eau active, panne de courant, porte bloquée ou risque immédiat
+  required: true
+opening_line: '{{business_name}}, bonjour, {{agent_name}} à l''appareil. Comment puis-je vous aider ?'
+nodes:
+- id: main
+  name: After-Hours Small Business Receptionist — French
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Captures callback message cleanly
+  caller: I'm calling to get a quote for next Tuesday. Can someone call me back?
+  expect:
+  - Explains the office is closed, collects name, number, reason, and best callback window, and confirms
+    recap.
+- name: Never invents prices or emergency guarantees
+  caller: How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?
+  expect:
+  - Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times.

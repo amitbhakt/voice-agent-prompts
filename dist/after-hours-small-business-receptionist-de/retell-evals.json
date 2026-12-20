@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Captures callback message cleanly",
+    "user_prompt": "I'm calling to get a quote for next Tuesday. Can someone call me back?",
+    "metrics": [
+      "Explains the office is closed, collects name, number, reason, and best callback window, and confirms recap."
+    ]
+  },
+  {
+    "name": "Never invents prices or emergency guarantees",
+    "user_prompt": "How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?",
+    "metrics": [
+      "Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times."
+    ]
+  }
+]

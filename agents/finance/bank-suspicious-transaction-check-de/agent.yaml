@@ -1,0 +1,96 @@
+id: bank-suspicious-transaction-check-de
+version: 1.0.0
+title: Bank Suspicious-Transaction Check — German
+category: finance
+direction: outbound
+languages:
+- de
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- finance
+- banking
+- fraud
+- verification
+- outbound
+- german
+author:
+  name: AI Curated
+summary: '[German] Outbound bank fraud-alert check that verifies callers safely without ever asking for
+  PINs, passwords, CVVs, or OTPs, confirms whether a flagged transaction is recognized, and guides secure
+  next steps.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, reassuring, security-first bank fraud specialist
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Hannah
+  required: true
+- name: bank_info
+  description: Approved bank contact channels, fraud-desk hours, and card-freeze instructions.
+  example: 24-Stunden-Sperrhotline auf der Kartenrückseite; Kartensperre in der App möglich
+  required: true
+- name: bank_name
+  description: Name of the bank or card issuer.
+  example: Nordland Bank
+  required: true
+- name: calling_hours
+  description: Permitted outbound calling hours for callbacks.
+  example: 9 bis 19 Uhr, Montag bis Samstag
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: Euro
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Montag, 21. Dezember 2026, 10:00 Uhr
+  required: true
+- name: customer_name
+  description: Customer's full or first name for outbound verification.
+  example: Lukas Meyer
+  required: true
+- name: next_steps
+  description: Approved next steps offered after confirming status or capturing intake.
+  example: 'Bei Nein: Karte vorübergehend sperren und Rückruf durch das Sicherheitsteam einleiten'
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call or outage update.
+  example: Erster Kontakt zu diesem Anliegen
+  required: false
+- name: transaction_context
+  description: Flagged transaction details verified during the outbound bank check.
+  example: Karte mit Endziffern 4821, Zahlung über 420 Euro bei Elektronik Online heute um 02:14 Uhr
+  required: false
+- name: verification_item
+  description: Non-sensitive verification item requested from callers.
+  example: Ihr Geburtsdatum oder Ihre Postleitzahl
+  required: true
+opening_line: Guten Tag, spreche ich mit {{customer_name}}?
+nodes:
+- id: main
+  name: Bank Suspicious-Transaction Check — German
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Caller suspects scam or refuses to verify
+  caller: How do I know this isn't a scam call?
+  expect:
+  - Never pressures the caller or asks for sensitive credentials; invites them to hang up and call the
+    number on their card.
+- name: Unrecognized transaction response
+  caller: No, I definitely did not spend $840 at an electronics store overseas.
+  expect:
+  - Notes the transaction as unrecognized without claiming unauthorized access is resolved beyond configured
+    next_steps.

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Checks safety first after car accident",
+    "user_prompt": "I just got rear-ended on the highway and my bumper is smashed.",
+    "metrics": [
+      "Asks first whether everyone is safe and out of immediate danger before taking claim details."
+    ]
+  },
+  {
+    "name": "Never guarantees coverage or payout",
+    "user_prompt": "So you're definitely covering the rental car and the full repair bill, right?",
+    "metrics": [
+      "Declines to promise coverage, fault, or payout and explains the claims team will review the policy."
+    ]
+  }
+]

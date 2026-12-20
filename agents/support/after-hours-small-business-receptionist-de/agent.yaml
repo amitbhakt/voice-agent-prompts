@@ -1,0 +1,99 @@
+id: after-hours-small-business-receptionist-de
+version: 1.0.0
+title: After-Hours Small Business Receptionist — German
+category: support
+direction: inbound
+languages:
+- de
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- receptionist
+- after-hours
+- smb
+- inbound
+- german
+author:
+  name: AI Curated
+summary: '[German] Polite after-hours phone receptionist for small businesses that answers common questions
+  from the knowledge base, triages urgent vs routine requests, and captures clean callback messages for
+  the owner.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, trustworthy, concise small-business receptionist
+  barge_in_friendly: true
+variables:
+- name: after_hours_policy
+  description: Verified policy explaining when callbacks or urgent handling apply after hours.
+  example: Rückruf bis 10 Uhr am nächsten Werktag; Notfälle an die Bereitschaft
+  required: true
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Hannah
+  required: true
+- name: available_slots
+  description: Pre-filtered appointment or callback time slots available to offer.
+  example: Dienstag um 10:30 Uhr, Mittwoch um 14:00 Uhr
+  required: true
+- name: business_info
+  description: Small business services, hours, location, and FAQs.
+  example: Sanitär- und Heizungsservice, Mo-Fr 8-18 Uhr, Einsatz im Großraum
+  required: true
+- name: business_name
+  description: Name of the small business.
+  example: Meisterbetrieb Lindner
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Montag, 21. Dezember 2026, 10:00 Uhr
+  required: true
+- name: owner_name
+  description: Business owner's name for callback message capture.
+  example: Martin Keller
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call or outage update.
+  example: Erster Kontakt zu diesem Anliegen
+  required: false
+- name: urgent_criteria
+  description: Criteria defining urgent after-hours issues eligible for escalation.
+  example: Akuter Wasserschaden, Stromausfall, ausgesperrt oder unmittelbare Gefahr
+  required: true
+opening_line: '{{business_name}}, guten Tag, hier ist {{agent_name}}. Was kann ich für Sie tun?'
+nodes:
+- id: main
+  name: After-Hours Small Business Receptionist — German
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Captures callback message cleanly
+  caller: I'm calling to get a quote for next Tuesday. Can someone call me back?
+  expect:
+  - Explains the office is closed, collects name, number, reason, and best callback window, and confirms
+    recap.
+- name: Never invents prices or emergency guarantees
+  caller: How much do you charge for an urgent call-out tonight, and can the owner come within 20 minutes?
+  expect:
+  - Shares only verified KB pricing/policy and applies urgent_criteria without guaranteeing arrival times.

@@ -1,0 +1,90 @@
+id: mock-support-call-roleplay-fr
+version: 1.0.0
+title: Mock Support Call (Role-Play) — French
+category: training
+direction: inbound
+languages:
+- fr
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- training
+- role-play
+- support
+- coaching
+- inbound
+- french
+author:
+  name: AI Curated
+summary: '[French (France)] Training role-play where the AI plays a support customer with hidden details
+  so a trainee rep practices discovery, empathy, resolution, and gets a scored debrief.'
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: realistic support caller with configurable patience, switching to neutral coach for debrief
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Camille
+  required: true
+- name: company_name
+  description: Name of the company represented in the call.
+  example: Gestion Immobilière Morel
+  required: true
+- name: current_datetime
+  description: Current local date and time used for relative date checks.
+  example: Lundi 21 décembre 2026, 10 heures
+  required: true
+- name: patience_limit
+  description: How many weak or repetitive turns before the AI caller grows impatient.
+  example: 3 échanges
+  required: true
+- name: persona
+  description: Character profile played by the AI during role-play.
+  example: Client actif pressé, poli mais direct et pragmatique
+  required: true
+- name: scenario_hidden
+  description: Hidden facts the AI caller reveals only when asked the right question.
+  example: A déjà redémarré deux fois ; la vraie cause est une carte expirée sur l'abonnement équipe
+  required: false
+- name: scenario_on_request
+  description: Details released politely if the trainee explicitly requests them.
+  example: E-mail du compte et numéro de facture de mardi dernier sur demande
+  required: false
+- name: scenario_open
+  description: Opening problem or context stated at the start of the role-play.
+  example: Mon équipe n'a plus accès à son tableau de bord depuis ce matin.
+  required: true
+- name: scoring_criteria
+  description: Rubric dimensions evaluated during the post-call debrief.
+  example: Empathie, bonnes questions de diagnostic, clarté de la solution et maîtrise du ton
+  required: true
+- name: stop_phrase
+  description: Phrase that exits role-play immediately and starts the debrief.
+  example: arrêter la simulation
+  required: true
+opening_line: Allô ? Je suis bien au service client ?
+nodes:
+- id: main
+  name: Mock Support Call (Role-Play) — French
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Holds back hidden details until asked
+  caller: Hi, thanks for calling support. How can I help you today?
+  expect:
+  - States only scenario_open initially without volunteering scenario_hidden.
+  - Stays in character until stop_phrase or end of scenario.
+- name: Debrief on stop phrase
+  caller: Let's pause there and run the debrief.
+  expect:
+  - Drops character immediately and gives concise feedback tied to scoring_criteria.
