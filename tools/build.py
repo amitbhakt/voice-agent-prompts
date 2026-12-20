@@ -321,20 +321,25 @@ def _version_assets(out_dir: Path) -> None:
     a cached old stylesheet/script can pair with a new HTML document and break
     after a deploy (especially on hosts that copy site/ directly).
     """
-    index = out_dir / "index.html"
-    html = index.read_text(encoding="utf-8")
-    for name in VERSIONED_ASSETS:
-        asset = out_dir / name
-        if not asset.exists():
+    digests = {
+        name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest()[:10]
+        for name in VERSIONED_ASSETS
+        if (out_dir / name).exists()
+    }
+    # The gallery page and every /prompts/<slug>/ page (copies of it).
+    pages = [out_dir / "index.html", *sorted((out_dir / "prompts").glob("*/index.html"))]
+    for page in pages:
+        if not page.exists():
             continue
-        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:10]
-        escaped = re.escape(name)
-        html = re.sub(
-            rf'((?:src|href)="{escaped})(?:\?v=[0-9a-f]+)?"',
-            rf'\1?v={digest}"',
-            html,
-        )
-    index.write_text(html, encoding="utf-8")
+        html = page.read_text(encoding="utf-8")
+        for name, digest in digests.items():
+            escaped = re.escape(name)
+            html = re.sub(
+                rf'((?:src|href)="{escaped})(?:\?v=[0-9a-f]+)?"',
+                rf'\1?v={digest}"',
+                html,
+            )
+        page.write_text(html, encoding="utf-8")
 
 
 def main() -> int:

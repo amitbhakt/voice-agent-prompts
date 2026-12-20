@@ -1040,6 +1040,27 @@ async function ensureAgentMeta(agent) {
   return agent;
 }
 
+// --- Prompt URLs -------------------------------------------------------------
+// Each prompt has a real page at <site>/prompts/<id>/ (a copy of this page with
+// that prompt's SEO content). Opening a card moves the address bar there, so the
+// link people copy or bookmark is the indexable one.
+const SITE_TITLE = document.title.endsWith("Voice AI Prompt Blueprint")
+  ? "Voice Agent Prompts — Copy-Paste Prompts for Dograh, Vapi, Retell, LiveKit & Pipecat"
+  : document.title;
+const SITE_ROOT = new URL("./", document.baseURI);
+let modalPushedHistory = false;
+
+function promptUrl(id) {
+  return new URL(`prompts/${encodeURIComponent(id)}/`, SITE_ROOT).href;
+}
+
+function promptIdFromLocation() {
+  if (location.hash.startsWith("#agent/")) return decodeURIComponent(location.hash.slice("#agent/".length));
+  if (!location.pathname.startsWith(SITE_ROOT.pathname)) return null;
+  const m = location.pathname.slice(SITE_ROOT.pathname.length).match(/^prompts\/([^/]+)\/?$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
 async function openAgentModal(agent) {
   state.activeAgent = agent;
   el("modal-badges").innerHTML = [
@@ -1054,7 +1075,16 @@ async function openAgentModal(agent) {
 
   el("modal-backdrop").classList.remove("hidden");
   document.body.style.overflow = "hidden";
-  history.replaceState(null, "", `#agent/${agent.id}`);
+  const target = promptUrl(agent.id);
+  if (location.href !== target) {
+    if (promptIdFromLocation() === agent.id) {
+      history.replaceState(null, "", target); // old #agent/ link: tidy it up
+    } else {
+      history.pushState({ agent: agent.id }, "", target);
+      modalPushedHistory = true;
+    }
+  }
+  document.title = `${agent.title} — Voice AI Prompt Blueprint`;
 
   if (!agent._full && (!agent.variables || !agent.exports)) {
     const codeEl = el("code-output")?.querySelector("code");
@@ -1077,16 +1107,35 @@ async function openAgentModal(agent) {
   trackEvent("agent_view", { agentId: agent.id, platform: state.activePlatform });
 }
 
-function closeModal() {
+function closeModal({ fromHistory = false } = {}) {
   el("modal-backdrop").classList.add("hidden");
   document.body.style.overflow = "";
   state.activeAgent = null;
   const host = el("comments-host");
   if (host) host.innerHTML = "";
-  if (location.hash.startsWith("#agent/")) {
-    history.replaceState(null, "", location.pathname + location.search);
+  document.title = SITE_TITLE;
+  if (fromHistory) return;
+  if (modalPushedHistory) {
+    // Opened from the gallery: step back to the gallery entry.
+    modalPushedHistory = false;
+    history.back();
+  } else if (promptIdFromLocation()) {
+    // Landed straight on a prompt page: show the gallery address.
+    history.replaceState(null, "", SITE_ROOT.href + location.search);
   }
 }
+
+window.addEventListener("popstate", () => {
+  if (!state.catalog) return;
+  const id = promptIdFromLocation();
+  if (id) {
+    const match = state.catalog.agents.find((a) => a.id === id);
+    if (match && state.activeAgent?.id !== id) openAgentModal(match);
+  } else if (state.activeAgent) {
+    modalPushedHistory = false;
+    closeModal({ fromHistory: true });
+  }
+});
 
 function wireEvents() {
   const searchInput = el("search-input");
@@ -1130,7 +1179,7 @@ function wireEvents() {
     renderAgents();
   });
 
-  el("modal-close")?.addEventListener("click", closeModal);
+  el("modal-close")?.addEventListener("click", () => closeModal());
   el("modal-backdrop")?.addEventListener("click", (e) => {
     if (e.target === el("modal-backdrop")) closeModal();
   });
@@ -1183,7 +1232,7 @@ function wireEvents() {
 
   el("copy-share-link")?.addEventListener("click", () => {
     const shareUrl = state.activeAgent
-      ? `${location.origin}/prompts/${encodeURIComponent(state.activeAgent.id)}/`
+      ? promptUrl(state.activeAgent.id)
       : location.href;
     copyText(shareUrl, "Share link copied");
     if (state.activeAgent) trackEvent("share_click", { agentId: state.activeAgent.id });
@@ -1989,6 +2038,8 @@ function buildGithubSubmissionUrl(data) {
 async function init() {
   initTheme();
   wireEvents();
+  // On a /prompts/<id>/ page the SEO copy of the prompt gives way to the dialog.
+  el("seo-prompt")?.classList.add("hidden");
 
   // Start catalog & API calls in parallel so cards render immediately without
   // waiting on the stats Worker cold start.
@@ -2005,9 +2056,9 @@ async function init() {
   renderAgents();
   renderBuildingBlocks();
 
-  if (location.hash.startsWith("#agent/")) {
-    const id = location.hash.slice("#agent/".length);
-    const match = state.catalog.agents.find((a) => a.id === id);
+  const startId = promptIdFromLocation();
+  if (startId) {
+    const match = state.catalog.agents.find((a) => a.id === startId);
     if (match) openAgentModal(match);
   }
 
