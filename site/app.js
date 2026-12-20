@@ -150,7 +150,9 @@ async function toggleVote(agentId, direction) {
   state.userVotes[agentId] = next;
   state.stats[agentId] = current;
   saveLocalStats();
-  renderAgents();
+  // Update only this card's vote bar in place so cards never jump under the cursor
+  // while the user is clicking. Re-sorting happens on reload or filter/sort changes.
+  updateCardVoteBar(agentId);
   if (state.activeAgent?.id === agentId) renderModalStats(agentId);
 
   if (STATS_API_URL) {
@@ -165,13 +167,22 @@ async function toggleVote(agentId, direction) {
       );
       if (res.ok) {
         state.stats[agentId] = await res.json();
-        renderAgents();
+        updateCardVoteBar(agentId);
         if (state.activeAgent?.id === agentId) renderModalStats(agentId);
       }
     } catch {
       // Local update already reflected.
     }
   }
+}
+
+function updateCardVoteBar(agentId) {
+  const card = document.querySelector(`.agent-card[data-agent-id="${CSS.escape(agentId)}"]`);
+  if (!card) return;
+  const host = card.querySelector(".card-meta-stats");
+  if (!host) return;
+  host.innerHTML = "";
+  host.appendChild(buildVoteBar(agentId));
 }
 
 function buildVoteBar(agentId) {
@@ -200,7 +211,7 @@ function renderModalStats(agentId) {
 }
 
 function renderStatsTargets(agentId) {
-  renderAgents();
+  updateCardVoteBar(agentId);
   if (state.activeAgent?.id === agentId) renderModalStats(agentId);
 }
 
@@ -341,6 +352,7 @@ function renderAgents() {
   for (const agent of filtered) {
     const card = document.createElement("article");
     card.className = "agent-card";
+    card.dataset.agentId = agent.id;
     card.tabIndex = 0;
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", `Open ${agent.title}`);
