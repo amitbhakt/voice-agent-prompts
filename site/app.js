@@ -972,22 +972,29 @@ function wireEvents() {
   });
 
   el("copy-curl-btn")?.addEventListener("click", () => {
+    const agent = state.activeAgent;
+    if (!agent) return;
     const raw = el("code-output").querySelector("code").textContent;
-    let compact = raw;
-    try {
-      compact = JSON.stringify(JSON.parse(raw));
-    } catch {
-      // Fall back to raw text if payload isn't valid JSON.
+    const hasCustomVoice = Boolean(state.platformValues.vapi_voice_id.trim());
+    let cmd;
+    if (!hasCustomVoice && !state.fillVars) {
+      const url = `https://voiceaiprompts.pages.dev/${agent.exports.vapi}`;
+      cmd = `curl -sS ${url} | curl -X POST https://api.vapi.ai/assistant -H "Authorization: Bearer YOUR_VAPI_PRIVATE_API_KEY" -H "Content-Type: application/json" --data-binary @-`;
+    } else {
+      let compact = raw;
+      try {
+        compact = JSON.stringify(JSON.parse(raw));
+      } catch {
+        // Keep raw text if not valid JSON.
+      }
+      const bytes = new TextEncoder().encode(compact);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      const b64 = btoa(bin);
+      cmd = `printf '%s' '${b64}' | base64 -d | curl -X POST https://api.vapi.ai/assistant -H "Authorization: Bearer YOUR_VAPI_PRIVATE_API_KEY" -H "Content-Type: application/json" --data-binary @-`;
     }
-    const escaped = compact.replaceAll("'", "'\\''");
-    const cmd = [
-      `curl -X POST https://api.vapi.ai/assistant \\`,
-      `  -H "Authorization: Bearer YOUR_VAPI_PRIVATE_API_KEY" \\`,
-      `  -H "Content-Type: application/json" \\`,
-      `  --data-binary '${escaped}'`,
-    ].join("\n");
-    copyText(cmd, "Copied compact Vapi curl command — swap your API key in terminal");
-    if (state.activeAgent) recordDownload(state.activeAgent.id, "copy", "vapi");
+    copyText(cmd, "Copied Vapi curl command — paste directly into Terminal and swap your API key");
+    recordDownload(agent.id, "copy", "vapi");
   });
 
   el("copy-code-btn")?.addEventListener("click", () => {
