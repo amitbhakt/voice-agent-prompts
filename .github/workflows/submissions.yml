@@ -1,0 +1,85 @@
+name: Community Prompt Submissions
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  security-scan:
+    if: contains(github.event.issue.labels.*.name, 'prompt-submission') && github.event.action != 'labeled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen || uv sync
+      - name: Run prompt security & sanitization scan
+        id: scan
+        continue-on-error: true
+        run: |
+          uv run python -m tools.sanitize_submission scan > scan_report.md
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+      - name: Post scan report comment on issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const body = fs.readFileSync("scan_report.md", "utf8");
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+            if ("${{ steps.scan.outcome }}" !== "success") {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ["needs-security-review"],
+              });
+            }
+
+  publish-approved:
+    if: >-
+      github.event.action == 'labeled' &&
+      github.event.label.name == 'approved' &&
+      contains(github.event.issue.labels.*.name, 'prompt-submission') &&
+      github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen || uv sync
+      - name: Generate sanitized blueprint files
+        id: gen
+        run: |
+          OUTPUT=$(uv run python -m tools.sanitize_submission create)
+          echo "meta=$OUTPUT" >> "$GITHUB_OUTPUT"
+          SLUG=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["slug"])' "$OUTPUT")
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+      - name: Validate, test, and rebuild dist + README
+        run: |
+          uv run vap validate
+          uv run pytest
+          uv run vap build
+      - name: Open pull request for one-click merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="submission/issue-${{ github.event.issue.number }}-${{ steps.gen.outputs.slug }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add agents/ building-blocks/ dist/ README.md
+          git commit -m "feat: add community prompt ${{ steps.gen.outputs.slug }} (closes #${{ github.event.issue.number }})"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "feat: add community prompt ${{ steps.gen.outputs.slug }}" \
+            --body "Auto-generated from approved submission #${{ github.event.issue.number }}.\n\nCloses #${{ github.event.issue.number }}\n\nAll security checks, schema validation, voice lint, and tests passed."

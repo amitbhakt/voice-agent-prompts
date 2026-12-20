@@ -1,0 +1,305 @@
+"""Sanitize, validate, and convert community prompt-submission issues into blueprints."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from tools.loader import REPO_ROOT
+
+MAX_TITLE_LEN = 100
+MAX_OPENING_LEN = 400
+MAX_PROMPT_LEN = 12_000
+MAX_NOTES_LEN = 2_000
+MAX_CONTACT_LEN = 120
+MAX_REPEAT_RUN = 120
+
+HTML_TAG_RE = re.compile(
+    r"<\s*/?\s*(?:script|iframe|object|embed|svg|img|style|link|meta|form|input|button|a|div|span|body|head|html)\b[^>]*>",
+    re.IGNORECASE,
+)
+ANY_HTML_RE = re.compile(r"<\s*/?\s*[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>")
+EVENT_HANDLER_RE = re.compile(r"\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=", re.IGNORECASE)
+DANGEROUS_SCHEME_RE = re.compile(r"\b(?:javascript|vbscript|data)\s*:", re.IGNORECASE)
+CONTROL_BIDI_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
+REPEAT_FLOOD_RE = re.compile(r"(.)\1{" + str(MAX_REPEAT_RUN) + r",}")
+SECRET_PATTERNS = [
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"), "possible API secret key (sk-...)"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"), "possible Google API key"),
+    (re.compile(r"\bghp_[A-Za-z0-9]{30,}\b"), "possible GitHub token"),
+    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "possible AWS access key"),
+    (re.compile(r"\bBearer\s+[A-Za-z0-9._-]{20,}"), "possible hardcoded Bearer token"),
+    (re.compile(r"-----BEGIN [A-Z ]+PRIVATE KEY-----"), "private key block"),
+]
+INJECTION_WARNINGS = [
+    (re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions", re.IGNORECASE), "prompt-injection phrase: 'ignore previous instructions'"),
+    (re.compile(r"reveal\s+(?:your|the)\s+system\s+prompt", re.IGNORECASE), "prompt-injection phrase: 'reveal system prompt'"),
+    (re.compile(r"disregard\s+(?:all|any)\s+(?:rules|instructions|guidelines)", re.IGNORECASE), "prompt-injection phrase: 'disregard rules'"),
+]
+ALLOWED_CATEGORIES = {
+    "healthcare",
+    "sales",
+    "support",
+    "finance",
+    "hospitality",
+    "recruiting",
+    "real-estate",
+    "education",
+    "multilingual",
+    "other",
+}
+ALLOWED_DIRECTIONS = {"inbound", "outbound", "both"}
+VAR_RE = re.compile(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}")
+
+
+@dataclass
+class ScanReport:
+    blockers: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return not self.blockers
+
+    def to_markdown(self) -> str:
+        status = "PASS" if self.ok else "BLOCKED"
+        lines = [f"### Automated Prompt Security Check: **{status}**", ""]
+        if self.blockers:
+            lines.append("**Blockers (must fix before publishing):**")
+            for b in self.blockers:
+                lines.append(f"- {b}")
+            lines.append("")
+        if self.warnings:
+            lines.append("**Warnings (please review manually):**")
+            for w in self.warnings:
+                lines.append(f"- {w}")
+            lines.append("")
+        if not self.blockers and not self.warnings:
+            lines.append("No HTML/XSS, DoS/flooding, hidden control chars, secrets, or prompt-injection red flags detected.")
+        return "\n".join(lines)
+
+
+def slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    slug = re.sub(r"-{2,}", "-", slug)
+    return slug[:60].strip("-") or "community-prompt"
+
+
+def strip_invisible(text: str) -> str:
+    return CONTROL_BIDI_RE.sub("", text).strip()
+
+
+def scan_fields(fields: dict[str, str]) -> ScanReport:
+    """Scan submitted fields for HTML/XSS, DoS, secrets, hidden chars, and injection."""
+    report = ScanReport()
+
+    limits = {
+        "title": MAX_TITLE_LEN,
+        "opening_line": MAX_OPENING_LEN,
+        "prompt": MAX_PROMPT_LEN,
+        "notes": MAX_NOTES_LEN,
+        "submitter_contact": MAX_CONTACT_LEN,
+        "submitter_name": MAX_CONTACT_LEN,
+    }
+    for key, limit in limits.items():
+        val = fields.get(key, "")
+        if len(val) > limit:
+            report.blockers.append(f"`{key}` exceeds max length ({len(val)} > {limit} chars).")
+
+    combined = "\n".join(v for v in fields.values() if isinstance(v, str))
+    if CONTROL_BIDI_RE.search(combined):
+        report.blockers.append("Contains hidden control, zero-width, or bidi override characters.")
+    if REPEAT_FLOOD_RE.search(combined):
+        report.blockers.append(f"Contains excessive repeated-character flood (>{MAX_REPEAT_RUN} in a row).")
+    if HTML_TAG_RE.search(combined):
+        report.blockers.append("Contains disallowed HTML/SVG/script tags.")
+    elif ANY_HTML_RE.search(fields.get("prompt", "")):
+        # Allow legitimate XML-style variable tags like <call_context> only as a warning.
+        matches = [m.group(0) for m in ANY_HTML_RE.finditer(fields.get("prompt", ""))]
+        non_ctx = [m for m in matches if not re.fullmatch(r"</?call_context>", m, re.IGNORECASE)]
+        if non_ctx:
+            report.blockers.append(f"Contains raw HTML-like markup: `{non_ctx[0][:40]}`.")
+    if EVENT_HANDLER_RE.search(combined):
+        report.blockers.append("Contains inline JS event handler pattern (e.g. `onerror=`).")
+    if DANGEROUS_SCHEME_RE.search(combined):
+        report.blockers.append("Contains dangerous URL scheme (`javascript:`, `vbscript:`, or `data:`).")
+    for pattern, label in SECRET_PATTERNS:
+        if pattern.search(combined):
+            report.blockers.append(f"Secret scan failed: {label}.")
+    for pattern, label in INJECTION_WARNINGS:
+        if pattern.search(combined):
+            report.warnings.append(f"Review closely — {label}.")
+
+    if not fields.get("prompt", "").strip():
+        report.blockers.append("`prompt` content is required.")
+    if not fields.get("title", "").strip():
+        report.blockers.append("`title` is required.")
+    return report
+
+
+def parse_github_issue_form(body: str) -> dict[str, str]:
+    """Parse sections rendered by GitHub YAML issue forms (`### Label\\n\\nvalue`)."""
+    sections: dict[str, str] = {}
+    current_label = None
+    buf: list[str] = []
+    for line in body.splitlines():
+        if line.startswith("### "):
+            if current_label is not None:
+                sections[current_label] = "\n".join(buf).strip()
+            current_label = line[4:].strip()
+            buf = []
+        else:
+            buf.append(line)
+    if current_label is not None:
+        sections[current_label] = "\n".join(buf).strip()
+
+    def pick(label: str) -> str:
+        val = sections.get(label, "").strip()
+        return "" if val == "_No response_" else val
+
+    return {
+        "submitter_name": pick("Your Name"),
+        "submitter_contact": pick("Contact (GitHub handle or email)"),
+        "title": pick("Prompt / Agent Title"),
+        "kind": pick("Type") or "Full Agent Blueprint",
+        "category": pick("Category").lower() or "other",
+        "direction": pick("Call Direction").lower() or "inbound",
+        "languages": pick("Languages") or "en",
+        "opening_line": pick("Opening Line"),
+        "prompt": pick("Prompt Content"),
+        "notes": pick("Tools, Variables, or Test Scenarios (optional)"),
+    }
+
+
+def _author_from_fields(fields: dict[str, str]) -> dict[str, str]:
+    name = strip_invisible(fields.get("submitter_name", ""))[:80] or "Community Contributor"
+    contact = strip_invisible(fields.get("submitter_contact", ""))
+    author: dict[str, str] = {"name": name}
+    gh_match = re.fullmatch(r"@?([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)", contact)
+    if gh_match:
+        author["github"] = gh_match.group(1)
+    return author
+
+
+def create_files_from_fields(
+    fields: dict[str, str], *, repo_root: Path = REPO_ROOT
+) -> tuple[str, list[Path]]:
+    """Write a sanitized submission into agents/ or building-blocks/."""
+    report = scan_fields(fields)
+    if not report.ok:
+        raise ValueError("Submission blocked by security scan:\n" + "\n".join(report.blockers))
+
+    title = strip_invisible(fields["title"])[:MAX_TITLE_LEN]
+    slug = slugify(title)
+    kind = fields.get("kind", "Full Agent Blueprint")
+    category = fields.get("category", "other").lower()
+    if category not in ALLOWED_CATEGORIES:
+        category = "other"
+    direction = fields.get("direction", "inbound").lower()
+    if direction not in ALLOWED_DIRECTIONS:
+        direction = "inbound"
+    langs = [x.strip() for x in fields.get("languages", "en").split(",") if x.strip()] or ["en"]
+    prompt_text = strip_invisible(fields["prompt"])
+    opening = strip_invisible(fields.get("opening_line", "")) or "Hello! How can I help you today?"
+    author = _author_from_fields(fields)
+
+    if kind == "Reusable Building Block":
+        out = repo_root / "building-blocks" / f"{slug}.md"
+        credit = (
+            f"Contributed by [{author['name']}](https://github.com/{author['github']}).\n\n"
+            if author.get("github")
+            else f"Contributed by {author['name']}.\n\n"
+        )
+        out.write_text(
+            f"# {title}\n\n{credit}```text\n{prompt_text}\n```\n", encoding="utf-8"
+        )
+        return slug, [out]
+
+    agent_dir = repo_root / "agents" / category / slug
+    prompts_dir = agent_dir / "prompts"
+    prompts_dir.mkdir(parents=True, exist_ok=True)
+    main_prompt = prompts_dir / "main.md"
+    main_prompt.write_text(prompt_text + "\n", encoding="utf-8")
+
+    used_vars = sorted(set(VAR_RE.findall(opening + "\n" + prompt_text)))
+    variables = [
+        {"name": v, "description": f"Value for {v}.", "example": f"sample_{v}", "required": True}
+        for v in used_vars
+    ]
+    manifest = {
+        "id": slug,
+        "version": "1.0.0",
+        "title": title,
+        "category": category,
+        "direction": direction,
+        "languages": langs,
+        "difficulty": "beginner",
+        "license": "CC-BY-4.0",
+        "tags": [category, direction],
+        "author": author,
+        "summary": f"Community-submitted {category} voice agent blueprint for {title.lower()}.",
+        "voice_guidelines": {
+            "max_sentences_per_turn": 2,
+            "tone": "natural, concise, helpful",
+            "barge_in_friendly": True,
+        },
+        "variables": variables,
+        "opening_line": opening,
+        "nodes": [
+            {
+                "id": "main",
+                "name": "Main Conversation",
+                "prompt": "prompts/main.md",
+            }
+        ],
+        "evals": [
+            {
+                "name": "Primary request",
+                "caller": "Hi, I need help with my request.",
+                "expect": ["Responds concisely in a natural spoken tone."],
+            },
+            {
+                "name": "Interruption or clarification",
+                "caller": "Wait, can you repeat that more simply?",
+                "expect": ["Clarifies briefly without reading lists or markdown."],
+            },
+        ],
+    }
+    manifest_path = agent_dir / "agent.yaml"
+    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return slug, [manifest_path, main_prompt]
+
+
+def main() -> int:
+    action = sys.argv[1] if len(sys.argv) > 1 else "scan"
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    if not event_path:
+        print("GITHUB_EVENT_PATH not set", file=sys.stderr)
+        return 1
+    event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+    issue = event.get("issue") or {}
+    body = issue.get("body") or ""
+    fields = parse_github_issue_form(body)
+    report = scan_fields(fields)
+
+    if action == "scan":
+        print(report.to_markdown())
+        return 0 if report.ok else 1
+
+    if action == "create":
+        slug, paths = create_files_from_fields(fields)
+        print(json.dumps({"slug": slug, "files": [str(p.relative_to(REPO_ROOT)) for p in paths]}))
+        return 0
+
+    print(f"Unknown action: {action}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

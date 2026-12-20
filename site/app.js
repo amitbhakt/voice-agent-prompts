@@ -977,9 +977,62 @@ function closeSubmitModal() {
   document.body.style.overflow = "";
 }
 
+function scanSubmissionClient(data) {
+  const blockers = [];
+  const limits = {
+    title: 100,
+    opening: 400,
+    prompt: 12000,
+    notes: 2000,
+    name: 120,
+    contact: 120,
+  };
+  for (const [key, max] of Object.entries(limits)) {
+    if ((data[key] || "").length > max) {
+      blockers.push(`${key} exceeds max length (${max} chars).`);
+    }
+  }
+  const combined = Object.values(data).join("\n");
+  if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(combined)) {
+    blockers.push("Remove hidden control or invisible characters.");
+  }
+  if (/(.)\1{120,}/.test(combined)) {
+    blockers.push("Repeated-character flood detected.");
+  }
+  if (/<\s*\/?\s*(?:script|iframe|object|embed|svg|img|style|link|meta|form|input|button|a|div|span|body|head|html)\b[^>]*>/i.test(combined)) {
+    blockers.push("HTML/SVG/script tags are not allowed in prompts.");
+  } else if (/<\s*\/?\s*(?!call_context\b)[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>/.test(data.prompt)) {
+    blockers.push("Raw HTML-like markup is not allowed in prompts.");
+  }
+  if (/\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=/i.test(combined)) {
+    blockers.push("Inline event handlers (e.g. onerror=) are not allowed.");
+  }
+  if (/\b(?:javascript|vbscript|data)\s*:/i.test(combined)) {
+    blockers.push("Dangerous URL schemes (javascript:, vbscript:, data:) are not allowed.");
+  }
+  if (
+    /\bsk-[A-Za-z0-9_-]{20,}\b|\bAIza[0-9A-Za-z_-]{30,}\b|\bghp_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bBearer\s+[A-Za-z0-9._-]{20,}|-----BEGIN [A-Z ]+PRIVATE KEY-----/.test(
+      combined
+    )
+  ) {
+    blockers.push("Possible API key, token, or private key detected. Remove secrets before submitting.");
+  }
+  return blockers;
+}
+
 async function handlePromptSubmit(e) {
   e.preventDefault();
   const data = readSubmitForm();
+  const errEl = el("sub-security-error");
+  const blockers = scanSubmissionClient(data);
+  if (blockers.length > 0) {
+    errEl.textContent = `Blocked by security check: ${blockers.join(" ")}`;
+    errEl.classList.remove("hidden");
+    return;
+  }
+  errEl.classList.add("hidden");
+  errEl.textContent = "";
+
   const body = formatSubmissionBody(data);
   trackEvent("submit_sent", { meta: { category: data.category, kind: data.kind } });
 
