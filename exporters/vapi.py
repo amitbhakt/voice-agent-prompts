@@ -22,6 +22,7 @@ def export_vapi(agent: LoadedAgent) -> dict[str, Any]:
         for tool in agent.tools
     ]
 
+    system_prompt = _compile_system_prompt(agent)
     return {
         "name": agent.title,
         "firstMessage": agent.opening_line,
@@ -38,7 +39,8 @@ def export_vapi(agent: LoadedAgent) -> dict[str, Any]:
             "provider": "openai",
             "model": "gpt-4o-mini",
             "temperature": 0.4,
-            "systemPrompt": _compile_system_prompt(agent),
+            "systemPrompt": system_prompt,
+            "messages": [{"role": "system", "content": system_prompt}],
             **({"tools": vapi_tools} if vapi_tools else {}),
         },
         "metadata": {

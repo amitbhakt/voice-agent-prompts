@@ -51,9 +51,9 @@ const PLATFORMS = [
     key: "vapi",
     label: "Vapi",
     filename: "vapi.json",
-    badge: "Needs voiceId",
-    caveat: "Replace REPLACE_WITH_VOICE_ID with a real 11labs voiceId and connect webhook URLs for any listed tools.",
-    tip: "1) Click Download or Copy. 2) POST to https://api.vapi.ai/assistant with your private API key.",
+    badge: "1-command upload",
+    caveat: "Replace REPLACE_WITH_VOICE_ID in Vapi Settings (or JSON), and never paste your private API key into any website — paste it only in your terminal.",
+    tip: "1) Click Copy curl. 2) Paste into your terminal, swap YOUR_VAPI_PRIVATE_API_KEY, and press Enter — your assistant is created in Vapi instantly.",
   },
   {
     key: "retell",
@@ -757,6 +757,8 @@ async function renderCode() {
   const agent = state.activeAgent;
   if (!agent) return;
   const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
+  const curlBtn = el("copy-curl-btn");
+  if (curlBtn) curlBtn.classList.toggle("hidden", plat.key !== "vapi");
   el("import-tip").innerHTML = `
     <div><strong>How to use:</strong> ${escapeHtml(plat.tip)}</div>
     <div class="import-caveat"><strong>Note (${escapeHtml(plat.badge)}):</strong> ${escapeHtml(plat.caveat)}</div>
@@ -967,6 +969,22 @@ function wireEvents() {
   el("fill-vars-toggle")?.addEventListener("change", (e) => {
     state.fillVars = e.target.checked;
     renderCode();
+  });
+
+  el("copy-curl-btn")?.addEventListener("click", () => {
+    const payload = el("code-output").querySelector("code").textContent;
+    let delim = "VAPI_EOF";
+    while (payload.includes(delim)) delim += "_X";
+    const cmd = [
+      `curl -X POST https://api.vapi.ai/assistant \\`,
+      `  -H "Authorization: Bearer YOUR_VAPI_PRIVATE_API_KEY" \\`,
+      `  -H "Content-Type: application/json" \\`,
+      `  --data-binary @- <<'${delim}'`,
+      payload,
+      delim,
+    ].join("\n");
+    copyText(cmd, "Copied Vapi curl command — swap your API key in terminal");
+    if (state.activeAgent) recordDownload(state.activeAgent.id, "copy", "vapi");
   });
 
   el("copy-code-btn")?.addEventListener("click", () => {
