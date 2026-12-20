@@ -551,9 +551,17 @@ function renderSidebar(agent) {
     evalsCard.classList.add("hidden");
   }
 
-  el("modal-author").textContent = agent.author?.github
-    ? `By ${agent.author.name} (@${agent.author.github}) · ${agent.license}`
-    : `License: ${agent.license}`;
+  const authorEl = el("modal-author");
+  const authorName = agent.author?.name || "AI Curated";
+  const authorGithub = agent.author?.github?.replace(/^@/, "");
+  const authorUrl =
+    agent.author?.url || (authorGithub ? `https://github.com/${encodeURIComponent(authorGithub)}` : "");
+  if (authorUrl) {
+    const label = authorGithub ? `${authorName} (@${authorGithub})` : authorName;
+    authorEl.innerHTML = `By <a href="${escapeHtml(authorUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a> · ${escapeHtml(agent.license)}`;
+  } else {
+    authorEl.textContent = `By ${authorName} · ${agent.license}`;
+  }
   el("modal-source-link").href = agent.source_url;
 }
 

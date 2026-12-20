@@ -42,13 +42,24 @@ def _compile_system_prompt(agent: LoadedAgent) -> str:
     return "\n\n".join(s.strip() for s in sections if s.strip())
 
 
+def _author_credit(agent: LoadedAgent) -> str:
+    name = agent.author.get("name", "Community")
+    github = agent.author.get("github")
+    url = agent.author.get("url") or (f"https://github.com/{github}" if github else None)
+    if url and github:
+        return f"Author: [{name} (@{github})]({url}) | "
+    if url:
+        return f"Author: [{name}]({url}) | "
+    return f"Author: {name} | "
+
+
 def export_markdown(agent: LoadedAgent) -> str:
     """Return a ready-to-copy Markdown document for any LLM or voice platform."""
     lines = [
         f"# {agent.title}",
         "",
         f"> {agent.summary}",
-        f"> Source: {agent.source_url} | License: {agent.license}",
+        f"> {_author_credit(agent)}Source: {agent.source_url} | License: {agent.license}",
         "",
         "## Opening Line",
         "",

@@ -1,7 +1,7 @@
 # Hinglish E-commerce Order Support
 
 > Natural Hindi-English code-switching voice agent that looks up order status, explains delays, and escalates damaged or missing items.
-> Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/multilingual/hinglish-order-support | License: CC-BY-4.0
+> Author: AI Curated | Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/multilingual/hinglish-order-support | License: CC-BY-4.0
 
 ## Opening Line
 

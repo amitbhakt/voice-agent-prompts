@@ -8,8 +8,7 @@ difficulty: beginner
 license: CC-BY-4.0
 tags: [booking, receptionist, healthcare, triage]
 author:
-  name: Amit Bhakt
-  github: amitbhakt
+  name: AI Curated
 
 summary: Answers inbound clinic calls, screens urgent symptoms for safety, and books or reschedules appointments naturally.
 

@@ -1,7 +1,7 @@
 # Real Estate Lead Qualification
 
 > Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.
-> Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification | License: CC-BY-4.0
+> Author: AI Curated | Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification | License: CC-BY-4.0
 
 ## Opening Line
 

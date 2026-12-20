@@ -8,8 +8,7 @@ difficulty: intermediate
 license: CC-BY-4.0
 tags: [hinglish, hindi, ecommerce, order-tracking, support]
 author:
-  name: Amit Bhakt
-  github: amitbhakt
+  name: AI Curated
 
 summary: Natural Hindi-English code-switching voice agent that looks up order status, explains delays, and escalates damaged or missing items.
 

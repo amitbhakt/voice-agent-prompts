@@ -20,8 +20,7 @@
       ],
       "summary": "Answers inbound clinic calls, screens urgent symptoms for safety, and books or reschedules appointments naturally.",
       "author": {
-        "name": "Amit Bhakt",
-        "github": "amitbhakt"
+        "name": "AI Curated"
       },
       "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/healthcare/clinic-appointment-booking",
       "opening_line": "Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?",
@@ -114,8 +113,7 @@
       ],
       "summary": "Natural Hindi-English code-switching voice agent that looks up order status, explains delays, and escalates damaged or missing items.",
       "author": {
-        "name": "Amit Bhakt",
-        "github": "amitbhakt"
+        "name": "AI Curated"
       },
       "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/multilingual/hinglish-order-support",
       "opening_line": "Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?",
@@ -199,8 +197,7 @@
       ],
       "summary": "Follows up with new property inquiries, qualifies budget, preferred area, and timeline, and books a site visit or callback.",
       "author": {
-        "name": "Amit Bhakt",
-        "github": "amitbhakt"
+        "name": "AI Curated"
       },
       "source_url": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/real-estate/real-estate-lead-qualification",
       "opening_line": "Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?",

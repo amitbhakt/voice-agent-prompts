@@ -14,7 +14,7 @@ body:
     id: submitter_contact
     attributes:
       label: Contact (GitHub handle or email)
-      description: "Note: GitHub issues are public. Prefer your @github handle if you don't want your email visible publicly."
+      description: "Add your @github handle to get a profile backlink when published! Note: GitHub issues are public."
       placeholder: "e.g. @janedoe or jane@example.com"
     validations:
       required: true

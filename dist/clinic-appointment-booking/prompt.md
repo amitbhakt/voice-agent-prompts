@@ -1,7 +1,7 @@
 # Dental & Clinic Appointment Booking
 
 > Answers inbound clinic calls, screens urgent symptoms for safety, and books or reschedules appointments naturally.
-> Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/healthcare/clinic-appointment-booking | License: CC-BY-4.0
+> Author: AI Curated | Source: https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/healthcare/clinic-appointment-booking | License: CC-BY-4.0
 
 ## Opening Line
 
