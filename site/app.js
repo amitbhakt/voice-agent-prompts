@@ -120,6 +120,25 @@ const LANGUAGE_OPTIONS = [
   { code: "pa-IN", label: "Punjabi" },
 ];
 
+const _langDisplayNames =
+  typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(["en"], { type: "language" })
+    : null;
+
+function getLanguageLabel(code) {
+  const match = LANGUAGE_OPTIONS.find((l) => l.code.toLowerCase() === String(code).toLowerCase());
+  if (match) return match.label;
+  if (_langDisplayNames) {
+    try {
+      const name = _langDisplayNames.of(code);
+      if (name) return name;
+    } catch {
+      // fall through to raw code
+    }
+  }
+  return code;
+}
+
 const state = {
   catalog: { agents: [], building_blocks: [] },
   search: "",
@@ -429,13 +448,15 @@ function populateFilters() {
     catRow.appendChild(btn);
   }
 
-  const langs = [...new Set(state.catalog.agents.flatMap((a) => a.languages))].sort();
+  const langs = [...new Set(state.catalog.agents.flatMap((a) => a.languages))].sort((a, b) =>
+    getLanguageLabel(a).localeCompare(getLanguageLabel(b))
+  );
   const langSelect = el("language-filter");
   if (langSelect.options.length <= 1) {
     for (const lang of langs) {
       const opt = document.createElement("option");
       opt.value = lang;
-      opt.textContent = lang;
+      opt.textContent = getLanguageLabel(lang);
       langSelect.appendChild(opt);
     }
   }
@@ -456,6 +477,7 @@ function getFilteredAgents() {
       a.direction,
       ...(a.tags || []),
       ...(a.languages || []),
+      ...(a.languages || []).map((l) => getLanguageLabel(l)),
       ...(a.tools || []).map((t) => t.name),
     ]
       .join(" ")
