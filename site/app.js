@@ -662,7 +662,7 @@ function renderTabs() {
     btn.ariaSelected = state.activePlatform === p.key ? "true" : "false";
     btn.className = `tab-btn ${state.activePlatform === p.key ? "active" : ""}`;
     btn.textContent = p.label;
-    btn.title = `${p.badge}: ${p.caveat}`;
+    btn.setAttribute("aria-label", `${p.label} (${p.badge}): ${p.caveat}`);
     btn.addEventListener("click", () => {
       state.activePlatform = p.key;
       renderTabs();

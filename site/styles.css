@@ -654,9 +654,9 @@ select {
 .tab-hover-tip {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 8px);
-  z-index: 30;
-  width: 260px;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: 270px;
   padding: 9px 11px;
   border-radius: 9px;
   border: 1px solid var(--border-strong);
@@ -667,7 +667,7 @@ select {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   pointer-events: none;
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(-4px);
   transition: opacity 0.14s ease, transform 0.14s ease;
 }
 
