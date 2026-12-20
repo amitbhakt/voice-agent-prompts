@@ -365,12 +365,16 @@ async function handleAuthCallback(url: URL, env: Env): Promise<Response> {
       "User-Agent": GITHUB_UA,
     },
   });
-  const user = (await userRes.json().catch(() => ({}))) as { login?: string };
+  const user = (await userRes.json().catch(() => ({}))) as { login?: string; name?: string | null };
   if (!user.login) {
     return authResultPage(opener, { error: "Could not read your GitHub profile" });
   }
   logEvent({ event: "github_sign_in" });
-  return authResultPage(opener, { token: tokenData.access_token, login: user.login });
+  return authResultPage(opener, {
+    token: tokenData.access_token,
+    login: user.login,
+    name: (user.name || "").slice(0, 120),
+  });
 }
 
 async function isSubmitRateLimited(request: Request): Promise<boolean> {

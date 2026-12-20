@@ -1390,8 +1390,20 @@ function handleGithubAuthMessage(event) {
   }
   githubAuth.token = String(msg.token);
   githubAuth.login = String(msg.login || "");
+  prefillFromGithub(String(msg.name || ""));
   renderGithubAuth();
   showToast(`Signed in as @${githubAuth.login}`);
+}
+
+/** Fill name and contact from the GitHub profile, without overwriting what the user typed. */
+function prefillFromGithub(name) {
+  const nameInput = el("sub-name");
+  const contactInput = el("sub-email");
+  if (!nameInput.value.trim()) nameInput.value = name || githubAuth.login;
+  if (!contactInput.value.trim() && githubAuth.login) {
+    contactInput.value = `@${githubAuth.login}`;
+    updateContactValidationHint();
+  }
 }
 
 function signOutGithub() {
