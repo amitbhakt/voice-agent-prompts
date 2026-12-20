@@ -33,6 +33,7 @@ body:
         - Full Agent Blueprint
         - Reusable Building Block
         - Dograh Workflow JSON
+        - LiveKit Agent Code (agent.py)
     validations:
       required: true
   - type: dropdown
@@ -75,7 +76,7 @@ body:
     id: prompt
     attributes:
       label: Prompt Content
-      description: "Please remove any real API keys, phone numbers, client names, or secrets. Use {{placeholders}} instead. For Type = Dograh Workflow JSON, paste the exported workflow JSON here (max 60,000 characters)."
+      description: "Please remove any real API keys, phone numbers, client names, or secrets. Use {{placeholders}} instead. For Type = Dograh Workflow JSON, paste the exported workflow JSON; for LiveKit Agent Code, paste src/agent.py from your LiveKit export (max 60,000 characters)."
       placeholder: "Paste your voice prompt here..."
     validations:
       required: true

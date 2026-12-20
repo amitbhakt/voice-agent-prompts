@@ -1029,8 +1029,8 @@ function wireEvents() {
   el("sub-email").addEventListener("input", updateContactValidationHint);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
   el("sub-kind").addEventListener("change", updateSubmitKindUi);
-  el("sub-dograh-upload").addEventListener("click", () => el("sub-dograh-file").click());
-  el("sub-dograh-file").addEventListener("change", handleDograhFile);
+  el("sub-file-upload").addEventListener("click", () => el("sub-file-input").click());
+  el("sub-file-input").addEventListener("change", handleSubmitFile);
   el("gh-signin-btn").addEventListener("click", () => {
     if (githubAuth.token) signOutGithub();
     else startGithubSignIn();
@@ -1182,19 +1182,14 @@ function updateSubmitCacheEstimate() {
   const prompt = el("sub-prompt").value.trim();
   const opening = el("sub-opening").value.trim();
   const target = el("sub-cache-estimate");
-  if (el("sub-kind").value === DOGRAH_KIND) {
+  const fileKind = FILE_KINDS[el("sub-kind").value];
+  if (fileKind) {
     if (!prompt) {
-      target.textContent = "Paste or upload a Dograh workflow export.";
+      target.textContent = fileKind.empty;
       return;
     }
-    const norm = normalizeDograhJson(prompt);
-    if (norm.error) {
-      target.textContent = `⚠ ${norm.error}`;
-      return;
-    }
-    const nodes = norm.parsed.workflow_definition.nodes;
-    const steps = nodes.filter((n) => n && (n.type === "agentNode" || n.type === "endCall")).length;
-    target.textContent = `✓ Dograh workflow: ${nodes.length} nodes (${steps} steps), ${norm.parsed.workflow_definition.edges.length} edges, ${norm.text.length.toLocaleString()} chars.`;
+    const checked = fileKind.check(prompt);
+    target.textContent = checked.error ? `⚠ ${checked.error}` : checked.summary;
     return;
   }
   if (!prompt) {
@@ -1311,7 +1306,7 @@ function scanSubmissionClient(data) {
   const limits = {
     title: 100,
     opening: 400,
-    prompt: data.kind === DOGRAH_KIND ? DOGRAH_MAX_CHARS : 30000,
+    prompt: data.kind === DOGRAH_KIND ? DOGRAH_MAX_CHARS : data.kind === LIVEKIT_KIND ? LIVEKIT_MAX_CHARS : 30000,
     notes: 2000,
     name: 120,
     contact: 120,
@@ -1322,24 +1317,32 @@ function scanSubmissionClient(data) {
     }
   }
   const combined = Object.values(data).join("\n");
+  // Code is checked for markup on the server, after the prompts are pulled out of it.
+  const shapeText =
+    data.kind === LIVEKIT_KIND
+      ? Object.entries(data)
+          .filter(([key]) => key !== "prompt")
+          .map(([, value]) => value)
+          .join("\n")
+      : combined;
   if (!data.languages || !data.languages.trim()) {
     blockers.push("Select at least one language.");
   }
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(combined)) {
     blockers.push("Remove hidden control or invisible characters.");
   }
-  if (/(.)\1{120,}/.test(combined)) {
+  if (/(.)\1{120,}/.test(shapeText)) {
     blockers.push("Repeated-character flood detected.");
   }
-  if (/<\s*\/?\s*(?:script|iframe|object|embed|svg|img|style|link|meta|form|input|button|a|div|span|body|head|html)\b[^>]*>/i.test(combined)) {
+  if (/<\s*\/?\s*(?:script|iframe|object|embed|svg|img|style|link|meta|form|input|button|a|div|span|body|head|html)\b[^>]*>/i.test(shapeText)) {
     blockers.push("HTML/SVG/script tags are not allowed in prompts.");
-  } else if (data.kind !== DOGRAH_KIND && /<\s*\/?\s*(?!call_context\b)[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>/.test(data.prompt)) {
+  } else if (!FILE_KINDS[data.kind] && /<\s*\/?\s*(?!call_context\b)[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>/.test(data.prompt)) {
     blockers.push("Raw HTML-like markup is not allowed in prompts.");
   }
-  if (/\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=/i.test(combined)) {
+  if (/\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=/i.test(shapeText)) {
     blockers.push("Inline event handlers (e.g. onerror=) are not allowed.");
   }
-  if (/\b(?:javascript|vbscript|data)\s*:/i.test(combined)) {
+  if (/\b(?:javascript|vbscript|data)\s*:/i.test(shapeText)) {
     blockers.push("Dangerous URL schemes (javascript:, vbscript:, data:) are not allowed.");
   }
   if (
@@ -1356,14 +1359,15 @@ async function handlePromptSubmit(e) {
   e.preventDefault();
   const data = readSubmitForm();
   const errEl = el("sub-security-error");
-  if (data.kind === DOGRAH_KIND) {
-    const norm = normalizeDograhJson(data.prompt);
-    if (norm.error) {
-      errEl.textContent = norm.error;
+  const fileKind = FILE_KINDS[data.kind];
+  if (fileKind) {
+    const checked = fileKind.check(data.prompt);
+    if (checked.error) {
+      errEl.textContent = checked.error;
       errEl.classList.remove("hidden");
       return;
     }
-    data.prompt = norm.text;
+    data.prompt = checked.text;
   }
   const blockers = scanSubmissionClient(data);
   if (blockers.length > 0) {
@@ -1391,10 +1395,12 @@ async function handlePromptSubmit(e) {
   closeSubmitModal();
 }
 
-// --- Dograh workflow JSON submissions ---
+// --- File-based submissions: Dograh workflow JSON and LiveKit agent.py ---
 const DOGRAH_KIND = "Dograh Workflow JSON";
+const LIVEKIT_KIND = "LiveKit Agent Code (agent.py)";
 // GitHub issues hold at most 65,536 chars; keep room for the other fields.
 const DOGRAH_MAX_CHARS = 60000;
+const LIVEKIT_MAX_CHARS = 60000;
 
 /** Check the shape and return pretty JSON, or compact JSON if pretty is too big. */
 function normalizeDograhJson(raw) {
@@ -1409,26 +1415,82 @@ function normalizeDograhJson(raw) {
     return { error: "This doesn't look like a Dograh workflow export (missing workflow_definition with nodes and edges)." };
   }
   const pretty = JSON.stringify(parsed, null, 2);
-  if (pretty.length <= DOGRAH_MAX_CHARS) return { text: pretty, parsed };
-  const compact = JSON.stringify(parsed);
-  if (compact.length <= DOGRAH_MAX_CHARS) return { text: compact, parsed };
-  return { error: `Workflow JSON is too large (${compact.length.toLocaleString()} chars, max ${DOGRAH_MAX_CHARS.toLocaleString()}).` };
+  const text = pretty.length <= DOGRAH_MAX_CHARS ? pretty : JSON.stringify(parsed);
+  if (text.length > DOGRAH_MAX_CHARS) {
+    return { error: `Workflow JSON is too large (${text.length.toLocaleString()} chars, max ${DOGRAH_MAX_CHARS.toLocaleString()}).` };
+  }
+  const nodes = wf.nodes;
+  const steps = nodes.filter((n) => n && (n.type === "agentNode" || n.type === "endCall")).length;
+  return {
+    text,
+    name: parsed.name,
+    summary: `✓ Dograh workflow: ${nodes.length} nodes (${steps} steps), ${wf.edges.length} edges, ${text.length.toLocaleString()} chars.`,
+  };
 }
 
+/** Light check only; the server parses the code properly (without running it). */
+function checkLivekitCode(raw) {
+  const text = raw.trim();
+  if (!/\blivekit\b/.test(text)) {
+    return { error: "This doesn't look like a LiveKit agent. Upload src/agent.py from your LiveKit export." };
+  }
+  if (text.length > LIVEKIT_MAX_CHARS) {
+    return { error: `Code is too large (${text.length.toLocaleString()} chars, max ${LIVEKIT_MAX_CHARS.toLocaleString()}).` };
+  }
+  if (text.includes("```")) {
+    return { error: "Remove ``` (triple backticks) from the code before submitting." };
+  }
+  const agents = (text.match(/\bclass\s+\w+\s*\([^)]*\bAgent\s*\)/g) || []).length;
+  const prompts = (text.match(/\binstructions\s*=/g) || []).length;
+  if (!prompts) {
+    return { error: "No instructions= found. The prompt in agent.py must be passed as instructions=\"...\"." };
+  }
+  return {
+    text,
+    summary: `✓ LiveKit agent code: ${agents || 1} agent${agents > 1 ? "s" : ""}, ${text.length.toLocaleString()} chars. Only the prompts are kept; the code is never run.`,
+  };
+}
+
+const FILE_KINDS = {
+  [DOGRAH_KIND]: {
+    label: "Dograh workflow JSON *",
+    upload: "Upload .json file →",
+    accept: ".json,application/json",
+    placeholder:
+      "Paste the workflow JSON exported from Dograh, or upload the .json file. Tool IDs, credentials, and webhook URLs are stripped automatically.",
+    empty: "Paste or upload a Dograh workflow export.",
+    check: normalizeDograhJson,
+  },
+  [LIVEKIT_KIND]: {
+    label: "LiveKit agent.py *",
+    upload: "Upload agent.py →",
+    accept: ".py,text/x-python",
+    placeholder:
+      "Paste or upload src/agent.py from your LiveKit export (Agent Builder → download code). We read the instructions and greeting from it; the code is never run.",
+    empty: "Paste or upload src/agent.py from your LiveKit export.",
+    check: checkLivekitCode,
+  },
+};
+
 function updateSubmitKindUi() {
-  const isDograh = el("sub-kind").value === DOGRAH_KIND;
+  const cfg = FILE_KINDS[el("sub-kind").value];
   const prompt = el("sub-prompt");
-  el("sub-prompt-label").textContent = isDograh ? "Dograh workflow JSON *" : "Prompt content *";
-  prompt.placeholder = isDograh
-    ? "Paste the workflow JSON exported from Dograh, or upload the .json file. Tool IDs, credentials, and webhook URLs are stripped automatically."
+  el("sub-prompt-label").textContent = cfg ? cfg.label : "Prompt content *";
+  prompt.placeholder = cfg
+    ? cfg.placeholder
     : "Paste your voice prompt here. Use {{placeholders}} instead of real company names, phone numbers, or API keys.";
-  prompt.classList.toggle("mono", isDograh);
-  el("sub-dograh-upload").classList.toggle("hidden", !isDograh);
-  el("sub-open-guide").classList.toggle("hidden", isDograh);
+  prompt.classList.toggle("mono", Boolean(cfg));
+  const upload = el("sub-file-upload");
+  upload.classList.toggle("hidden", !cfg);
+  if (cfg) {
+    upload.textContent = cfg.upload;
+    el("sub-file-input").accept = cfg.accept;
+  }
+  el("sub-open-guide").classList.toggle("hidden", Boolean(cfg));
   updateSubmitCacheEstimate();
 }
 
-async function handleDograhFile(e) {
+async function handleSubmitFile(e) {
   const file = e.target.files?.[0];
   e.target.value = "";
   if (!file) return;
@@ -1438,10 +1500,11 @@ async function handleDograhFile(e) {
   }
   el("sub-prompt").value = await file.text();
   updateSubmitCacheEstimate();
+  const cfg = FILE_KINDS[el("sub-kind").value];
+  const result = cfg ? cfg.check(el("sub-prompt").value) : {};
   const title = el("sub-title");
-  const norm = normalizeDograhJson(el("sub-prompt").value);
-  if (!title.value.trim() && norm.parsed?.name) title.value = String(norm.parsed.name).slice(0, 100);
-  showToast(norm.error ? "File loaded, but it has a problem — see below" : `Loaded ${file.name}`);
+  if (!title.value.trim() && result.name) title.value = String(result.name).slice(0, 100);
+  showToast(result.error ? "File loaded, but it has a problem — see below" : `Loaded ${file.name}`);
 }
 
 // --- GitHub sign-in + on-page submission (via the stats worker) ---

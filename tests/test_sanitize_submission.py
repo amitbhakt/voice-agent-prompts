@@ -236,3 +236,107 @@ outbound
     fields = parse_github_issue_form(body)
     assert fields["kind"] == "Dograh Workflow JSON"
     assert scan_fields(fields).ok
+
+
+# --- LiveKit agent.py submissions --------------------------------------------
+
+LIVEKIT_SINGLE = '''
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
+
+
+class DefaultAgent(Agent):
+    def __init__(self) -> None:
+        super().__init__(
+            instructions="""You are a friendly assistant for {{company_name}}.
+
+Keep replies to one or two short sentences.""",
+        )
+
+    async def on_enter(self):
+        await self.session.say("Hi, thanks for calling {{company_name}}. How can I help?")
+
+
+server = AgentServer()
+'''
+
+LIVEKIT_HANDOFF = '''
+from livekit.agents import Agent
+
+GREETER_PROMPT = "Greet the caller and find out what they need."
+
+
+class Greeter(Agent):
+    def __init__(self) -> None:
+        super().__init__(instructions=GREETER_PROMPT)
+
+    async def on_enter(self):
+        await self.session.generate_reply(instructions="Greet the user.")
+
+
+class BookingAgent(Agent):
+    def __init__(self, city: str) -> None:
+        super().__init__(instructions=f"Book a table in {city}. Ask for party size first.")
+'''
+
+
+def _livekit_fields(code: str, **overrides):
+    return _clean_fields(
+        kind="LiveKit Agent Code (agent.py)",
+        title="LiveKit Front Desk",
+        category="support",
+        opening_line="",
+        prompt=code,
+        **overrides,
+    )
+
+
+def test_livekit_single_agent_creates_valid_agent(tmp_path: Path):
+    import yaml
+
+    fields = _livekit_fields(LIVEKIT_SINGLE)
+    assert scan_fields(fields).ok
+    slug, _ = create_files_from_fields(fields, repo_root=tmp_path)
+    agent_dir = tmp_path / "agents" / "support" / slug
+    assert not validate_agent_dir(agent_dir).errors
+    manifest = yaml.safe_load((agent_dir / "agent.yaml").read_text(encoding="utf-8"))
+    assert manifest["opening_line"].startswith("Hi, thanks for calling {{company_name}}")
+    assert "livekit" in manifest["tags"]
+    assert [v["name"] for v in manifest["variables"]] == ["company_name"]
+    assert "friendly assistant" in (agent_dir / "prompts" / "main.md").read_text(encoding="utf-8")
+
+
+def test_livekit_handoff_agents_become_nodes(tmp_path: Path):
+    import yaml
+
+    fields = _livekit_fields(LIVEKIT_HANDOFF)
+    assert scan_fields(fields).ok
+    slug, _ = create_files_from_fields(fields, repo_root=tmp_path)
+    agent_dir = tmp_path / "agents" / "support" / slug
+    assert not validate_agent_dir(agent_dir).errors
+    manifest = yaml.safe_load((agent_dir / "agent.yaml").read_text(encoding="utf-8"))
+    assert [n["id"] for n in manifest["nodes"]] == ["greeter", "booking_agent"]
+    booking = (agent_dir / "prompts" / "booking_agent.md").read_text(encoding="utf-8")
+    assert "{{city}}" in booking
+
+
+def test_livekit_blocks_bad_code_secrets_and_markup():
+    assert not scan_fields(_livekit_fields("def broken(:\n")).ok
+    assert not scan_fields(_livekit_fields("x = 1\n")).ok  # not LiveKit
+    assert not scan_fields(_livekit_fields("from livekit.agents import Agent\n")).ok  # no prompt
+    with_key = LIVEKIT_SINGLE + '\nOPENAI_API_KEY = "sk-1234567890abcdefghijklmnop"\n'
+    assert not scan_fields(_livekit_fields(with_key)).ok
+    with_html = LIVEKIT_SINGLE.replace("friendly assistant", "<script>alert(1)</script>")
+    assert not scan_fields(_livekit_fields(with_html)).ok
+
+
+def test_livekit_code_is_parsed_not_run(tmp_path: Path):
+    marker = tmp_path / "ran.txt"
+    code = LIVEKIT_SINGLE + f"\nopen({str(marker)!r}, 'w').write('x')\n"
+    assert scan_fields(_livekit_fields(code)).ok
+    create_files_from_fields(_livekit_fields(code), repo_root=tmp_path)
+    assert not marker.exists()
+
+
+def test_livekit_code_in_python_fence_from_website():
+    fields = _livekit_fields(f"```python\n{LIVEKIT_SINGLE.strip()}\n```")
+    assert scan_fields(fields).ok

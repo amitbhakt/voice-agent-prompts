@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -21,6 +22,9 @@ MAX_DOGRAH_JSON_LEN = 60_000
 MAX_DOGRAH_NODES = 50
 MAX_DOGRAH_EDGES = 100
 MAX_NOTES_LEN = 2_000
+LIVEKIT_KIND = "LiveKit Agent Code (agent.py)"
+MAX_LIVEKIT_CODE_LEN = 60_000
+MAX_LIVEKIT_AGENTS = 20
 STRIPPED_NODE_KEYS = {
     "tool_uuids",
     "mcp_tool_filters",
@@ -218,9 +222,141 @@ def sanitize_dograh_json(raw_json: str) -> tuple[dict, list[str], ScanReport]:
     return sanitized, sorted(set(stripped)), report
 
 
+def _literal_text(node: ast.AST | None, consts: dict[str, ast.AST]) -> str | None:
+    """Text of a string literal, f-string ({x} becomes {{x}}), or module-level string constant."""
+    if node is None:
+        return None
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        parts: list[str] = []
+        for v in node.values:
+            if isinstance(v, ast.Constant) and isinstance(v.value, str):
+                parts.append(v.value)
+            elif isinstance(v, ast.FormattedValue) and isinstance(v.value, ast.Name):
+                parts.append("{{" + v.value.id + "}}")
+            else:
+                parts.append("{{value}}")
+        return "".join(parts)
+    if isinstance(node, ast.Name) and node.id in consts:
+        return _literal_text(consts[node.id], {})
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _literal_text(node.left, consts), _literal_text(node.right, consts)
+        if left is not None and right is not None:
+            return left + right
+    return None
+
+
+def _kwarg(call: ast.Call, name: str) -> ast.AST | None:
+    return next((k.value for k in call.keywords if k.arg == name), None)
+
+
+def extract_livekit_agent(raw_code: str) -> tuple[dict, ScanReport]:
+    """Read prompts out of a LiveKit Agents `agent.py` by parsing it. The code is never run.
+
+    Returns {"agents": [{"name", "instructions", "greeting", "greeting_instructions"}]}.
+    """
+    report = ScanReport()
+    raw_code = _strip_code_fence(raw_code)
+    if len(raw_code) > MAX_LIVEKIT_CODE_LEN:
+        report.blockers.append(
+            f"LiveKit code exceeds max size ({len(raw_code)} > {MAX_LIVEKIT_CODE_LEN} chars)."
+        )
+        return {"agents": []}, report
+    try:
+        tree = ast.parse(raw_code)
+    except SyntaxError as exc:
+        report.blockers.append(f"LiveKit code is not valid Python (line {exc.lineno}: {exc.msg}).")
+        return {"agents": []}, report
+
+    imports_livekit = any(
+        (isinstance(n, ast.ImportFrom) and (n.module or "").startswith("livekit"))
+        or (isinstance(n, ast.Import) and any(a.name.startswith("livekit") for a in n.names))
+        for n in ast.walk(tree)
+    )
+    if not imports_livekit:
+        report.blockers.append("This doesn't look like a LiveKit agent (no `livekit` import).")
+
+    consts = {
+        t.id: n.value
+        for n in tree.body
+        if isinstance(n, ast.Assign)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    }
+
+    def is_agent_base(b: ast.AST) -> bool:
+        return (isinstance(b, ast.Name) and b.id == "Agent") or (
+            isinstance(b, ast.Attribute) and b.attr == "Agent"
+        )
+
+    agents: list[dict] = []
+    for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
+        if not any(is_agent_base(b) for b in cls.bases):
+            continue
+        entry = {"name": cls.name, "instructions": "", "greeting": "", "greeting_instructions": ""}
+        for node in ast.walk(cls):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            fname = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            if fname == "__init__" and not entry["instructions"]:
+                entry["instructions"] = _literal_text(_kwarg(node, "instructions"), consts) or ""
+            elif fname == "say" and not entry["greeting"] and node.args:
+                entry["greeting"] = _literal_text(node.args[0], consts) or ""
+            elif fname == "generate_reply" and not entry["greeting_instructions"]:
+                entry["greeting_instructions"] = _literal_text(_kwarg(node, "instructions"), consts) or ""
+        if entry["instructions"]:
+            agents.append(entry)
+
+    # Plain `Agent(instructions="...")` without a subclass.
+    if not agents:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "Agent":
+                text = _literal_text(_kwarg(node, "instructions"), consts)
+                if text:
+                    agents.append({"name": "Agent", "instructions": text, "greeting": "", "greeting_instructions": ""})
+
+    if not agents:
+        report.blockers.append(
+            "No agent instructions found. Upload the `src/agent.py` from your LiveKit export, "
+            "with `instructions=` written as a plain string."
+        )
+    if len(agents) > MAX_LIVEKIT_AGENTS:
+        report.blockers.append(f"Too many agents ({len(agents)} > {MAX_LIVEKIT_AGENTS}).")
+    for a in agents:
+        for k in ("instructions", "greeting", "greeting_instructions"):
+            a[k] = strip_invisible(a[k])
+
+    # Hard-coded keys anywhere in the code, not just in the prompts.
+    for pattern, label in SECRET_PATTERNS:
+        if pattern.search(raw_code):
+            report.blockers.append(f"Secret scan failed inside LiveKit code: {label}.")
+    return {"agents": agents}, report
+
+
+def _livekit_as_prompt_fields(fields: dict[str, str], agents: list[dict]) -> dict[str, str]:
+    """The prompt text a LiveKit upload turns into, for the normal prompt scan."""
+    prompt = "\n\n".join(a["instructions"] for a in agents)
+    greeting = next((a["greeting"] for a in agents if a["greeting"]), "")
+    return {
+        **fields,
+        "kind": "Full Agent Blueprint",
+        "prompt": prompt,
+        "opening_line": fields.get("opening_line", "") or greeting,
+    }
+
+
 def scan_fields(fields: dict[str, str]) -> ScanReport:
     """Scan submitted fields for HTML/XSS, DoS, secrets, hidden chars, and injection."""
     kind = fields.get("kind", "Full Agent Blueprint")
+    if kind == LIVEKIT_KIND:
+        info, report = extract_livekit_agent(fields.get("prompt", ""))
+        if info["agents"]:
+            inner = scan_fields(_livekit_as_prompt_fields(fields, info["agents"]))
+            report.blockers.extend(inner.blockers)
+            report.warnings.extend(inner.warnings)
+        return report
     if kind == "Dograh Workflow JSON":
         _, _, report = sanitize_dograh_json(fields.get("prompt", ""))
         for key, limit in {
@@ -386,6 +522,68 @@ def create_files_from_fields(
             f"# {title}\n\n{credit}```text\n{prompt_text}\n```\n", encoding="utf-8"
         )
         return slug, [out]
+
+    if kind == LIVEKIT_KIND:
+        info, _ = extract_livekit_agent(fields["prompt"])
+        agents = info["agents"]
+        if len(agents) == 1:
+            single = _livekit_as_prompt_fields(fields, agents)
+            if agents[0]["greeting_instructions"] and not single["opening_line"]:
+                single["notes"] = (single.get("notes", "") + "\n\nGreeting instructions from LiveKit: "
+                                   + agents[0]["greeting_instructions"]).strip()
+            slug, paths = create_files_from_fields(single, repo_root=repo_root)
+            manifest_path = next(p for p in paths if p.name == "agent.yaml")
+            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            manifest["tags"] = [*manifest["tags"], "livekit"]
+            manifest["summary"] = f"Community-submitted LiveKit {category} agent for {title.lower()}."
+            manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+            return slug, paths
+
+        # Several Agent classes (handoffs): one node each. Handoff logic lives in
+        # code, so transitions are left for the reviewer to add.
+        agent_dir = repo_root / "agents" / category / slug
+        prompts_dir = agent_dir / "prompts"
+        prompts_dir.mkdir(parents=True, exist_ok=True)
+        written = []
+        node_objs = []
+        for idx, a in enumerate(agents):
+            node_id = (slugify(re.sub(r"(?<!^)(?=[A-Z])", "-", a["name"])) or f"step-{idx}").replace("-", "_")
+            if any(n["id"] == node_id for n in node_objs):
+                node_id = f"{node_id}_{idx}"
+            path = prompts_dir / f"{node_id}.md"
+            path.write_text(a["instructions"] + "\n", encoding="utf-8")
+            written.append(path)
+            node_objs.append({"id": node_id, "name": a["name"][:80], "prompt": f"prompts/{node_id}.md"})
+        opening_line = strip_invisible(fields.get("opening_line", "")) or next(
+            (a["greeting"] for a in agents if a["greeting"]), ""
+        ) or "Hello! How can I help you today?"
+        text = "\n".join([opening_line] + [a["instructions"] for a in agents])
+        used_vars = sorted(set(VAR_RE.findall(text)))
+        manifest = {
+            "id": slug,
+            "version": "1.0.0",
+            "title": title,
+            "category": category,
+            "direction": direction,
+            "languages": langs,
+            "difficulty": "intermediate",
+            "license": "CC-BY-4.0",
+            "tags": [category, direction, "livekit"],
+            "author": author,
+            "summary": f"Community-submitted LiveKit {category} agent for {title.lower()}.",
+            "voice_guidelines": {"max_sentences_per_turn": 2, "tone": "natural, concise, helpful", "barge_in_friendly": True},
+            "variables": [{"name": v, "description": f"Value for {v}.", "example": f"sample_{v}", "required": True} for v in used_vars],
+            "opening_line": opening_line,
+            "nodes": node_objs,
+            "evals": [
+                {"name": "Primary request", "caller": "Hi, I need help.", "expect": ["Responds concisely in a natural spoken tone."]},
+                {"name": "Clarification", "caller": "Could you repeat that briefly?", "expect": ["Clarifies without markdown or lists."]},
+            ],
+        }
+        manifest_path = agent_dir / "agent.yaml"
+        manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        written.append(manifest_path)
+        return slug, written
 
     if kind == "Dograh Workflow JSON":
         sanitized, _, _ = sanitize_dograh_json(fields["prompt"])

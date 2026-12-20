@@ -1587,3 +1587,9 @@ select {
 }
 
 .gh-auth-status strong { color: var(--text); }
+
+textarea.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-ligatures: none;
+}

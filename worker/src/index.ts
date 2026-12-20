@@ -205,7 +205,12 @@ const SUBMIT_LIMITS: Record<string, number> = {
 const DOGRAH_KIND = "Dograh Workflow JSON";
 // GitHub issue bodies max out at 65,536 chars; leave room for the other fields.
 const DOGRAH_MAX_CHARS = 60000;
-const SUBMIT_KINDS = new Set(["Full Agent Blueprint", "Reusable Building Block", DOGRAH_KIND]);
+const LIVEKIT_KIND = "LiveKit Agent Code (agent.py)";
+const CODE_KINDS: Record<string, { fence: string; max: number }> = {
+  [DOGRAH_KIND]: { fence: "json", max: DOGRAH_MAX_CHARS },
+  [LIVEKIT_KIND]: { fence: "python", max: DOGRAH_MAX_CHARS },
+};
+const SUBMIT_KINDS = new Set(["Full Agent Blueprint", "Reusable Building Block", DOGRAH_KIND, LIVEKIT_KIND]);
 const SUBMIT_CATEGORIES = new Set([
   "healthcare",
   "sales",
@@ -412,7 +417,10 @@ function formatIssueBody(f: Record<string, string>): string {
     section("Call Direction", f.direction),
     section("Languages", f.languages),
     section("Opening Line", f.opening),
-    section("Prompt Content", f.kind === DOGRAH_KIND ? "```json\n" + f.prompt + "\n```" : f.prompt),
+    section(
+      "Prompt Content",
+      CODE_KINDS[f.kind] ? "```" + CODE_KINDS[f.kind].fence + "\n" + f.prompt + "\n```" : f.prompt
+    ),
     section("Tools, Variables, or Test Scenarios (optional)", f.notes),
     section("License Confirmation", `- [X] ${LICENSE_LABEL}`),
   ].join("\n\n");
@@ -447,9 +455,15 @@ async function handleSubmit(request: Request, env: Env, origin: string | null): 
   for (const key of ["name", "contact", "title", "prompt"]) {
     if (!f[key]) errors.push(`${key} is required`);
   }
-  const limits = { ...SUBMIT_LIMITS, ...(f.kind === DOGRAH_KIND ? { prompt: DOGRAH_MAX_CHARS } : {}) };
+  const limits = { ...SUBMIT_LIMITS, ...(CODE_KINDS[f.kind] ? { prompt: CODE_KINDS[f.kind].max } : {}) };
   for (const [key, max] of Object.entries(limits)) {
     if (f[key].length > max) errors.push(`${key} exceeds ${max} characters`);
+  }
+  if (CODE_KINDS[f.kind] && f.prompt.includes("```")) {
+    errors.push("code must not contain ``` (triple backticks)");
+  }
+  if (f.kind === LIVEKIT_KIND && !/\blivekit\b/.test(f.prompt)) {
+    errors.push("this doesn't look like a LiveKit agent.py");
   }
   if (f.kind === DOGRAH_KIND && f.prompt) {
     try {

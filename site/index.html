@@ -302,6 +302,7 @@
               <option value="Full Agent Blueprint">Full Agent Blueprint</option>
               <option value="Reusable Building Block">Reusable Building Block</option>
               <option value="Dograh Workflow JSON">Dograh Workflow JSON</option>
+              <option value="LiveKit Agent Code (agent.py)">LiveKit Agent Code (agent.py)</option>
             </select>
           </div>
           <div class="var-field">
@@ -371,8 +372,8 @@
           <div class="label-row">
             <label id="sub-prompt-label" for="sub-prompt">Prompt content *</label>
             <button id="sub-open-guide" class="link-btn" type="button">Open Prompt Guide →</button>
-            <button id="sub-dograh-upload" class="link-btn hidden" type="button">Upload .json file →</button>
-            <input id="sub-dograh-file" type="file" accept=".json,application/json" class="hidden" />
+            <button id="sub-file-upload" class="link-btn hidden" type="button">Upload file →</button>
+            <input id="sub-file-input" type="file" class="hidden" />
           </div>
           <textarea id="sub-prompt" name="prompt" rows="6" required placeholder="Paste your voice prompt here. Use {{placeholders}} instead of real company names, phone numbers, or API keys."></textarea>
           <div id="sub-cache-estimate" class="sub-cache-estimate">Paste a prompt to see estimated token count &amp; cacheability.</div>
