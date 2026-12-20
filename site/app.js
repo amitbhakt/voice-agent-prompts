@@ -823,6 +823,31 @@ function wireEvents() {
   el("sub-prompt").addEventListener("input", updateSubmitCacheEstimate);
   el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
+  el("github-star-btn")?.addEventListener("click", () => {
+    trackEvent("share_click", { meta: { target: "github_star" } });
+  });
+}
+
+async function loadStarCount() {
+  const badge = el("star-count");
+  if (!badge) return;
+  try {
+    const cached = sessionStorage.getItem("vap-stars");
+    if (cached !== null) {
+      badge.textContent = cached;
+      badge.classList.remove("hidden");
+      return;
+    }
+    const res = await fetch("https://api.github.com/repos/amitbhakt/voice-agent-prompts");
+    if (!res.ok) return;
+    const data = await res.json();
+    const count = String(data.stargazers_count ?? 0);
+    sessionStorage.setItem("vap-stars", count);
+    badge.textContent = count;
+    badge.classList.remove("hidden");
+  } catch {
+    // Non-critical decoration.
+  }
 }
 
 function updateSubmitCacheEstimate() {
@@ -937,6 +962,7 @@ async function init() {
   initTheme();
   wireEvents();
   await loadStats();
+  loadStarCount();
   trackEvent("page_view");
   const res = await fetch("dist/catalog.json");
   state.catalog = await res.json();

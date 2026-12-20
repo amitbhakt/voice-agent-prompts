@@ -14,7 +14,9 @@ export default defineConfig({
       },
     },
     env: {
-      ALLOWED_ORIGIN: bindings.text("https://amitbhakt.github.io,https://prompts.callbuddy.online"),
+      ALLOWED_ORIGIN: bindings.text(
+        "https://voiceaiprompts.pages.dev,https://amitbhakt.github.io,https://prompts.callbuddy.online"
+      ),
       DB: bindings.d1({
         name: "voice-agent-prompts-stats",
         id: "fc32d22e-0170-4f07-a1f5-39be42160eca",
