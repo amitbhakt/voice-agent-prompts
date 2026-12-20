@@ -555,7 +555,8 @@ def _write_hub_pages(agents: list[LoadedAgent], site_dir: Path, template: str) -
 
 def _strip_head(template: str) -> str:
     """Remove the gallery's own title, description, social tags, canonical and JSON-LD."""
-    doc = re.sub(r"\s*<title>[\s\S]*?</title>", "", template, count=1)
+    doc = re.sub(r"\s*<!-- Keeps relative links[\s\S]*?-->\s*<base[^>]*/>", "", template, count=1)
+    doc = re.sub(r"\s*<title>[\s\S]*?</title>", "", doc, count=1)
     doc = re.sub(
         r'\s*<meta\s+(?:property|name)="(?:og:[^"]*|twitter:[^"]*|description|keywords|robots)"[\s\S]*?/>',
         "",

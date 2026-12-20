@@ -814,7 +814,10 @@ function substituteVars(text) {
 }
 
 async function fetchExport(agent, platformKey) {
-  const url = agent.exports[platformKey];
+  const path = agent.exports?.[platformKey];
+  if (!path) throw new Error("Blueprint details are still loading. Try again in a moment.");
+  // Resolve from the site root: the address bar may be on /prompts/<id>/.
+  const url = siteUrl(path);
   if (state.rawCache.has(url)) return state.rawCache.get(url);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch ${url}`);
@@ -1042,7 +1045,7 @@ async function ensureAgentMeta(agent) {
     agent._full = true;
     return agent;
   }
-  const res = await fetch(`dist/${agent.id}/meta.json`);
+  const res = await fetch(siteUrl(`dist/${agent.id}/meta.json`));
   if (!res.ok) return agent;
   const full = await res.json();
   Object.assign(agent, full, { _full: true });
@@ -1058,6 +1061,11 @@ const SITE_TITLE = document.title.endsWith("Voice AI Prompt Blueprint")
   : document.title;
 const SITE_ROOT = new URL("./", document.baseURI);
 let modalPushedHistory = false;
+
+/** A site file's address, from the site root rather than the current address. */
+function siteUrl(path) {
+  return new URL(path, SITE_ROOT).href;
+}
 
 function promptUrl(id) {
   return new URL(`prompts/${encodeURIComponent(id)}/`, SITE_ROOT).href;
@@ -1085,9 +1093,10 @@ async function openAgentModal(agent) {
   el("modal-backdrop").classList.remove("hidden");
   document.body.style.overflow = "hidden";
   const target = promptUrl(agent.id);
-  if (location.href !== target) {
+  if (location.origin + location.pathname !== target || location.hash) {
     if (promptIdFromLocation() === agent.id) {
-      history.replaceState(null, "", target); // old #agent/ link: tidy it up
+      // Landed on this prompt (or an old #agent/ link): tidy the address, keep ?utm_… etc.
+      history.replaceState(null, "", target + location.search);
     } else {
       history.pushState({ agent: agent.id }, "", target);
       modalPushedHistory = true;
@@ -2057,8 +2066,8 @@ async function init() {
 
   // Start catalog & API calls in parallel so cards render immediately without
   // waiting on the stats Worker cold start.
-  const catalogPromise = fetch("dist/catalog-index.json")
-    .then((res) => (res.ok ? res.json() : fetch("dist/catalog.json").then((r) => r.json())));
+  const catalogPromise = fetch(siteUrl("dist/catalog-index.json"))
+    .then((res) => (res.ok ? res.json() : fetch(siteUrl("dist/catalog.json")).then((r) => r.json())));
   const statsPromise = loadStats();
 
   loadStarCount();

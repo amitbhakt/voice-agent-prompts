@@ -61,3 +61,15 @@ def test_hf_dataset(tmp_path):
     assert len(rows) == len(_agents())
     assert all(r["system_prompt"] and r["page_url"].startswith(SITE_URL) for r in rows)
     assert (out / "README.md").read_text(encoding="utf-8").startswith("---\nlicense: cc-by-4.0")
+
+
+def test_generated_pages_have_exactly_one_base(tmp_path):
+    agents = _agents()
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "index.html").write_text(
+        (AGENTS_DIR.parent / "site" / "index.html").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    generate_seo_assets(agents, {a.id: "x" for a in agents}, {}, site)
+    for page in [site / "prompts" / agents[0].id / "index.html", site / "platforms" / "vapi" / "index.html"]:
+        assert page.read_text(encoding="utf-8").count("<base ") == 1
