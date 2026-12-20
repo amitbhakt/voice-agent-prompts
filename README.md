@@ -1,19 +1,19 @@
-# voice-agent-prompts
+# Voice Agent Prompts
 
-**Write once, run on any voice AI stack.**
+**Open-source, copy-paste voice AI agent prompts that work on Dograh, Vapi, Retell AI, LiveKit, and Pipecat.**
 
-A curated, open-source library of production-ready **Voice AI Agent Blueprints** organized by use case. Every blueprint is written once in a clean YAML + Markdown spec and automatically compiled into ready-to-import formats for:
+Every voice agent blueprint is written **once** in clean YAML + Markdown, linted for spoken naturalness, and automatically compiled into ready-to-import configs for every major voice AI platform — no rewriting prompts when you switch stacks.
 
-- **Plain Copy-Paste Markdown** (any LLM or voice platform)
-- **Dograh** (`workflow_definition` JSON — drops straight into **Upload Agent Definition**)
-- **Vapi** (Assistant JSON for `POST /assistant`)
-- **Retell AI** (Agent + Retell LLM JSON + **Simulation Test Cases JSON**)
-- **LiveKit Agents** (Python `Agent` class + `@function_tool` stubs)
-- **Pipecat** (Python `SYSTEM_PROMPT` + tool schemas + cache-friendly `build_initial_messages()`)
+- **Copy-paste ready:** Plain Markdown system prompts for any LLM (GPT, Gemini, Claude).
+- **1-click platform imports:** Pre-built `dograh.json`, `vapi.json`, `retell.json`, `livekit.py`, and `pipecat.py`.
+- **Voice-first quality:** Short spoken turns, TTS-friendly dates/numbers, barge-in handling, and prompt-cache-friendly `{{variables}}`.
+- **Built-in test cases:** Every agent includes eval scenarios (exported directly to Retell Simulation Tests).
 
 ---
 
-## Agent Blueprints
+## Browse Voice AI Prompts
+
+Pick a use case, click your platform, copy or import:
 
 <!-- CATALOG:START -->
 | Agent | Category | Direction | Languages | Exports |
@@ -23,69 +23,64 @@ A curated, open-source library of production-ready **Voice AI Agent Blueprints**
 | [Real Estate Lead Qualification](agents/real-estate/real-estate-lead-qualification/agent.yaml) | `real-estate` | `outbound` | `en` | [Copy](dist/real-estate-lead-qualification/prompt.md) · [Dograh](dist/real-estate-lead-qualification/dograh.json) · [Vapi](dist/real-estate-lead-qualification/vapi.json) · [Retell](dist/real-estate-lead-qualification/retell.json) · [LiveKit](dist/real-estate-lead-qualification/livekit.py) · [Pipecat](dist/real-estate-lead-qualification/pipecat.py) |
 <!-- CATALOG:END -->
 
-## Reusable Building Blocks
+## Reusable Voice Prompt Building Blocks
 
-Micro-prompts you can paste into any existing voice agent:
+Drop-in snippets you can paste into any existing voice agent prompt:
 
-- [TTS-Friendly Output Formatting](building-blocks/tts-formatting.md) — natural dates, times, numbers, emails
-- [Barge-In, Turn-Taking & Conciseness](building-blocks/barge-in-and-conciseness.md) — stop monologues & handle interruptions
-- [Polite Objection Handling](building-blocks/objection-handling.md) — busy, email-me, not-interested, do-not-call
+- [TTS-Friendly Formatting](building-blocks/tts-formatting.md) — Natural spoken dates, times, phone numbers, and emails
+- [Barge-In & Conciseness](building-blocks/barge-in-and-conciseness.md) — Keep turns short and handle interruptions smoothly
+- [Polite Objection Handling](building-blocks/objection-handling.md) — Outbound responses for busy, email-me, not-interested, and do-not-call
 
 ---
 
-## Quick Start (CLI)
+## How to Use (30 Seconds)
 
-Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
+### Option 1 — Copy & Paste (No Setup)
+Open any agent's **Copy** link above (`dist/<agent-id>/prompt.md`) and paste it into your voice AI platform or LLM.
 
+### Option 2 — CLI Export (Python + `uv`)
 ```bash
 git clone https://github.com/amitbhakt/voice-agent-prompts.git
 cd voice-agent-prompts
 uv sync
 
-# List all blueprints
 uv run vap list
-
-# Export a single agent to any platform
 uv run vap export clinic-appointment-booking --target dograh > dograh.json
 uv run vap export clinic-appointment-booking --target vapi > vapi.json
 uv run vap export clinic-appointment-booking --target retell > retell.json
-uv run vap export clinic-appointment-booking --target retell-evals > evals.json
 uv run vap export clinic-appointment-booking --target livekit > agent.py
 uv run vap export clinic-appointment-booking --target pipecat > prompts.py
-uv run vap export clinic-appointment-booking --target markdown
-
-# Validate schema, secrets, and voice-specific lint rules
-uv run vap validate
-
-# Rebuild all dist/ exports and refresh the table above
-uv run vap build
 ```
 
----
+### Platform Import Cheat Sheet
 
-## How to Import Into Your Platform
-
-- **Dograh:** `Your Agents` → **Upload Agent Definition** → upload `dist/<id>/dograh.json`. Attach any listed tools separately.
-- **Vapi:** `POST https://api.vapi.ai/assistant` with `dist/<id>/vapi.json` (replace `voiceId`).
-- **Retell AI:** Use `dist/<id>/retell.json` for your agent + LLM prompt/tools, and upload `dist/<id>/retell-evals.json` into **Simulation / Test Cases**.
-- **LiveKit Agents:** Drop `dist/<id>/livekit.py` into your project, implement the `@function_tool` stubs, and run it.
-- **Pipecat:** Import `SYSTEM_PROMPT`, `OPENING_LINE`, and `TOOLS` from `dist/<id>/pipecat.py`.
-
----
-
-## Why This Repo Is Different
-
-- **One source of truth:** No drifting platform-specific copies.
-- **Voice-specific CI linter:** Blocks markdown/emojis in spoken lines, checks declared `{{variables}}`, scans for leaked secrets/PII, and enforces clean prompt-cache-friendly structure.
-- **Built-in evals:** Every blueprint ships test scenarios that also compile to Retell simulation tests.
-- **Multilingual-first:** Includes code-switching agents like Hinglish (`hi-IN` / `en-IN`).
+| Platform | File | Where to Paste / Upload |
+|---|---|---|
+| **Dograh** | `dist/<id>/dograh.json` | **Your Agents → Upload Agent Definition** |
+| **Vapi** | `dist/<id>/vapi.json` | `POST https://api.vapi.ai/assistant` (set `voiceId`) |
+| **Retell AI** | `dist/<id>/retell.json` + `retell-evals.json` | Agent/LLM config + **Simulation / Test Cases** |
+| **LiveKit Agents** | `dist/<id>/livekit.py` | Drop into your LiveKit Python project and wire `@function_tool` stubs |
+| **Pipecat** | `dist/<id>/pipecat.py` | Import `SYSTEM_PROMPT`, `OPENING_LINE`, and `TOOLS` |
+| **Any LLM** | `dist/<id>/prompt.md` | Copy and paste into system prompt |
 
 ---
 
-## Contributing
+## Why Use This Library?
 
-We welcome PRs for new use cases, languages, and building blocks! See [CONTRIBUTING.md](CONTRIBUTING.md) or [request a blueprint](https://github.com/amitbhakt/voice-agent-prompts/issues/new?template=request-agent.yml).
+- **Cross-platform by design:** One canonical `agent.yaml` blueprint compiles to 6 formats in CI.
+- **Voice-specific linting:** Blocks markdown bullets, emojis, and URLs in spoken lines; checks `{{variable}}` hygiene; scans for leaked API keys or PII.
+- **Multilingual-ready:** Includes real code-switching prompts such as **Hinglish (`hi-IN` / `en-IN`)** alongside English.
+- **Prompt-caching friendly:** Keeps static instructions separate from dynamic `{{variables}}` for higher cache hit rates on Gemini, OpenAI, and Dograh `call_context`.
 
-## License
+---
 
-Code, schemas, and exporters are licensed under **MIT**. Prompt content under `agents/` and `building-blocks/` is licensed under **CC-BY-4.0**.
+## FAQ
+
+**What makes a voice AI prompt different from a chat prompt?**  
+Voice agents are heard, not read. Good voice prompts keep replies to 1–2 short sentences, avoid bullet points and emojis, spell out dates/numbers naturally for TTS, and define how to handle interruptions (barge-in).
+
+**Can I use these prompts commercially?**  
+Yes. Prompt blueprints under `agents/` and `building-blocks/` are licensed under **CC-BY-4.0** (attribution required). Code, schemas, and exporters are **MIT**.
+
+**How do I request or contribute a new prompt?**  
+Open a Pull Request following [CONTRIBUTING.md](CONTRIBUTING.md), or [request a use case](https://github.com/amitbhakt/voice-agent-prompts/issues/new?template=request-agent.yml). Every PR runs automated schema validation, secret scanning, and voice lint checks before merge.
