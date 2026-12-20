@@ -147,3 +147,92 @@ def test_contact_validation_accepts_github_or_email_and_rejects_garbage():
     for invalid in ["not valid spaces", "bad--handle", "-lead", "trail-", "bad@email", "a" * 40]:
         report = scan_fields(_clean_fields(submitter_contact=invalid))
         assert not report.ok, f"Should have rejected: {invalid}"
+
+
+# --- Dograh workflow JSON submissions ---------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DOGRAH_SAMPLE = REPO_ROOT / "dist" / "real-estate-lead-qualification" / "dograh.json"
+
+
+def _dograh_fields(raw: str, **overrides):
+    return _clean_fields(
+        kind="Dograh Workflow JSON",
+        title="Dograh Lead Qualifier",
+        category="real-estate",
+        direction="outbound",
+        opening_line="",
+        prompt=raw,
+        **overrides,
+    )
+
+
+def test_dograh_export_passes_and_creates_valid_agent(tmp_path: Path):
+    fields = _dograh_fields(DOGRAH_SAMPLE.read_text(encoding="utf-8"))
+    assert scan_fields(fields).ok
+    slug, paths = create_files_from_fields(fields, repo_root=tmp_path)
+    agent_dir = tmp_path / "agents" / "real-estate" / slug
+    assert (agent_dir / "agent.yaml") in paths
+    result = validate_agent_dir(agent_dir)
+    assert not result.errors, result.errors
+
+
+def test_dograh_strips_org_ids_and_blocks_secrets():
+    import json as _json
+
+    from tools.sanitize_submission import sanitize_dograh_json
+
+    data = _json.loads(DOGRAH_SAMPLE.read_text(encoding="utf-8"))
+    node = next(n for n in data["workflow_definition"]["nodes"] if n["type"] == "agentNode")
+    node["data"]["tool_uuids"] = ["abc-123"]
+    node["data"]["webhook_url"] = "https://internal.example/hook"
+    sanitized, stripped, report = sanitize_dograh_json(_json.dumps(data))
+    assert report.ok
+    assert {"tool_uuids", "webhook_url"} <= set(stripped)
+    assert "abc-123" not in _json.dumps(sanitized)
+
+    node["data"]["prompt"] = "Use key sk-1234567890abcdefghijklmnop"
+    assert not scan_fields(_dograh_fields(_json.dumps(data))).ok
+
+
+def test_dograh_blocks_bad_json_and_wrong_shape():
+    assert not scan_fields(_dograh_fields("{not json")).ok
+    assert not scan_fields(_dograh_fields('{"name": "x"}')).ok
+    assert not scan_fields(_dograh_fields("x" * 60_001)).ok
+
+
+def test_dograh_json_in_code_fence_from_website_round_trips():
+    raw = DOGRAH_SAMPLE.read_text(encoding="utf-8")
+    body = f"""### Your Name
+
+Jane Doe
+
+### Contact (GitHub handle or email)
+
+@janedoe
+
+### Prompt / Agent Title
+
+Dograh Lead Qualifier
+
+### Type
+
+Dograh Workflow JSON
+
+### Category
+
+real-estate
+
+### Call Direction
+
+outbound
+
+### Prompt Content
+
+```json
+{raw.strip()}
+```
+"""
+    fields = parse_github_issue_form(body)
+    assert fields["kind"] == "Dograh Workflow JSON"
+    assert scan_fields(fields).ok

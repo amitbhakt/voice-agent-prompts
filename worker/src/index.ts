@@ -187,7 +187,7 @@ const REPO_OWNER = "amitbhakt";
 const REPO_NAME = "voice-agent-prompts";
 const OAUTH_SCOPE = "public_repo";
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
-const MAX_SUBMIT_BYTES = 64 * 1024;
+const MAX_SUBMIT_BYTES = 128 * 1024;
 const SUBMIT_WINDOW_MS = 10 * 60 * 1000;
 const SUBMIT_MAX_PER_WINDOW = 5;
 const GITHUB_UA = "voice-agent-prompts-worker";
@@ -202,7 +202,10 @@ const SUBMIT_LIMITS: Record<string, number> = {
   notes: 2000,
   languages: 200,
 };
-const SUBMIT_KINDS = new Set(["Full Agent Blueprint", "Reusable Building Block"]);
+const DOGRAH_KIND = "Dograh Workflow JSON";
+// GitHub issue bodies max out at 65,536 chars; leave room for the other fields.
+const DOGRAH_MAX_CHARS = 60000;
+const SUBMIT_KINDS = new Set(["Full Agent Blueprint", "Reusable Building Block", DOGRAH_KIND]);
 const SUBMIT_CATEGORIES = new Set([
   "healthcare",
   "sales",
@@ -409,7 +412,7 @@ function formatIssueBody(f: Record<string, string>): string {
     section("Call Direction", f.direction),
     section("Languages", f.languages),
     section("Opening Line", f.opening),
-    section("Prompt Content", f.prompt),
+    section("Prompt Content", f.kind === DOGRAH_KIND ? "```json\n" + f.prompt + "\n```" : f.prompt),
     section("Tools, Variables, or Test Scenarios (optional)", f.notes),
     section("License Confirmation", `- [X] ${LICENSE_LABEL}`),
   ].join("\n\n");
@@ -444,8 +447,20 @@ async function handleSubmit(request: Request, env: Env, origin: string | null): 
   for (const key of ["name", "contact", "title", "prompt"]) {
     if (!f[key]) errors.push(`${key} is required`);
   }
-  for (const [key, max] of Object.entries(SUBMIT_LIMITS)) {
+  const limits = { ...SUBMIT_LIMITS, ...(f.kind === DOGRAH_KIND ? { prompt: DOGRAH_MAX_CHARS } : {}) };
+  for (const [key, max] of Object.entries(limits)) {
     if (f[key].length > max) errors.push(`${key} exceeds ${max} characters`);
+  }
+  if (f.kind === DOGRAH_KIND && f.prompt) {
+    try {
+      const wf = (JSON.parse(f.prompt) as { workflow_definition?: { nodes?: unknown; edges?: unknown } })
+        .workflow_definition;
+      if (!wf || !Array.isArray(wf.nodes) || !Array.isArray(wf.edges)) {
+        errors.push("Dograh JSON needs workflow_definition with nodes and edges");
+      }
+    } catch {
+      errors.push("Dograh JSON is not valid JSON");
+    }
   }
   if (!SUBMIT_KINDS.has(f.kind)) errors.push("invalid type");
   if (!SUBMIT_CATEGORIES.has(f.category)) errors.push("invalid category");

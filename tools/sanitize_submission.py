@@ -16,7 +16,23 @@ from tools.loader import REPO_ROOT
 MAX_TITLE_LEN = 100
 MAX_OPENING_LEN = 400
 MAX_PROMPT_LEN = 30_000
+# GitHub issue bodies max out at 65,536 chars; leave room for the other form fields.
+MAX_DOGRAH_JSON_LEN = 60_000
+MAX_DOGRAH_NODES = 50
+MAX_DOGRAH_EDGES = 100
 MAX_NOTES_LEN = 2_000
+STRIPPED_NODE_KEYS = {
+    "tool_uuids",
+    "mcp_tool_filters",
+    "document_uuids",
+    "recording_id",
+    "greeting_recording_id",
+    "trigger_path",
+    "credential_uuid",
+    "webhook_url",
+    "headers",
+}
+STRIPPED_WRAPPER_KEYS = {"selected", "dragging", "measured"}
 MAX_CONTACT_LEN = 120
 MAX_REPEAT_RUN = 120
 
@@ -107,8 +123,124 @@ def strip_invisible(text: str) -> str:
     return CONTROL_BIDI_RE.sub("", text).strip()
 
 
+def _collect_strings(obj: object) -> list[str]:
+    if isinstance(obj, str):
+        return [obj]
+    if isinstance(obj, dict):
+        out: list[str] = []
+        for v in obj.values():
+            out.extend(_collect_strings(v))
+        return out
+    if isinstance(obj, list):
+        out = []
+        for item in obj:
+            out.extend(_collect_strings(item))
+        return out
+    return []
+
+
+def _strip_code_fence(text: str) -> str:
+    """Unwrap a ```json ... ``` block, as the website puts JSON in the issue."""
+    m = re.fullmatch(r"\s*```[a-zA-Z]*\n(.*)\n```\s*", text, re.DOTALL)
+    return m.group(1) if m else text
+
+
+def sanitize_dograh_json(raw_json: str) -> tuple[dict, list[str], ScanReport]:
+    """Validate, strip org-specific IDs/secrets, and scan a Dograh workflow export."""
+    report = ScanReport()
+    stripped: list[str] = []
+    raw_json = _strip_code_fence(raw_json)
+    if len(raw_json) > MAX_DOGRAH_JSON_LEN:
+        report.blockers.append(
+            f"Dograh JSON exceeds max size ({len(raw_json)} > {MAX_DOGRAH_JSON_LEN} chars)."
+        )
+        return {}, stripped, report
+    try:
+        parsed = json.loads(raw_json)
+    except json.JSONDecodeError as exc:
+        report.blockers.append(f"Invalid Dograh JSON: {exc.msg}.")
+        return {}, stripped, report
+    if not isinstance(parsed, dict):
+        report.blockers.append("Dograh JSON must be an object.")
+        return {}, stripped, report
+    wf = parsed.get("workflow_definition")
+    if not isinstance(wf, dict) or not isinstance(wf.get("nodes"), list) or not isinstance(wf.get("edges"), list):
+        report.blockers.append("Dograh JSON must contain workflow_definition with nodes[] and edges[].")
+        return {}, stripped, report
+    if len(wf["nodes"]) > MAX_DOGRAH_NODES:
+        report.blockers.append(f"Too many nodes ({len(wf['nodes'])} > {MAX_DOGRAH_NODES}).")
+    if len(wf["edges"]) > MAX_DOGRAH_EDGES:
+        report.blockers.append(f"Too many edges ({len(wf['edges'])} > {MAX_DOGRAH_EDGES}).")
+
+    clean_nodes = []
+    for node in wf["nodes"]:
+        if not isinstance(node, dict):
+            continue
+        clean = {k: v for k, v in node.items() if k not in STRIPPED_WRAPPER_KEYS}
+        data = node.get("data")
+        if isinstance(data, dict):
+            new_data = {}
+            for k, v in data.items():
+                if k in STRIPPED_NODE_KEYS:
+                    if v:
+                        stripped.append(k)
+                    continue
+                new_data[k] = v
+            clean["data"] = new_data
+        clean_nodes.append(clean)
+
+    sanitized = {
+        "name": strip_invisible(str(parsed.get("name", "Community Workflow")))[:MAX_TITLE_LEN],
+        "workflow_definition": {
+            "nodes": clean_nodes,
+            "edges": [e for e in wf["edges"] if isinstance(e, dict)],
+            "viewport": {"x": 0, "y": 0, "zoom": 1},
+        },
+    }
+
+    all_text = "\n".join(_collect_strings(sanitized))
+    if CONTROL_BIDI_RE.search(all_text):
+        report.blockers.append("Dograh JSON contains hidden control, zero-width, or bidi characters.")
+    if REPEAT_FLOOD_RE.search(all_text):
+        report.blockers.append(f"Dograh JSON contains repeated-character flood (>{MAX_REPEAT_RUN}).")
+    if HTML_TAG_RE.search(all_text):
+        report.blockers.append("Dograh JSON contains disallowed HTML/SVG/script tags.")
+    if EVENT_HANDLER_RE.search(all_text):
+        report.blockers.append("Dograh JSON contains inline JS event handler pattern.")
+    if DANGEROUS_SCHEME_RE.search(all_text):
+        report.blockers.append("Dograh JSON contains dangerous URL scheme (javascript:/vbscript:/data:).")
+    for pattern, label in SECRET_PATTERNS:
+        if pattern.search(all_text):
+            report.blockers.append(f"Secret scan failed inside Dograh JSON: {label}.")
+    for pattern, label in INJECTION_WARNINGS:
+        if pattern.search(all_text):
+            report.warnings.append(f"Review closely — {label}.")
+    return sanitized, sorted(set(stripped)), report
+
+
 def scan_fields(fields: dict[str, str]) -> ScanReport:
     """Scan submitted fields for HTML/XSS, DoS, secrets, hidden chars, and injection."""
+    kind = fields.get("kind", "Full Agent Blueprint")
+    if kind == "Dograh Workflow JSON":
+        _, _, report = sanitize_dograh_json(fields.get("prompt", ""))
+        for key, limit in {
+            "title": MAX_TITLE_LEN,
+            "submitter_contact": MAX_CONTACT_LEN,
+            "submitter_name": MAX_CONTACT_LEN,
+            "notes": MAX_NOTES_LEN,
+        }.items():
+            val = fields.get(key, "")
+            if len(val) > limit:
+                report.blockers.append(f"`{key}` exceeds max length ({len(val)} > {limit} chars).")
+        if not fields.get("title", "").strip():
+            report.blockers.append("`title` is required.")
+        contact = fields.get("submitter_contact", "").strip()
+        if contact and not is_valid_contact(contact):
+            report.blockers.append(
+                "`submitter_contact` must be a valid email address or GitHub username (e.g. `@janedoe`)."
+            )
+        return report
+
     report = ScanReport()
 
     limits = {
@@ -254,6 +386,99 @@ def create_files_from_fields(
             f"# {title}\n\n{credit}```text\n{prompt_text}\n```\n", encoding="utf-8"
         )
         return slug, [out]
+
+    if kind == "Dograh Workflow JSON":
+        sanitized, _, _ = sanitize_dograh_json(fields["prompt"])
+        wf = sanitized["workflow_definition"]
+        agent_dir = repo_root / "agents" / category / slug
+        prompts_dir = agent_dir / "prompts"
+        prompts_dir.mkdir(parents=True, exist_ok=True)
+        written: list[Path] = []
+
+        raw_nodes = wf["nodes"]
+        raw_edges = wf["edges"]
+        global_text = ""
+        opening_line = opening
+        node_objs: list[dict] = []
+        id_map: dict[str, str] = {}
+
+        for idx, n in enumerate(raw_nodes):
+            ntype = n.get("type", "")
+            ndata = n.get("data") or {}
+            if ntype == "globalNode":
+                global_text = strip_invisible(str(ndata.get("prompt") or ""))
+            elif ntype == "startCall":
+                opening_line = strip_invisible(str(ndata.get("greeting") or opening_line))
+            elif ntype in ("agentNode", "endCall"):
+                clean_id = slugify(str(n.get("id") or f"step-{idx}")).replace("-", "_")
+                id_map[str(n.get("id"))] = clean_id
+                prompt_md = strip_invisible(str(ndata.get("prompt") or "Respond politely."))
+                p_path = prompts_dir / f"{clean_id}.md"
+                p_path.write_text(prompt_md + "\n", encoding="utf-8")
+                written.append(p_path)
+                entry: dict = {
+                    "id": clean_id,
+                    "name": strip_invisible(str(ndata.get("name") or clean_id))[:80],
+                    "type": "end" if ntype == "endCall" else "agent",
+                    "prompt": f"prompts/{clean_id}.md",
+                }
+                if ntype == "agentNode" and ndata.get("extraction_variables"):
+                    entry["extract"] = [
+                        {
+                            "name": re.sub(r"[^a-z0-9_]", "_", str(ev.get("name", "field")).lower()).strip("_") or "field",
+                            "type": ev.get("type") if ev.get("type") in ("string", "number", "boolean") else "string",
+                            "description": strip_invisible(str(ev.get("prompt") or ev.get("name") or "Extracted value."))[:200],
+                        }
+                        for ev in ndata["extraction_variables"]
+                        if isinstance(ev, dict)
+                    ]
+                node_objs.append(entry)
+
+        if not node_objs:
+            raise ValueError("Dograh JSON contains no agentNode or endCall nodes.")
+
+        for edge in raw_edges:
+            src = id_map.get(str(edge.get("source")))
+            dst = id_map.get(str(edge.get("target")))
+            if not src or not dst:
+                continue
+            cond = strip_invisible(str((edge.get("data") or {}).get("condition") or (edge.get("data") or {}).get("label") or "Continue"))
+            for obj in node_objs:
+                if obj["id"] == src:
+                    obj.setdefault("transitions", []).append({"to": dst, "when": cond})
+
+        all_text_for_vars = "\n".join([opening_line, global_text] + [p.read_text(encoding="utf-8") for p in written])
+        used_vars = sorted(set(VAR_RE.findall(all_text_for_vars)))
+        manifest: dict = {
+            "id": slug,
+            "version": "1.0.0",
+            "title": title,
+            "category": category,
+            "direction": direction,
+            "languages": langs,
+            "difficulty": "beginner",
+            "license": "CC-BY-4.0",
+            "tags": [category, direction, "dograh"],
+            "author": author,
+            "summary": f"Community-submitted Dograh {category} workflow for {title.lower()}.",
+            "voice_guidelines": {"max_sentences_per_turn": 2, "tone": "natural, concise, helpful", "barge_in_friendly": True},
+            "variables": [{"name": v, "description": f"Value for {v}.", "example": f"sample_{v}", "required": True} for v in used_vars],
+            "opening_line": opening_line,
+            "nodes": node_objs,
+            "evals": [
+                {"name": "Primary request", "caller": "Hi, I need help.", "expect": ["Responds concisely in a natural spoken tone."]},
+                {"name": "Clarification", "caller": "Could you repeat that briefly?", "expect": ["Clarifies without markdown or lists."]},
+            ],
+        }
+        if global_text:
+            gp = prompts_dir / "global.md"
+            gp.write_text(global_text + "\n", encoding="utf-8")
+            written.append(gp)
+            manifest["global_prompt"] = "prompts/global.md"
+        manifest_path = agent_dir / "agent.yaml"
+        manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        written.append(manifest_path)
+        return slug, written
 
     agent_dir = repo_root / "agents" / category / slug
     prompts_dir = agent_dir / "prompts"

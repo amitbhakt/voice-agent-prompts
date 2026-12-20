@@ -1028,6 +1028,9 @@ function wireEvents() {
   el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
   el("sub-email").addEventListener("input", updateContactValidationHint);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
+  el("sub-kind").addEventListener("change", updateSubmitKindUi);
+  el("sub-dograh-upload").addEventListener("click", () => el("sub-dograh-file").click());
+  el("sub-dograh-file").addEventListener("change", handleDograhFile);
   el("gh-signin-btn").addEventListener("click", () => {
     if (githubAuth.token) signOutGithub();
     else startGithubSignIn();
@@ -1179,6 +1182,21 @@ function updateSubmitCacheEstimate() {
   const prompt = el("sub-prompt").value.trim();
   const opening = el("sub-opening").value.trim();
   const target = el("sub-cache-estimate");
+  if (el("sub-kind").value === DOGRAH_KIND) {
+    if (!prompt) {
+      target.textContent = "Paste or upload a Dograh workflow export.";
+      return;
+    }
+    const norm = normalizeDograhJson(prompt);
+    if (norm.error) {
+      target.textContent = `⚠ ${norm.error}`;
+      return;
+    }
+    const nodes = norm.parsed.workflow_definition.nodes;
+    const steps = nodes.filter((n) => n && (n.type === "agentNode" || n.type === "endCall")).length;
+    target.textContent = `✓ Dograh workflow: ${nodes.length} nodes (${steps} steps), ${norm.parsed.workflow_definition.edges.length} edges, ${norm.text.length.toLocaleString()} chars.`;
+    return;
+  }
   if (!prompt) {
     target.textContent = "Paste a prompt to see estimated token count & cacheability.";
     return;
@@ -1293,7 +1311,7 @@ function scanSubmissionClient(data) {
   const limits = {
     title: 100,
     opening: 400,
-    prompt: 30000,
+    prompt: data.kind === DOGRAH_KIND ? DOGRAH_MAX_CHARS : 30000,
     notes: 2000,
     name: 120,
     contact: 120,
@@ -1315,7 +1333,7 @@ function scanSubmissionClient(data) {
   }
   if (/<\s*\/?\s*(?:script|iframe|object|embed|svg|img|style|link|meta|form|input|button|a|div|span|body|head|html)\b[^>]*>/i.test(combined)) {
     blockers.push("HTML/SVG/script tags are not allowed in prompts.");
-  } else if (/<\s*\/?\s*(?!call_context\b)[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>/.test(data.prompt)) {
+  } else if (data.kind !== DOGRAH_KIND && /<\s*\/?\s*(?!call_context\b)[a-zA-Z][a-zA-Z0-9-]*\s*(?:[^>\n]{0,200})>/.test(data.prompt)) {
     blockers.push("Raw HTML-like markup is not allowed in prompts.");
   }
   if (/\bon(?:load|error|click|mouse\w+|focus|blur|key\w+|submit)\s*=/i.test(combined)) {
@@ -1338,6 +1356,15 @@ async function handlePromptSubmit(e) {
   e.preventDefault();
   const data = readSubmitForm();
   const errEl = el("sub-security-error");
+  if (data.kind === DOGRAH_KIND) {
+    const norm = normalizeDograhJson(data.prompt);
+    if (norm.error) {
+      errEl.textContent = norm.error;
+      errEl.classList.remove("hidden");
+      return;
+    }
+    data.prompt = norm.text;
+  }
   const blockers = scanSubmissionClient(data);
   if (blockers.length > 0) {
     errEl.textContent = `Blocked by security check: ${blockers.join(" ")}`;
@@ -1362,6 +1389,59 @@ async function handlePromptSubmit(e) {
   window.open(url, "_blank", "noopener,noreferrer");
   if (!clipboard) showToast("Opened pre-filled GitHub submission");
   closeSubmitModal();
+}
+
+// --- Dograh workflow JSON submissions ---
+const DOGRAH_KIND = "Dograh Workflow JSON";
+// GitHub issues hold at most 65,536 chars; keep room for the other fields.
+const DOGRAH_MAX_CHARS = 60000;
+
+/** Check the shape and return pretty JSON, or compact JSON if pretty is too big. */
+function normalizeDograhJson(raw) {
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { error: "That isn't valid JSON. Export the workflow from Dograh and paste or upload the file as-is." };
+  }
+  const wf = parsed && typeof parsed === "object" ? parsed.workflow_definition : null;
+  if (!wf || !Array.isArray(wf.nodes) || !Array.isArray(wf.edges)) {
+    return { error: "This doesn't look like a Dograh workflow export (missing workflow_definition with nodes and edges)." };
+  }
+  const pretty = JSON.stringify(parsed, null, 2);
+  if (pretty.length <= DOGRAH_MAX_CHARS) return { text: pretty, parsed };
+  const compact = JSON.stringify(parsed);
+  if (compact.length <= DOGRAH_MAX_CHARS) return { text: compact, parsed };
+  return { error: `Workflow JSON is too large (${compact.length.toLocaleString()} chars, max ${DOGRAH_MAX_CHARS.toLocaleString()}).` };
+}
+
+function updateSubmitKindUi() {
+  const isDograh = el("sub-kind").value === DOGRAH_KIND;
+  const prompt = el("sub-prompt");
+  el("sub-prompt-label").textContent = isDograh ? "Dograh workflow JSON *" : "Prompt content *";
+  prompt.placeholder = isDograh
+    ? "Paste the workflow JSON exported from Dograh, or upload the .json file. Tool IDs, credentials, and webhook URLs are stripped automatically."
+    : "Paste your voice prompt here. Use {{placeholders}} instead of real company names, phone numbers, or API keys.";
+  prompt.classList.toggle("mono", isDograh);
+  el("sub-dograh-upload").classList.toggle("hidden", !isDograh);
+  el("sub-open-guide").classList.toggle("hidden", isDograh);
+  updateSubmitCacheEstimate();
+}
+
+async function handleDograhFile(e) {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast("File is too large");
+    return;
+  }
+  el("sub-prompt").value = await file.text();
+  updateSubmitCacheEstimate();
+  const title = el("sub-title");
+  const norm = normalizeDograhJson(el("sub-prompt").value);
+  if (!title.value.trim() && norm.parsed?.name) title.value = String(norm.parsed.name).slice(0, 100);
+  showToast(norm.error ? "File loaded, but it has a problem — see below" : `Loaded ${file.name}`);
 }
 
 // --- GitHub sign-in + on-page submission (via the stats worker) ---
@@ -1457,6 +1537,7 @@ async function submitViaWorker(data) {
       return;
     }
     el("submit-form").reset();
+    updateSubmitKindUi();
     state.selectedLanguages = new Set(["en"]);
     renderLangSummary();
     renderLangOptions();
