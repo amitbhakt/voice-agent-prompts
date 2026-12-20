@@ -1,0 +1,38 @@
+tools/seo.py
+  s_7aff49a6e9f7df::t_1b4c6767b46c81 190,212,214-483,486-558
+  s_7aff49a6e9f7df::t_6a70d402efcd72 9,16,21,43,73,92,97,115-121,127,569-618,624-633,636-641,666-674,680,692-720,722-728,735,737-738,740,751,754,763,766-778
+tools/og_image.py
+  s_7aff49a6e9f7df::t_c67b4baadd1955 1-105,107-110
+.gitignore
+  s_7aff49a6e9f7df::t_97ecf1bd858a51 12
+pyproject.toml
+  s_7aff49a6e9f7df::t_d559e012dcdb1b 12
+tools/hf_dataset.py
+  s_7aff49a6e9f7df::t_7dbbc665db9b09 1-166
+site/index.html
+  s_7aff49a6e9f7df::t_3197072a2b4bc8 55-85
+site/app.js
+  s_7aff49a6e9f7df::t_b4ad3744ae5eb2 735,744-752,2050-2056
+tools/cli.py
+  s_7aff49a6e9f7df::t_97ecf1bd858a51 52-53,79-85
+site/styles.css
+  s_7aff49a6e9f7df::t_b4ad3744ae5eb2 1929-1939
+tests/test_seo_pages.py
+  s_7aff49a6e9f7df::t_faa57d232dc642 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "17c228a23f8b1ffa37c7298f14cf0360fb21e458",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}
