@@ -291,9 +291,11 @@ function authResultPage(targetOrigin: string | null, message: Record<string, unk
     window.opener.postMessage(msg, target);
     window.close();
   }
-  document.getElementById("m").textContent = msg.error
-    ? "Sign-in failed: " + msg.error + ". You can close this window."
-    : "Signed in. You can close this window.";
+  document.getElementById("m").textContent = msg.installed
+    ? "App installed. You can close this window and submit prompts from the site."
+    : msg.error
+      ? "Sign-in failed: " + msg.error + ". You can close this window."
+      : "Signed in. You can close this window.";
 })();
 </script></body></html>`;
   return new Response(html, {
@@ -328,6 +330,10 @@ async function handleAuthLogin(url: URL, env: Env): Promise<Response> {
 }
 
 async function handleAuthCallback(url: URL, env: Env): Promise<Response> {
+  // GitHub also lands here right after someone installs the App.
+  if (url.searchParams.get("setup_action") && !url.searchParams.get("state")) {
+    return authResultPage(null, { installed: true });
+  }
   const opener = await readOAuthState(env, url.searchParams.get("state") || "");
   if (!opener || !isTrustedOpener(env, opener)) {
     return authResultPage(null, { error: "Sign-in link expired. Please try again" });
