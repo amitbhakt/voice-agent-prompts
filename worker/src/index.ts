@@ -11,8 +11,15 @@ interface StatsRow {
   downvotes: number;
 }
 
-const AGENT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const AGENT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+){0,12}$/;
 const VOTER_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
+const MAX_BODY_BYTES = 2048;
+const CATALOG_URL = "https://voiceaiprompts.pages.dev/dist/catalog.json";
+const CATALOG_TTL_MS = 5 * 60 * 1000;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_WRITES = 60;
+const MAX_RATE_KEYS = 5000;
+
 const ALLOWED_EVENTS = new Set([
   "page_view",
   "agent_view",
@@ -36,31 +43,120 @@ const ALLOWED_PLATFORMS = new Set([
   "pipecat",
 ]);
 
+let cachedAgentIds: { ids: Set<string>; expiresAt: number } | null = null;
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function getAllowedOrigins(env: Env): string[] {
+  return (env.ALLOWED_ORIGIN || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function isOriginAllowed(env: Env, origin: string | null): boolean {
+  if (!origin) return true; // Non-browser clients (e.g. curl health checks)
+  const list = getAllowedOrigins(env);
+  if (list.length === 0 || list.includes("*")) return true;
+  return list.includes(origin);
+}
+
 function corsHeaders(env: Env, origin: string | null): Headers {
-  const allowed = env.ALLOWED_ORIGIN || "*";
-  const allowedList = allowed.split(",").map((s) => s.trim());
+  const list = getAllowedOrigins(env);
   const allowOrigin =
-    allowed === "*"
+    list.length === 0 || list.includes("*")
       ? "*"
-      : origin && allowedList.includes(origin)
+      : origin && list.includes(origin)
         ? origin
-        : allowedList[0];
+        : list[0];
   return new Headers({
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "X-Content-Type-Options": "nosniff",
     "Vary": "Origin",
   });
 }
 
-function json(data: unknown, env: Env, origin: string | null, status = 200): Response {
+function json(
+  data: unknown,
+  env: Env,
+  origin: string | null,
+  status = 200,
+  cacheControl = "no-store"
+): Response {
   const headers = corsHeaders(env, origin);
   headers.set("Content-Type", "application/json");
+  headers.set("Cache-Control", cacheControl);
   return new Response(JSON.stringify(data), { status, headers });
 }
 
 function logEvent(fields: Record<string, unknown>) {
   console.log(JSON.stringify(fields));
+}
+
+async function readJsonLimited(
+  request: Request
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; status: number; error: string }> {
+  const contentLen = Number(request.headers.get("Content-Length") || 0);
+  if (contentLen > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: "Payload too large" };
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: "Payload too large" };
+  }
+  if (!text) return { ok: true, data: {} };
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ok: false, status: 400, error: "Invalid JSON object" };
+    }
+    return { ok: true, data: parsed as Record<string, unknown> };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON" };
+  }
+}
+
+async function isRateLimited(request: Request): Promise<boolean> {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const key = Array.from(new Uint8Array(digest).slice(0, 8))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  const now = Date.now();
+  const existing = rateBuckets.get(key);
+  if (!existing || existing.resetAt <= now) {
+    if (rateBuckets.size >= MAX_RATE_KEYS) {
+      const oldest = rateBuckets.keys().next().value;
+      if (oldest) rateBuckets.delete(oldest);
+    }
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  existing.count += 1;
+  return existing.count > RATE_LIMIT_MAX_WRITES;
+}
+
+async function isKnownAgentId(agentId: string): Promise<boolean> {
+  if (!AGENT_ID_RE.test(agentId) || agentId.length > 80) return false;
+  const now = Date.now();
+  if (!cachedAgentIds || cachedAgentIds.expiresAt <= now) {
+    try {
+      const res = await fetch(CATALOG_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
+      if (res.ok) {
+        const data = (await res.json()) as { agents?: Array<{ id?: string }> };
+        const ids = new Set(
+          (data.agents || []).map((a) => String(a.id || "")).filter((id) => AGENT_ID_RE.test(id))
+        );
+        if (ids.size > 0) {
+          cachedAgentIds = { ids, expiresAt: now + CATALOG_TTL_MS };
+        }
+      }
+    } catch {
+      // Keep prior cache or fall back to regex validation if catalog fetch fails briefly.
+    }
+  }
+  return cachedAgentIds ? cachedAgentIds.ids.has(agentId) : true;
 }
 
 async function getAgentCounts(db: D1Database, agentId: string) {
@@ -85,16 +181,26 @@ export default {
     const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
 
     if (request.method === "OPTIONS") {
+      if (!isOriginAllowed(env, origin)) {
+        return new Response(null, { status: 403 });
+      }
       return new Response(null, { status: 204, headers: corsHeaders(env, origin) });
     }
 
+    if (request.method === "POST") {
+      if (!isOriginAllowed(env, origin)) {
+        return json({ error: "Origin not allowed" }, env, origin, 403);
+      }
+      if (await isRateLimited(request)) {
+        return json({ error: "Too many requests" }, env, origin, 429);
+      }
+    }
+
     try {
-      // GET /health
       if (request.method === "GET" && url.pathname === "/health") {
         return json({ ok: true }, env, origin);
       }
 
-      // GET /stats -> all agent counters
       if (request.method === "GET" && url.pathname === "/stats") {
         const { results } = await env.DB.prepare(
           "SELECT agent_id, downloads, unique_copies, upvotes, downvotes FROM agent_stats"
@@ -111,36 +217,30 @@ export default {
             downvotes: row.downvotes,
           };
         }
-        return json({ stats }, env, origin);
+        return json({ stats }, env, origin, 200, "no-store");
       }
 
-      // POST /event -> lightweight anonymous telemetry event
       if (request.method === "POST" && url.pathname === "/event") {
-        const payload = (await request.json()) as {
-          event_type?: string;
-          agent_id?: string | null;
-          platform?: string | null;
-          search_query?: string | null;
-          client_id?: string | null;
-          meta?: Record<string, unknown> | null;
-        };
+        const parsed = await readJsonLimited(request);
+        if (!parsed.ok) return json({ error: parsed.error }, env, origin, parsed.status);
+        const payload = parsed.data;
         const eventType = String(payload.event_type ?? "");
         if (!ALLOWED_EVENTS.has(eventType)) {
           return json({ error: "Invalid event_type" }, env, origin, 400);
         }
-        const agentId =
-          payload.agent_id && AGENT_ID_RE.test(payload.agent_id) ? payload.agent_id : null;
-        const platform =
-          payload.platform && ALLOWED_PLATFORMS.has(payload.platform) ? payload.platform : null;
+        const rawAgentId = typeof payload.agent_id === "string" ? payload.agent_id : null;
+        const agentId = rawAgentId && (await isKnownAgentId(rawAgentId)) ? rawAgentId : null;
+        const rawPlatform = typeof payload.platform === "string" ? payload.platform : null;
+        const platform = rawPlatform && ALLOWED_PLATFORMS.has(rawPlatform) ? rawPlatform : null;
         const searchQuery =
-          payload.search_query && typeof payload.search_query === "string"
+          typeof payload.search_query === "string"
             ? payload.search_query.trim().slice(0, 80)
             : null;
-        const clientId =
-          payload.client_id && VOTER_ID_RE.test(payload.client_id) ? payload.client_id : null;
+        const rawClientId = typeof payload.client_id === "string" ? payload.client_id : null;
+        const clientId = rawClientId && VOTER_ID_RE.test(rawClientId) ? rawClientId : null;
         const metaJson =
-          payload.meta && typeof payload.meta === "object"
-            ? JSON.stringify(payload.meta).slice(0, 512)
+          payload.meta && typeof payload.meta === "object" && !Array.isArray(payload.meta)
+            ? JSON.stringify(payload.meta).slice(0, 256)
             : null;
 
         await env.DB.prepare(
@@ -151,17 +251,10 @@ export default {
           .bind(eventType, agentId, platform, searchQuery, country, clientId, metaJson)
           .run();
 
-        logEvent({
-          event: "telemetry",
-          event_type: eventType,
-          agent_id: agentId,
-          platform,
-          country,
-        });
+        logEvent({ event: "telemetry", event_type: eventType, agent_id: agentId, platform, country });
         return json({ ok: true }, env, origin);
       }
 
-      // GET /analytics -> public aggregate summary (no raw client IDs exposed)
       if (request.method === "GET" && url.pathname === "/analytics") {
         const [totals, byAgent, byPlatform, topSearches, byCountry, eventCounts] =
           await env.DB.batch([
@@ -183,7 +276,7 @@ export default {
                  s.downvotes,
                  COALESCE((SELECT COUNT(*) FROM telemetry_events e WHERE e.agent_id = s.agent_id AND e.event_type = 'agent_view'), 0) AS views
                FROM agent_stats s
-               ORDER BY s.downloads DESC, s.upvotes DESC`
+               ORDER BY s.unique_copies DESC, s.upvotes DESC`
             ),
             env.DB.prepare(
               `SELECT platform, COUNT(*) AS count
@@ -226,32 +319,28 @@ export default {
             events: eventCounts.results,
           },
           env,
-          origin
+          origin,
+          200,
+          "public, max-age=30, stale-while-revalidate=60"
         );
       }
 
-      // POST /stats/:agentId/download -> atomic increment + unique client dedupe + telemetry
       const downloadMatch = url.pathname.match(/^\/stats\/([^/]+)\/download$/);
       if (request.method === "POST" && downloadMatch) {
         const agentId = decodeURIComponent(downloadMatch[1]);
-        if (!AGENT_ID_RE.test(agentId)) {
-          return json({ error: "Invalid agent_id" }, env, origin, 400);
+        if (!(await isKnownAgentId(agentId))) {
+          return json({ error: "Unknown agent_id" }, env, origin, 404);
         }
-        let clientId = "";
-        let action = "download";
-        let platform: string | null = null;
-        try {
-          const body = (await request.json()) as {
-            client_id?: string;
-            action?: string;
-            platform?: string;
-          };
-          clientId = String(body.client_id ?? "");
-          if (body.action === "copy" || body.action === "download") action = body.action;
-          if (body.platform && ALLOWED_PLATFORMS.has(body.platform)) platform = body.platform;
-        } catch {
-          // Empty body is fine (total download count still increments).
-        }
+        const parsed = await readJsonLimited(request);
+        if (!parsed.ok) return json({ error: parsed.error }, env, origin, parsed.status);
+        const body = parsed.data;
+        const clientId = typeof body.client_id === "string" ? body.client_id : "";
+        const action = body.action === "copy" ? "copy" : "download";
+        const platform =
+          typeof body.platform === "string" && ALLOWED_PLATFORMS.has(body.platform)
+            ? body.platform
+            : null;
+
         const stmts: D1PreparedStatement[] = [];
         const validClient = VOTER_ID_RE.test(clientId);
         if (validClient) {
@@ -289,18 +378,16 @@ export default {
         return json(counts, env, origin);
       }
 
-      // POST /stats/:agentId/vote -> idempotent per voter_id + telemetry
       const voteMatch = url.pathname.match(/^\/stats\/([^/]+)\/vote$/);
       if (request.method === "POST" && voteMatch) {
         const agentId = decodeURIComponent(voteMatch[1]);
-        if (!AGENT_ID_RE.test(agentId)) {
-          return json({ error: "Invalid agent_id" }, env, origin, 400);
+        if (!(await isKnownAgentId(agentId))) {
+          return json({ error: "Unknown agent_id" }, env, origin, 404);
         }
-        const payload = (await request.json()) as {
-          voter_id?: string;
-          vote?: "up" | "down" | null;
-        };
-        const voterId = String(payload.voter_id ?? "");
+        const parsed = await readJsonLimited(request);
+        if (!parsed.ok) return json({ error: parsed.error }, env, origin, parsed.status);
+        const payload = parsed.data;
+        const voterId = typeof payload.voter_id === "string" ? payload.voter_id : "";
         const vote = payload.vote ?? null;
         if (!VOTER_ID_RE.test(voterId)) {
           return json({ error: "Invalid voter_id" }, env, origin, 400);

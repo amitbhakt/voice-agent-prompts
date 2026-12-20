@@ -83,6 +83,10 @@ def validate_agent_dir(agent_dir: Path, validator: Draft202012Validator | None =
     if agent.id != agent_dir.name:
         result.errors.append(f"id '{agent.id}' must match folder name '{agent_dir.name}'")
 
+    author_url = agent.author.get("url")
+    if author_url and not re.match(r"^https?://", author_url):
+        result.errors.append("author.url must start with http:// or https://")
+
     # Graph & tool integrity checks
     node_ids = [n.id for n in agent.nodes]
     if len(node_ids) != len(set(node_ids)):

@@ -512,9 +512,9 @@ function renderAgents() {
       ? `<span class="chip chip-cache" title="Static tokens vs turn-1 total (${agent.cache_metrics.tokenizer})">⚡ ${agent.cache_metrics.cacheable_pct}% cacheable</span>`
       : "";
     const badges = [
-      `<span class="chip chip-accent">${agent.category}</span>`,
-      `<span class="chip">${agent.direction}</span>`,
-      ...agent.languages.map((l) => `<span class="chip chip-soft">${l}</span>`),
+      `<span class="chip chip-accent">${escapeHtml(agent.category)}</span>`,
+      `<span class="chip">${escapeHtml(agent.direction)}</span>`,
+      ...agent.languages.map((l) => `<span class="chip chip-soft">${escapeHtml(l)}</span>`),
       cacheBadge,
     ].join("");
 
@@ -574,7 +574,18 @@ function escapeHtml(str) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function safeHttpUrl(raw) {
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, location.origin);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
 }
 
 function substituteVars(text) {
@@ -711,25 +722,27 @@ function renderSidebar(agent) {
   const authorEl = el("modal-author");
   const authorName = agent.author?.name || "AI Curated";
   const authorGithub = agent.author?.github?.replace(/^@/, "");
-  const authorUrl =
-    agent.author?.url || (authorGithub ? `https://github.com/${encodeURIComponent(authorGithub)}` : "");
+  const authorUrl = safeHttpUrl(
+    agent.author?.url || (authorGithub ? `https://github.com/${encodeURIComponent(authorGithub)}` : "")
+  );
   if (authorUrl) {
     const label = authorGithub ? `${authorName} (@${authorGithub})` : authorName;
     authorEl.innerHTML = `By <a href="${escapeHtml(authorUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a> · ${escapeHtml(agent.license)}`;
   } else {
     authorEl.textContent = `By ${authorName} · ${agent.license}`;
   }
-  el("modal-source-link").href = agent.source_url;
+  const sourceHref = safeHttpUrl(agent.source_url);
+  if (sourceHref) el("modal-source-link").href = sourceHref;
 }
 
 function openAgentModal(agent) {
   state.activeAgent = agent;
   state.varValues = Object.fromEntries((agent.variables || []).map((v) => [v.name, v.example || ""]));
   el("modal-badges").innerHTML = [
-    `<span class="chip chip-accent">${agent.category}</span>`,
-    `<span class="chip">${agent.direction}</span>`,
-    ...agent.languages.map((l) => `<span class="chip chip-soft">${l}</span>`),
-    `<span class="chip chip-soft">v${agent.version}</span>`,
+    `<span class="chip chip-accent">${escapeHtml(agent.category)}</span>`,
+    `<span class="chip">${escapeHtml(agent.direction)}</span>`,
+    ...agent.languages.map((l) => `<span class="chip chip-soft">${escapeHtml(l)}</span>`),
+    `<span class="chip chip-soft">v${escapeHtml(agent.version)}</span>`,
   ].join("");
   el("modal-title").textContent = agent.title;
   el("modal-summary").textContent = agent.summary;
