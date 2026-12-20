@@ -300,17 +300,22 @@ function updateCardVoteBar(agentId) {
   host.appendChild(buildVoteBar(agentId));
 }
 
+const DOWNLOAD_ICON_SVG = `<svg class="stat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5"/><path d="m5 7.5 3 3 3-3"/><path d="M2.5 11.5v1a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-1"/></svg>`;
+const THUMB_UP_SVG = `<svg class="stat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.2 8 2.5a1.2 1.2 0 0 1 2.2.7V6h2.7a1.3 1.3 0 0 1 1.3 1.5l-.8 4.4a1.3 1.3 0 0 1-1.3 1.1H5.5"/><path d="M2.5 6.5h3V13h-3a.5.5 0 0 1-.5-.5V7a.5.5 0 0 1 .5-.5Z"/></svg>`;
+const THUMB_DOWN_SVG = `<svg class="stat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 8.8 8 13.5a1.2 1.2 0 0 1-2.2-.7V10H3.1a1.3 1.3 0 0 1-1.3-1.5l.8-4.4A1.3 1.3 0 0 1 3.9 3h6.6"/><path d="M13.5 9.5h-3V3h3a.5.5 0 0 1 .5.5V9a.5.5 0 0 1-.5.5Z"/></svg>`;
+
 function buildVoteBar(agentId) {
   const s = getStats(agentId);
   const myVote = state.userVotes[agentId] || null;
   const wrap = document.createElement("div");
   wrap.className = "vote-bar";
-  const dlLabel = `↓ ${s.unique_copies}`;
   const dlTitle = `${s.unique_copies} unique user${s.unique_copies === 1 ? "" : "s"} copied/downloaded (${s.downloads} total clicks)`;
   wrap.innerHTML = `
-    <span class="stat-pill" title="${dlTitle}">${dlLabel}</span>
-    <button type="button" class="vote-btn ${myVote === "up" ? "active-up" : ""}" data-vote="up" aria-label="Upvote">▲ ${s.upvotes}</button>
-    <button type="button" class="vote-btn ${myVote === "down" ? "active-down" : ""}" data-vote="down" aria-label="Downvote">▼ ${s.downvotes}</button>
+    <span class="stat-pill stat-downloads" title="${dlTitle}" aria-label="${dlTitle}">${DOWNLOAD_ICON_SVG}<span>${s.unique_copies}</span></span>
+    <span class="vote-group" role="group" aria-label="Rate this prompt">
+      <button type="button" class="vote-btn ${myVote === "up" ? "active-up" : ""}" data-vote="up" aria-label="Upvote (${s.upvotes})" title="Upvote">${THUMB_UP_SVG}<span>${s.upvotes}</span></button>
+      <button type="button" class="vote-btn ${myVote === "down" ? "active-down" : ""}" data-vote="down" aria-label="Downvote (${s.downvotes})" title="Downvote">${THUMB_DOWN_SVG}<span>${s.downvotes}</span></button>
+    </span>
   `;
   for (const btn of wrap.querySelectorAll(".vote-btn")) {
     btn.addEventListener("click", (e) => {
@@ -428,6 +433,64 @@ function initTheme() {
   });
 }
 
+const CHECK_SVG = `<svg class="dd-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-6.5"/></svg>`;
+
+function closeAllDropdowns() {
+  for (const dd of document.querySelectorAll(".dd.open")) {
+    dd.classList.remove("open");
+    dd.querySelector(".dd-trigger")?.setAttribute("aria-expanded", "false");
+    dd.querySelector(".dd-menu")?.classList.add("hidden");
+  }
+}
+
+function renderCustomDropdown({ key, options, value, defaultValue, onSelect }) {
+  const dd = document.querySelector(`.dd[data-dd="${key}"]`);
+  const btn = el(`${key}-dd-btn`);
+  const valEl = el(`${key}-dd-value`);
+  const menu = el(`${key}-dd-menu`);
+  if (!dd || !btn || !valEl || !menu) return;
+
+  const active = options.find((o) => o.value === value) || options[0];
+  valEl.textContent = active ? active.shortLabel || active.label : "All";
+  btn.classList.toggle("has-value", value !== defaultValue);
+
+  menu.innerHTML = "";
+  for (const opt of options) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = `dd-option${opt.value === value ? " selected" : ""}`;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(opt.value === value));
+    item.innerHTML = `<span>${escapeHtml(opt.label)}</span>${CHECK_SVG}`;
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAllDropdowns();
+      onSelect(opt.value);
+    });
+    menu.appendChild(item);
+  }
+}
+
+function wireCustomDropdowns() {
+  for (const dd of document.querySelectorAll(".dd")) {
+    const btn = dd.querySelector(".dd-trigger");
+    const menu = dd.querySelector(".dd-menu");
+    btn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !dd.classList.contains("open");
+      closeAllDropdowns();
+      if (willOpen) {
+        dd.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+        menu?.classList.remove("hidden");
+      }
+    });
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".dd")) closeAllDropdowns();
+  });
+}
+
 function populateFilters() {
   const categories = ["all", ...new Set(state.catalog.agents.map((a) => a.category)).values()].sort(
     (a, b) => (a === "all" ? -1 : b === "all" ? 1 : a.localeCompare(b))
@@ -448,18 +511,59 @@ function populateFilters() {
     catRow.appendChild(btn);
   }
 
+  renderCustomDropdown({
+    key: "direction",
+    value: state.direction,
+    defaultValue: "all",
+    options: [
+      { value: "all", label: "All directions", shortLabel: "All" },
+      { value: "inbound", label: "Inbound" },
+      { value: "outbound", label: "Outbound" },
+      { value: "both", label: "Both" },
+    ],
+    onSelect: (val) => {
+      state.direction = val;
+      state.page = 1;
+      populateFilters();
+      renderAgents();
+    },
+  });
+
   const langs = [...new Set(state.catalog.agents.flatMap((a) => a.languages))].sort((a, b) =>
     getLanguageLabel(a).localeCompare(getLanguageLabel(b))
   );
-  const langSelect = el("language-filter");
-  if (langSelect.options.length <= 1) {
-    for (const lang of langs) {
-      const opt = document.createElement("option");
-      opt.value = lang;
-      opt.textContent = getLanguageLabel(lang);
-      langSelect.appendChild(opt);
-    }
-  }
+  renderCustomDropdown({
+    key: "language",
+    value: state.language,
+    defaultValue: "all",
+    options: [
+      { value: "all", label: "All languages", shortLabel: "All" },
+      ...langs.map((code) => ({ value: code, label: getLanguageLabel(code) })),
+    ],
+    onSelect: (val) => {
+      state.language = val;
+      state.page = 1;
+      populateFilters();
+      renderAgents();
+    },
+  });
+
+  renderCustomDropdown({
+    key: "sort",
+    value: state.sort,
+    defaultValue: "popular",
+    options: [
+      { value: "popular", label: "Top voted" },
+      { value: "downloads", label: "Most downloaded" },
+      { value: "alpha", label: "A–Z" },
+    ],
+    onSelect: (val) => {
+      state.sort = val;
+      state.page = 1;
+      populateFilters();
+      renderAgents();
+    },
+  });
 }
 
 function getFilteredAgents() {
@@ -976,23 +1080,7 @@ function wireEvents() {
     searchInput.focus();
   });
 
-  el("direction-filter")?.addEventListener("change", (e) => {
-    state.direction = e.target.value;
-    state.page = 1;
-    renderAgents();
-  });
-
-  el("language-filter")?.addEventListener("change", (e) => {
-    state.language = e.target.value;
-    state.page = 1;
-    renderAgents();
-  });
-
-  el("sort-filter")?.addEventListener("change", (e) => {
-    state.sort = e.target.value;
-    state.page = 1;
-    renderAgents();
-  });
+  wireCustomDropdowns();
 
   el("reset-filters")?.addEventListener("click", () => {
     state.search = "";
@@ -1002,8 +1090,7 @@ function wireEvents() {
     state.page = 1;
     searchInput.value = "";
     clearBtn.classList.add("hidden");
-    el("direction-filter").value = "all";
-    el("language-filter").value = "all";
+    closeAllDropdowns();
     populateFilters();
     renderAgents();
   });
@@ -1066,6 +1153,7 @@ function wireEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      closeAllDropdowns();
       if (!el("guide-backdrop").classList.contains("hidden")) {
         closeGuide();
       } else if (!el("submit-modal-backdrop").classList.contains("hidden")) {

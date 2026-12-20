@@ -116,29 +116,41 @@
 
     <section id="agents" class="section container">
       <div class="section-head">
-        <div>
-          <h2>Agent Blueprints</h2>
-          <p id="results-count" class="muted">Loading blueprints…</p>
-        </div>
-        <div class="filters">
-          <div id="category-filters" class="pill-row" role="group" aria-label="Filter by category"></div>
-          <div class="select-row">
-            <select id="direction-filter" aria-label="Filter by call direction">
-              <option value="all">All directions</option>
-              <option value="inbound">Inbound</option>
-              <option value="outbound">Outbound</option>
-              <option value="both">Both</option>
-            </select>
-            <select id="language-filter" aria-label="Filter by language">
-              <option value="all">All languages</option>
-            </select>
-            <select id="sort-filter" aria-label="Sort blueprints">
-              <option value="popular">Sort: Top voted</option>
-              <option value="downloads">Sort: Most downloaded</option>
-              <option value="alpha">Sort: A–Z</option>
-            </select>
+        <div class="section-top-row">
+          <div>
+            <h2>Agent Blueprints</h2>
+            <p id="results-count" class="muted">Loading blueprints…</p>
+          </div>
+          <div class="select-row" aria-label="Filter and sort blueprints">
+            <div class="dd" data-dd="direction">
+              <button id="direction-dd-btn" class="dd-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-label">Direction</span>
+                <span id="direction-dd-value" class="dd-value">All</span>
+                <svg class="dd-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+              <div id="direction-dd-menu" class="dd-menu hidden" role="listbox" aria-label="Call direction"></div>
+            </div>
+
+            <div class="dd" data-dd="language">
+              <button id="language-dd-btn" class="dd-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-label">Language</span>
+                <span id="language-dd-value" class="dd-value">All</span>
+                <svg class="dd-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+              <div id="language-dd-menu" class="dd-menu hidden" role="listbox" aria-label="Language"></div>
+            </div>
+
+            <div class="dd dd-right" data-dd="sort">
+              <button id="sort-dd-btn" class="dd-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-label">Sort</span>
+                <span id="sort-dd-value" class="dd-value">Top voted</span>
+                <svg class="dd-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+              <div id="sort-dd-menu" class="dd-menu hidden" role="listbox" aria-label="Sort blueprints"></div>
+            </div>
           </div>
         </div>
+        <div id="category-filters" class="pill-row" role="group" aria-label="Filter by category"></div>
       </div>
 
       <div id="agents-grid" class="card-grid" aria-live="polite"></div>
