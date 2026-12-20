@@ -6,6 +6,7 @@ interface Env {
 interface StatsRow {
   agent_id: string;
   downloads: number;
+  unique_copies: number;
   upvotes: number;
   downvotes: number;
 }
@@ -34,11 +35,16 @@ function json(data: unknown, env: Env, origin: string | null, status = 200): Res
 async function getAgentCounts(db: D1Database, agentId: string) {
   const row = await db
     .prepare(
-      "SELECT downloads, upvotes, downvotes FROM agent_stats WHERE agent_id = ?"
+      "SELECT downloads, unique_copies, upvotes, downvotes FROM agent_stats WHERE agent_id = ?"
     )
     .bind(agentId)
-    .first<{ downloads: number; upvotes: number; downvotes: number }>();
-  return row ?? { downloads: 0, upvotes: 0, downvotes: 0 };
+    .first<{
+      downloads: number;
+      unique_copies: number;
+      upvotes: number;
+      downvotes: number;
+    }>();
+  return row ?? { downloads: 0, unique_copies: 0, upvotes: 0, downvotes: 0 };
 }
 
 export default {
@@ -54,12 +60,16 @@ export default {
       // GET /stats -> all agent counters
       if (request.method === "GET" && url.pathname === "/stats") {
         const { results } = await env.DB.prepare(
-          "SELECT agent_id, downloads, upvotes, downvotes FROM agent_stats"
+          "SELECT agent_id, downloads, unique_copies, upvotes, downvotes FROM agent_stats"
         ).all<StatsRow>();
-        const stats: Record<string, { downloads: number; upvotes: number; downvotes: number }> = {};
+        const stats: Record<
+          string,
+          { downloads: number; unique_copies: number; upvotes: number; downvotes: number }
+        > = {};
         for (const row of results) {
           stats[row.agent_id] = {
             downloads: row.downloads,
+            unique_copies: row.unique_copies,
             upvotes: row.upvotes,
             downvotes: row.downvotes,
           };
@@ -67,22 +77,45 @@ export default {
         return json({ stats }, env, origin);
       }
 
-      // POST /stats/:agentId/download -> atomic increment
+      // POST /stats/:agentId/download -> atomic increment + optional unique client dedupe
       const downloadMatch = url.pathname.match(/^\/stats\/([^/]+)\/download$/);
       if (request.method === "POST" && downloadMatch) {
         const agentId = decodeURIComponent(downloadMatch[1]);
         if (!AGENT_ID_RE.test(agentId)) {
           return json({ error: "Invalid agent_id" }, env, origin, 400);
         }
-        await env.DB.prepare(
-          `INSERT INTO agent_stats (agent_id, downloads, updated_at)
-           VALUES (?, 1, datetime('now'))
-           ON CONFLICT(agent_id) DO UPDATE SET
-             downloads = downloads + 1,
-             updated_at = datetime('now')`
-        )
-          .bind(agentId)
-          .run();
+        let clientId = "";
+        try {
+          const body = (await request.json()) as { client_id?: string };
+          clientId = String(body.client_id ?? "");
+        } catch {
+          // Empty body is fine (total download count still increments).
+        }
+        const stmts: D1PreparedStatement[] = [];
+        if (VOTER_ID_RE.test(clientId)) {
+          stmts.push(
+            env.DB.prepare(
+              `INSERT OR IGNORE INTO agent_copies (agent_id, client_id, first_copied_at)
+               VALUES (?, ?, datetime('now'))`
+            ).bind(agentId, clientId)
+          );
+        }
+        stmts.push(
+          env.DB.prepare(
+            `INSERT INTO agent_stats (agent_id, downloads, unique_copies, updated_at)
+             VALUES (
+               ?,
+               1,
+               (SELECT COUNT(*) FROM agent_copies WHERE agent_id = ?),
+               datetime('now')
+             )
+             ON CONFLICT(agent_id) DO UPDATE SET
+               downloads = downloads + 1,
+               unique_copies = (SELECT COUNT(*) FROM agent_copies WHERE agent_id = ?),
+               updated_at = datetime('now')`
+          ).bind(agentId, agentId, agentId)
+        );
+        await env.DB.batch(stmts);
         const counts = await getAgentCounts(env.DB, agentId);
         return json(counts, env, origin);
       }

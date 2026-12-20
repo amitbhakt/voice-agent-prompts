@@ -65,8 +65,9 @@ const state = {
   fillVars: true,
   varValues: {},
   rawCache: new Map(),
-  stats: {}, // { [agentId]: { downloads: number, upvotes: number, downvotes: number } }
+  stats: {}, // { [agentId]: { downloads, unique_copies, upvotes, downvotes } }
   userVotes: {}, // { [agentId]: "up" | "down" | null }
+  userCopied: {}, // { [agentId]: true }
 };
 
 const el = (id) => document.getElementById(id);
@@ -81,12 +82,19 @@ function getVoterId() {
 }
 
 function getStats(agentId) {
-  return state.stats[agentId] || { downloads: 0, upvotes: 0, downvotes: 0 };
+  const row = state.stats[agentId];
+  return {
+    downloads: row?.downloads ?? 0,
+    unique_copies: row?.unique_copies ?? 0,
+    upvotes: row?.upvotes ?? 0,
+    downvotes: row?.downvotes ?? 0,
+  };
 }
 
 function saveLocalStats() {
   localStorage.setItem("vap-stats", JSON.stringify(state.stats));
   localStorage.setItem("vap-user-votes", JSON.stringify(state.userVotes));
+  localStorage.setItem("vap-user-copied", JSON.stringify(state.userCopied));
 }
 
 async function loadStats() {
@@ -94,6 +102,11 @@ async function loadStats() {
     state.userVotes = JSON.parse(localStorage.getItem("vap-user-votes") || "{}");
   } catch {
     state.userVotes = {};
+  }
+  try {
+    state.userCopied = JSON.parse(localStorage.getItem("vap-user-copied") || "{}");
+  } catch {
+    state.userCopied = {};
   }
   if (STATS_API_URL) {
     try {
@@ -117,6 +130,10 @@ async function loadStats() {
 async function recordDownload(agentId) {
   const current = { ...getStats(agentId) };
   current.downloads += 1;
+  if (!state.userCopied[agentId]) {
+    state.userCopied[agentId] = true;
+    current.unique_copies += 1;
+  }
   state.stats[agentId] = current;
   saveLocalStats();
   renderStatsTargets(agentId);
@@ -125,7 +142,11 @@ async function recordDownload(agentId) {
     try {
       const res = await fetch(
         `${STATS_API_URL.replace(/\/$/, "")}/stats/${encodeURIComponent(agentId)}/download`,
-        { method: "POST" }
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: getVoterId() }),
+        }
       );
       if (res.ok) {
         state.stats[agentId] = await res.json();
@@ -185,13 +206,17 @@ function updateCardVoteBar(agentId) {
   host.appendChild(buildVoteBar(agentId));
 }
 
-function buildVoteBar(agentId) {
+function buildVoteBar(agentId, { showUniqueLabel = false } = {}) {
   const s = getStats(agentId);
   const myVote = state.userVotes[agentId] || null;
   const wrap = document.createElement("div");
   wrap.className = "vote-bar";
+  const dlLabel = showUniqueLabel && s.unique_copies > 0
+    ? `↓ ${s.downloads} (${s.unique_copies} unique)`
+    : `↓ ${s.downloads}`;
+  const dlTitle = `${s.downloads} total copies/downloads · ${s.unique_copies} unique users`;
   wrap.innerHTML = `
-    <span class="stat-pill" title="Downloads & copies">↓ ${s.downloads}</span>
+    <span class="stat-pill" title="${dlTitle}">${dlLabel}</span>
     <button type="button" class="vote-btn ${myVote === "up" ? "active-up" : ""}" data-vote="up" aria-label="Upvote">▲ ${s.upvotes}</button>
     <button type="button" class="vote-btn ${myVote === "down" ? "active-down" : ""}" data-vote="down" aria-label="Downvote">▼ ${s.downvotes}</button>
   `;
@@ -207,7 +232,7 @@ function buildVoteBar(agentId) {
 function renderModalStats(agentId) {
   const host = el("modal-stats");
   host.innerHTML = "";
-  host.appendChild(buildVoteBar(agentId));
+  host.appendChild(buildVoteBar(agentId, { showUniqueLabel: true }));
 }
 
 function renderStatsTargets(agentId) {

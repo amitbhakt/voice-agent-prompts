@@ -20,6 +20,6 @@ Then set `STATS_API_URL` in `../site/app.js` to your deployed Worker URL (e.g. `
 
 ## Endpoints
 
-- `GET /stats` — All agent counts (`downloads`, `upvotes`, `downvotes`)
-- `POST /stats/:agentId/download` — Atomically increment download/copy counter
+- `GET /stats` — All agent counts (`downloads`, `unique_copies`, `upvotes`, `downvotes`)
+- `POST /stats/:agentId/download` — Atomically increment total `downloads`; optional `{ "client_id": "..." }` deduplicates `unique_copies` per anonymous user
 - `POST /stats/:agentId/vote` — Body `{ "voter_id": "...", "vote": "up" | "down" | null }` (idempotent per voter)
