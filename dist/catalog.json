@@ -74,6 +74,15 @@
         }
       ],
       "node_count": 3,
+      "cache_metrics": {
+        "static_tokens": 608,
+        "dynamic_tokens": 49,
+        "total_tokens": 657,
+        "cacheable_pct": 93,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": false,
+        "min_explicit_tokens": 1024
+      },
       "exports": {
         "markdown": "dist/clinic-appointment-booking/prompt.md",
         "dograh": "dist/clinic-appointment-booking/dograh.json",
@@ -152,6 +161,15 @@
         }
       ],
       "node_count": 2,
+      "cache_metrics": {
+        "static_tokens": 411,
+        "dynamic_tokens": 49,
+        "total_tokens": 460,
+        "cacheable_pct": 89,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": false,
+        "min_explicit_tokens": 1024
+      },
       "exports": {
         "markdown": "dist/hinglish-order-support/prompt.md",
         "dograh": "dist/hinglish-order-support/dograh.json",
@@ -241,6 +259,15 @@
         }
       ],
       "node_count": 3,
+      "cache_metrics": {
+        "static_tokens": 456,
+        "dynamic_tokens": 74,
+        "total_tokens": 530,
+        "cacheable_pct": 86,
+        "tokenizer": "o200k_base",
+        "meets_min_explicit_tokens": false,
+        "min_explicit_tokens": 1024
+      },
       "exports": {
         "markdown": "dist/real-estate-lead-qualification/prompt.md",
         "dograh": "dist/real-estate-lead-qualification/dograh.json",

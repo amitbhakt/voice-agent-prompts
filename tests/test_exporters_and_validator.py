@@ -122,3 +122,8 @@ def test_build_site_bundles_gallery_and_catalog(tmp_path: Path):
     assert len(catalog["agents"]) >= 3
     assert len(catalog["building_blocks"]) >= 3
     assert all("variables" in a and "evals" in a for a in catalog["agents"])
+    for a in catalog["agents"]:
+        cm = a["cache_metrics"]
+        assert 0 <= cm["cacheable_pct"] <= 100
+        assert cm["static_tokens"] > 0
+        assert cm["total_tokens"] == cm["static_tokens"] + cm["dynamic_tokens"]

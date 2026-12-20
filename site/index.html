@@ -215,6 +215,17 @@
             <div id="vars-container" class="vars-list"></div>
           </div>
 
+          <div id="cache-card" class="side-card hidden">
+            <div class="side-card-head">
+              <h3>Prompt Caching</h3>
+              <span id="cache-pct-badge" class="chip chip-accent"></span>
+            </div>
+            <div class="cache-bar-track" aria-hidden="true">
+              <div id="cache-bar-fill" class="cache-bar-fill"></div>
+            </div>
+            <div id="cache-stats-meta" class="cache-stats-meta"></div>
+          </div>
+
           <div id="tools-card" class="side-card hidden">
             <h3>Tools Needed</h3>
             <ul id="tools-list" class="clean-list"></ul>
@@ -308,6 +319,7 @@
         <div class="var-field">
           <label for="sub-prompt">Prompt content *</label>
           <textarea id="sub-prompt" name="prompt" rows="6" required placeholder="Paste your voice prompt here. Use {{placeholders}} instead of real company names, phone numbers, or API keys."></textarea>
+          <div id="sub-cache-estimate" class="sub-cache-estimate">Paste a prompt to see estimated token count &amp; cacheability.</div>
         </div>
 
         <div class="var-field">

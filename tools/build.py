@@ -16,6 +16,7 @@ from exporters import (
     export_retell_evals,
     export_vapi,
 )
+from tools.cache_metrics import compute_cache_metrics
 from tools.loader import AGENTS_DIR, DIST_DIR, REPO_ROOT, LoadedAgent, discover_agents, load_agent
 from tools.validate import validate_all
 
@@ -159,6 +160,7 @@ def build_all(agents_dir: Path = AGENTS_DIR, out_root: Path = DIST_DIR) -> list[
                 ],
                 "evals": agent.evals,
                 "node_count": len(agent.nodes),
+                "cache_metrics": compute_cache_metrics(agent),
                 "exports": {
                     "markdown": f"dist/{agent.id}/prompt.md",
                     "dograh": f"dist/{agent.id}/dograh.json",

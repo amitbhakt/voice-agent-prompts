@@ -357,10 +357,14 @@ function renderAgents() {
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", `Open ${agent.title}`);
 
+    const cacheBadge = agent.cache_metrics
+      ? `<span class="chip chip-cache" title="Static tokens vs turn-1 total (${agent.cache_metrics.tokenizer})">⚡ ${agent.cache_metrics.cacheable_pct}% cacheable</span>`
+      : "";
     const badges = [
       `<span class="chip chip-accent">${agent.category}</span>`,
       `<span class="chip">${agent.direction}</span>`,
       ...agent.languages.map((l) => `<span class="chip chip-soft">${l}</span>`),
+      cacheBadge,
     ].join("");
 
     const toolsLabel = agent.tools?.length ? `${agent.tools.length} tool${agent.tools.length > 1 ? "s" : ""}` : "No tools";
@@ -498,6 +502,24 @@ function renderSidebar(agent) {
       wrap.appendChild(input);
       varsBox.appendChild(wrap);
     }
+  }
+
+  const cacheCard = el("cache-card");
+  if (agent.cache_metrics) {
+    const cm = agent.cache_metrics;
+    cacheCard.classList.remove("hidden");
+    el("cache-pct-badge").textContent = `${cm.cacheable_pct}% cacheable`;
+    el("cache-bar-fill").style.width = `${cm.cacheable_pct}%`;
+    const minNote = cm.meets_min_explicit_tokens
+      ? `Meets typical ${cm.min_explicit_tokens}-token explicit cache min.`
+      : `Below ${cm.min_explicit_tokens}-token explicit cache min (still works for implicit prefix caching when larger).`;
+    el("cache-stats-meta").innerHTML = `
+      <span>Static prefix: <strong>${cm.static_tokens}</strong> tokens · Dynamic turn 1: <strong>${cm.dynamic_tokens}</strong> tokens</span>
+      <span>Tokenizer: <code>${escapeHtml(cm.tokenizer)}</code></span>
+      <span>${escapeHtml(minNote)}</span>
+    `;
+  } else {
+    cacheCard.classList.add("hidden");
   }
 
   const toolsCard = el("tools-card");
@@ -663,7 +685,28 @@ function wireEvents() {
   el("sub-copy-btn").addEventListener("click", () => {
     copyText(formatSubmissionBody(readSubmitForm()), "Formatted submission copied");
   });
+  el("sub-prompt").addEventListener("input", updateSubmitCacheEstimate);
+  el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
+}
+
+function updateSubmitCacheEstimate() {
+  const prompt = el("sub-prompt").value.trim();
+  const opening = el("sub-opening").value.trim();
+  const target = el("sub-cache-estimate");
+  if (!prompt) {
+    target.textContent = "Paste a prompt to see estimated token count & cacheability.";
+    return;
+  }
+  const vars = [...new Set([...(prompt + " " + opening).matchAll(/\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g)].map((m) => m[1]))];
+  const staticTokens = Math.max(1, Math.ceil(prompt.length / 4));
+  const dynamicText = [
+    vars.length ? `<call_context>\n${vars.map((v) => `${v}: "sample value"`).join("\n")}\n</call_context>` : "",
+    opening,
+  ].filter(Boolean).join("\n");
+  const dynamicTokens = dynamicText ? Math.max(1, Math.ceil(dynamicText.length / 4)) : 0;
+  const pct = Math.round((100 * staticTokens) / (staticTokens + dynamicTokens));
+  target.textContent = `~${pct}% cacheable · ${staticTokens} static / ${dynamicTokens} dynamic tokens (approx 4 chars/token; ${vars.length} var${vars.length === 1 ? "" : "s"})`;
 }
 
 function readSubmitForm() {
