@@ -1,6 +1,8 @@
 interface Env {
   DB: D1Database;
   ALLOWED_ORIGIN?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
 }
 
 interface StatsRow {
@@ -71,7 +73,7 @@ function corsHeaders(env: Env, origin: string | null): Headers {
   return new Headers({
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "X-Content-Type-Options": "nosniff",
     "Vary": "Origin",
   });
@@ -95,14 +97,15 @@ function logEvent(fields: Record<string, unknown>) {
 }
 
 async function readJsonLimited(
-  request: Request
+  request: Request,
+  maxBytes = MAX_BODY_BYTES
 ): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; status: number; error: string }> {
   const contentLen = Number(request.headers.get("Content-Length") || 0);
-  if (contentLen > MAX_BODY_BYTES) {
+  if (contentLen > maxBytes) {
     return { ok: false, status: 413, error: "Payload too large" };
   }
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
+  if (text.length > maxBytes) {
     return { ok: false, status: 413, error: "Payload too large" };
   }
   if (!text) return { ok: true, data: {} };
@@ -174,6 +177,302 @@ async function getAgentCounts(db: D1Database, agentId: string) {
   return row ?? { downloads: 0, unique_copies: 0, upvotes: 0, downvotes: 0 };
 }
 
+// ---------------------------------------------------------------------------
+// GitHub sign-in (OAuth popup) + on-page prompt submission.
+// The issue is created with the submitter's own GitHub token, so it shows
+// under their account. The worker never stores tokens.
+// ---------------------------------------------------------------------------
+
+const REPO_OWNER = "amitbhakt";
+const REPO_NAME = "voice-agent-prompts";
+const OAUTH_SCOPE = "public_repo";
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+const MAX_SUBMIT_BYTES = 64 * 1024;
+const SUBMIT_WINDOW_MS = 10 * 60 * 1000;
+const SUBMIT_MAX_PER_WINDOW = 5;
+const GITHUB_UA = "voice-agent-prompts-worker";
+const submitBuckets = new Map<string, { count: number; resetAt: number }>();
+
+const SUBMIT_LIMITS: Record<string, number> = {
+  name: 120,
+  contact: 120,
+  title: 100,
+  opening: 400,
+  prompt: 30000,
+  notes: 2000,
+  languages: 200,
+};
+const SUBMIT_KINDS = new Set(["Full Agent Blueprint", "Reusable Building Block"]);
+const SUBMIT_CATEGORIES = new Set([
+  "healthcare",
+  "sales",
+  "support",
+  "finance",
+  "hospitality",
+  "recruiting",
+  "real-estate",
+  "education",
+  "multilingual",
+  "other",
+]);
+const SUBMIT_DIRECTIONS = new Set(["inbound", "outbound", "both"]);
+const LICENSE_LABEL =
+  "I confirm this prompt contains no secrets/PII and may be published under CC-BY-4.0.";
+
+function b64url(bytes: Uint8Array): string {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlDecode(text: string): string {
+  const pad = text.replace(/-/g, "+").replace(/_/g, "/");
+  return atob(pad + "=".repeat((4 - (pad.length % 4)) % 4));
+}
+
+async function hmac(secret: string, data: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return b64url(new Uint8Array(sig));
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/** State carries the opener's origin, signed so the callback can trust it. */
+async function makeOAuthState(env: Env, origin: string): Promise<string> {
+  const nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  const payload = b64url(
+    new TextEncoder().encode(JSON.stringify({ o: origin, n: nonce, e: Date.now() + OAUTH_STATE_TTL_MS }))
+  );
+  return `${payload}.${await hmac(env.GITHUB_CLIENT_SECRET!, payload)}`;
+}
+
+async function readOAuthState(env: Env, state: string): Promise<string | null> {
+  const [payload, sig] = state.split(".");
+  if (!payload || !sig) return null;
+  if (!timingSafeEqual(sig, await hmac(env.GITHUB_CLIENT_SECRET!, payload))) return null;
+  try {
+    const data = JSON.parse(b64urlDecode(payload)) as { o?: string; e?: number };
+    if (!data.o || !data.e || data.e < Date.now()) return null;
+    return data.o;
+  } catch {
+    return null;
+  }
+}
+
+/** Only exact origins from ALLOWED_ORIGIN may receive a token (never "*"). */
+function isTrustedOpener(env: Env, origin: string): boolean {
+  return getAllowedOrigins(env).filter((o) => o !== "*").includes(origin);
+}
+
+/** Popup page that hands the result to the site and closes itself. */
+function authResultPage(targetOrigin: string | null, message: Record<string, unknown>): Response {
+  const payload = JSON.stringify({ type: "vap-github-auth", ...message }).replace(/</g, "\\u003c");
+  const target = JSON.stringify(targetOrigin ?? "").replace(/</g, "\\u003c");
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>GitHub sign-in</title></head>
+<body style="font-family:system-ui;padding:24px">
+<p id="m">Finishing sign-in…</p>
+<script>
+(function () {
+  var msg = ${payload};
+  var target = ${target};
+  if (window.opener && target) {
+    window.opener.postMessage(msg, target);
+    window.close();
+  }
+  document.getElementById("m").textContent = msg.error
+    ? "Sign-in failed: " + msg.error + ". You can close this window."
+    : "Signed in. You can close this window.";
+})();
+</script></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'",
+    },
+  });
+}
+
+async function handleAuthLogin(url: URL, env: Env): Promise<Response> {
+  const opener = url.searchParams.get("origin") || "";
+  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
+    return authResultPage(isTrustedOpener(env, opener) ? opener : null, {
+      error: "GitHub sign-in is not configured",
+    });
+  }
+  if (!isTrustedOpener(env, opener)) {
+    return new Response("Origin not allowed", { status: 403 });
+  }
+  const authorize = new URL("https://github.com/login/oauth/authorize");
+  authorize.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
+  authorize.searchParams.set("redirect_uri", `${url.origin}/auth/callback`);
+  authorize.searchParams.set("scope", OAUTH_SCOPE);
+  authorize.searchParams.set("state", await makeOAuthState(env, opener));
+  authorize.searchParams.set("allow_signup", "true");
+  return Response.redirect(authorize.toString(), 302);
+}
+
+async function handleAuthCallback(url: URL, env: Env): Promise<Response> {
+  const opener = await readOAuthState(env, url.searchParams.get("state") || "");
+  if (!opener || !isTrustedOpener(env, opener)) {
+    return authResultPage(null, { error: "Sign-in link expired. Please try again" });
+  }
+  const code = url.searchParams.get("code");
+  if (!code) {
+    return authResultPage(opener, { error: url.searchParams.get("error") || "Sign-in was cancelled" });
+  }
+
+  const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", "User-Agent": GITHUB_UA },
+    body: JSON.stringify({
+      client_id: env.GITHUB_CLIENT_ID,
+      client_secret: env.GITHUB_CLIENT_SECRET,
+      code,
+      redirect_uri: `${url.origin}/auth/callback`,
+    }),
+  });
+  const tokenData = (await tokenRes.json().catch(() => ({}))) as { access_token?: string; error?: string };
+  if (!tokenData.access_token) {
+    return authResultPage(opener, { error: tokenData.error || "Could not complete sign-in" });
+  }
+
+  const userRes = await fetch("https://api.github.com/user", {
+    headers: {
+      Authorization: `Bearer ${tokenData.access_token}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": GITHUB_UA,
+    },
+  });
+  const user = (await userRes.json().catch(() => ({}))) as { login?: string };
+  if (!user.login) {
+    return authResultPage(opener, { error: "Could not read your GitHub profile" });
+  }
+  logEvent({ event: "github_sign_in" });
+  return authResultPage(opener, { token: tokenData.access_token, login: user.login });
+}
+
+async function isSubmitRateLimited(request: Request): Promise<boolean> {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const existing = submitBuckets.get(ip);
+  if (!existing || existing.resetAt <= now) {
+    if (submitBuckets.size >= MAX_RATE_KEYS) {
+      const oldest = submitBuckets.keys().next().value;
+      if (oldest) submitBuckets.delete(oldest);
+    }
+    submitBuckets.set(ip, { count: 1, resetAt: now + SUBMIT_WINDOW_MS });
+    return false;
+  }
+  existing.count += 1;
+  return existing.count > SUBMIT_MAX_PER_WINDOW;
+}
+
+function str(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** Same layout GitHub uses when rendering the submit-prompt.yml issue form. */
+function formatIssueBody(f: Record<string, string>): string {
+  const section = (label: string, value: string) => `### ${label}\n\n${value || "_No response_"}`;
+  return [
+    section("Your Name", f.name),
+    section("Contact (GitHub handle or email)", f.contact),
+    section("Prompt / Agent Title", f.title),
+    section("Type", f.kind),
+    section("Category", f.category),
+    section("Call Direction", f.direction),
+    section("Languages", f.languages),
+    section("Opening Line", f.opening),
+    section("Prompt Content", f.prompt),
+    section("Tools, Variables, or Test Scenarios (optional)", f.notes),
+    section("License Confirmation", `- [X] ${LICENSE_LABEL}`),
+  ].join("\n\n");
+}
+
+async function handleSubmit(request: Request, env: Env, origin: string | null): Promise<Response> {
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token || token.length > 255) {
+    return json({ error: "Sign in with GitHub first" }, env, origin, 401);
+  }
+  if (await isSubmitRateLimited(request)) {
+    return json({ error: "Too many submissions. Please wait a few minutes" }, env, origin, 429);
+  }
+  const parsed = await readJsonLimited(request, MAX_SUBMIT_BYTES);
+  if (!parsed.ok) return json({ error: parsed.error }, env, origin, parsed.status);
+  const d = parsed.data;
+
+  const f: Record<string, string> = {
+    name: str(d.name),
+    contact: str(d.contact),
+    title: str(d.title),
+    kind: str(d.kind),
+    category: str(d.category),
+    direction: str(d.direction),
+    languages: str(d.languages) || "en",
+    opening: str(d.opening),
+    prompt: str(d.prompt),
+    notes: str(d.notes),
+  };
+  const errors: string[] = [];
+  for (const key of ["name", "contact", "title", "prompt"]) {
+    if (!f[key]) errors.push(`${key} is required`);
+  }
+  for (const [key, max] of Object.entries(SUBMIT_LIMITS)) {
+    if (f[key].length > max) errors.push(`${key} exceeds ${max} characters`);
+  }
+  if (!SUBMIT_KINDS.has(f.kind)) errors.push("invalid type");
+  if (!SUBMIT_CATEGORIES.has(f.category)) errors.push("invalid category");
+  if (!SUBMIT_DIRECTIONS.has(f.direction)) errors.push("invalid direction");
+  if (d.license !== true) errors.push("license confirmation is required");
+  if (errors.length) return json({ error: errors.join("; ") }, env, origin, 400);
+
+  const ghRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": GITHUB_UA,
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({
+      title: `[Prompt Submission]: ${f.title}`,
+      body: formatIssueBody(f),
+      // Only applied when the submitter has push access; the submissions
+      // workflow adds it for everyone else.
+      labels: ["prompt-submission"],
+    }),
+  });
+  if (ghRes.status === 401) {
+    return json({ error: "Your GitHub sign-in expired. Please sign in again" }, env, origin, 401);
+  }
+  if (!ghRes.ok) {
+    const detail = (await ghRes.json().catch(() => ({}))) as { message?: string };
+    logEvent({ event: "submit_failed", status: ghRes.status, message: detail.message });
+    return json({ error: detail.message || `GitHub error ${ghRes.status}` }, env, origin, 502);
+  }
+  const issue = (await ghRes.json()) as { html_url: string; number: number };
+  logEvent({ event: "submit_created", issue: issue.number });
+  return json({ ok: true, url: issue.html_url, number: issue.number }, env, origin);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -199,6 +498,18 @@ export default {
     try {
       if (request.method === "GET" && url.pathname === "/health") {
         return json({ ok: true }, env, origin);
+      }
+
+      if (request.method === "GET" && url.pathname === "/auth/login") {
+        return await handleAuthLogin(url, env);
+      }
+
+      if (request.method === "GET" && url.pathname === "/auth/callback") {
+        return await handleAuthCallback(url, env);
+      }
+
+      if (request.method === "POST" && url.pathname === "/submit") {
+        return await handleSubmit(request, env, origin);
       }
 
       if (request.method === "GET" && url.pathname === "/stats") {

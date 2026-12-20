@@ -113,6 +113,29 @@ Confirm a good time for the callback.
     assert "Confirm a good time" in fields["prompt"]
 
 
+def test_parse_keeps_markdown_headings_inside_prompt():
+    body = """### Your Name
+
+Amit
+
+### Prompt Content
+
+## Persona
+You are a postcode expert.
+
+### Grouping numbers
+The last number word is the inward digit.
+
+### Tools, Variables, or Test Scenarios (optional)
+
+_No response_
+"""
+    fields = parse_github_issue_form(body)
+    assert "### Grouping numbers" in fields["prompt"]
+    assert "inward digit" in fields["prompt"]
+    assert fields["notes"] == ""
+
+
 def test_create_raises_on_blocked_submission(tmp_path: Path):
     with pytest.raises(ValueError, match="blocked by security scan"):
         create_files_from_fields(_clean_fields(prompt="<script>alert(1)</script>"), repo_root=tmp_path)

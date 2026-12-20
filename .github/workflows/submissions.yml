@@ -11,9 +11,25 @@ permissions:
 
 jobs:
   security-scan:
-    if: contains(github.event.issue.labels.*.name, 'prompt-submission') && github.event.action != 'labeled'
+    # Issues created from the website by people without write access arrive
+    # without labels (GitHub drops them), so also match on the title prefix.
+    if: >-
+      github.event.action != 'labeled' &&
+      (contains(github.event.issue.labels.*.name, 'prompt-submission') ||
+       startsWith(github.event.issue.title, '[Prompt Submission]'))
     runs-on: ubuntu-latest
     steps:
+      - name: Ensure prompt-submission label
+        if: ${{ !contains(github.event.issue.labels.*.name, 'prompt-submission') }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ["prompt-submission"],
+            });
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen || uv sync

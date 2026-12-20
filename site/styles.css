@@ -1572,3 +1572,18 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+.gh-auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gh-auth-status {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.gh-auth-status strong { color: var(--text); }

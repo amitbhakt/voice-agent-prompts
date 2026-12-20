@@ -1,7 +1,4 @@
 const REPO_URL = "https://github.com/amitbhakt/voice-agent-prompts";
-// Optional: set a Formspree/Web3Forms endpoint here to receive private email submissions
-// directly without opening a public GitHub issue.
-const SUBMISSION_ENDPOINT = "";
 
 // Deployed Cloudflare Worker + D1 API backing global download counts, unique copies,
 // upvotes/downvotes, and anonymous telemetry events across all visitors.
@@ -1031,6 +1028,11 @@ function wireEvents() {
   el("sub-opening").addEventListener("input", updateSubmitCacheEstimate);
   el("sub-email").addEventListener("input", updateContactValidationHint);
   el("submit-form").addEventListener("submit", handlePromptSubmit);
+  el("gh-signin-btn").addEventListener("click", () => {
+    if (githubAuth.token) signOutGithub();
+    else startGithubSignIn();
+  });
+  window.addEventListener("message", handleGithubAuthMessage);
   initLanguageMultiSelect();
   el("github-star-btn")?.addEventListener("click", () => {
     trackEvent("share_click", { meta: { target: "github_star" } });
@@ -1345,27 +1347,11 @@ async function handlePromptSubmit(e) {
   errEl.classList.add("hidden");
   errEl.textContent = "";
 
-  const body = formatSubmissionBody(data);
   trackEvent("submit_sent", { meta: { category: data.category, kind: data.kind } });
 
-  if (SUBMISSION_ENDPOINT) {
-    try {
-      const res = await fetch(SUBMISSION_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...data, formatted: body }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      showToast("Submitted for review! Thank you.");
-      el("submit-form").reset();
-      state.selectedLanguages = new Set(["en"]);
-      renderLangSummary();
-      renderLangOptions();
-      closeSubmitModal();
-      return;
-    } catch {
-      showToast("Submission failed — opening GitHub fallback");
-    }
+  if (githubAuth.token) {
+    await submitViaWorker(data);
+    return;
   }
 
   const { url, clipboard } = buildGithubSubmissionUrl(data);
@@ -1376,6 +1362,102 @@ async function handlePromptSubmit(e) {
   window.open(url, "_blank", "noopener,noreferrer");
   if (!clipboard) showToast("Opened pre-filled GitHub submission");
   closeSubmitModal();
+}
+
+// --- GitHub sign-in + on-page submission (via the stats worker) ---
+// The token lives only in memory: it is gone on reload and never stored.
+const githubAuth = { token: "", login: "", popup: null };
+
+function startGithubSignIn() {
+  if (!STATS_API_URL) return;
+  const url = `${STATS_API_URL.replace(/\/$/, "")}/auth/login?origin=${encodeURIComponent(location.origin)}`;
+  const w = 520;
+  const h = 720;
+  const left = Math.max(0, window.screenX + (window.outerWidth - w) / 2);
+  const top = Math.max(0, window.screenY + (window.outerHeight - h) / 2);
+  githubAuth.popup = window.open(url, "vap-github-auth", `width=${w},height=${h},left=${left},top=${top}`);
+  if (!githubAuth.popup) showToast("Allow pop-ups to sign in with GitHub");
+}
+
+function handleGithubAuthMessage(event) {
+  const apiOrigin = STATS_API_URL ? new URL(STATS_API_URL).origin : "";
+  if (event.origin !== apiOrigin) return;
+  const msg = event.data;
+  if (!msg || msg.type !== "vap-github-auth") return;
+  if (msg.error || !msg.token) {
+    showToast(`GitHub sign-in failed: ${msg.error || "unknown error"}`);
+    return;
+  }
+  githubAuth.token = String(msg.token);
+  githubAuth.login = String(msg.login || "");
+  renderGithubAuth();
+  showToast(`Signed in as @${githubAuth.login}`);
+}
+
+function signOutGithub() {
+  githubAuth.token = "";
+  githubAuth.login = "";
+  renderGithubAuth();
+}
+
+function renderGithubAuth() {
+  const status = el("gh-auth-status");
+  const btn = el("gh-signin-btn");
+  if (githubAuth.token) {
+    status.textContent = "";
+    status.append("Signed in as ");
+    const strong = document.createElement("strong");
+    strong.textContent = `@${githubAuth.login}`;
+    status.append(strong, ". Your issue will be created under your account.");
+    btn.textContent = "Sign out";
+  } else {
+    status.textContent = "Sign in with GitHub to submit right here, under your own account.";
+    btn.textContent = "Sign in with GitHub";
+  }
+}
+
+async function submitViaWorker(data) {
+  const btn = el("sub-submit-btn");
+  const errEl = el("sub-security-error");
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Submitting…";
+  try {
+    const res = await fetch(`${STATS_API_URL.replace(/\/$/, "")}/submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${githubAuth.token}`,
+      },
+      body: JSON.stringify({ ...data, license: el("sub-license").checked }),
+    });
+    const result = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      signOutGithub();
+      errEl.textContent = result.error || "Your GitHub sign-in expired. Please sign in again.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    if (!res.ok || !result.url) {
+      errEl.textContent = `Could not submit: ${result.error || `HTTP ${res.status}`}`;
+      errEl.classList.remove("hidden");
+      return;
+    }
+    el("submit-form").reset();
+    state.selectedLanguages = new Set(["en"]);
+    renderLangSummary();
+    renderLangOptions();
+    closeSubmitModal();
+    showToast(`Submitted! Issue #${result.number} created`);
+    window.open(result.url, "_blank", "noopener,noreferrer");
+  } catch {
+    errEl.textContent = "Could not reach the server. Try again, or sign out to submit through GitHub instead.";
+    errEl.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
 }
 
 // GitHub rejects /issues/new URLs over ~8 KB with "400 Bad Request".

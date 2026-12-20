@@ -160,13 +160,30 @@ def scan_fields(fields: dict[str, str]) -> ScanReport:
     return report
 
 
+# Section labels of .github/ISSUE_TEMPLATE/submit-prompt.yml. Only these start a
+# new section, so a "### Heading" inside the prompt itself stays in the prompt.
+ISSUE_FORM_LABELS = {
+    "Your Name",
+    "Contact (GitHub handle or email)",
+    "Prompt / Agent Title",
+    "Type",
+    "Category",
+    "Call Direction",
+    "Languages",
+    "Opening Line",
+    "Prompt Content",
+    "Tools, Variables, or Test Scenarios (optional)",
+    "License Confirmation",
+}
+
+
 def parse_github_issue_form(body: str) -> dict[str, str]:
     """Parse sections rendered by GitHub YAML issue forms (`### Label\\n\\nvalue`)."""
     sections: dict[str, str] = {}
     current_label = None
     buf: list[str] = []
     for line in body.splitlines():
-        if line.startswith("### "):
+        if line.startswith("### ") and line[4:].strip() in ISSUE_FORM_LABELS:
             if current_label is not None:
                 sections[current_label] = "\n".join(buf).strip()
             current_label = line[4:].strip()
