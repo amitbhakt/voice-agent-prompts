@@ -44,19 +44,33 @@ jobs:
         with:
           script: |
             const fs = require("fs");
-            const body = fs.readFileSync("scan_report.md", "utf8");
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body,
-            });
-            if ("${{ steps.scan.outcome }}" !== "success") {
-              await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                labels: ["needs-security-review"],
+            const crypto = require("crypto");
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const issue = context.payload.issue;
+            const passed = "${{ steps.scan.outcome }}" === "success";
+            // Fingerprint of the exact text that was scanned. Publishing only
+            // goes ahead if the issue still has this text.
+            const fingerprint = crypto.createHash("sha256").update(issue.body || "").digest("hex");
+            const edited = context.payload.action === "edited";
+            const labels = issue.labels.map((l) => l.name);
+            let body = fs.readFileSync("scan_report.md", "utf8");
+            if (edited) {
+              body =
+                "> [!WARNING]\n> This submission was **edited after it was submitted**. " +
+                "Re-read it before approving.\n\n" + body;
+            }
+            body += `\n\nScanned version: \`${fingerprint.slice(0, 12)}\`` +
+              `\n<!-- scan-fingerprint:${fingerprint} status:${passed ? "pass" : "fail"} -->`;
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            if (!passed) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ["needs-security-review"] });
+            }
+            if (edited && labels.includes("approved")) {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number, name: "approved" });
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: "Approval removed because the submission was edited. Review the new version and add `approved` again to publish.",
               });
             }
 
@@ -68,6 +82,39 @@ jobs:
       github.actor == github.repository_owner
     runs-on: ubuntu-latest
     steps:
+      - name: Check the text is exactly what passed the scan
+        id: verify
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const crypto = require("crypto");
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const fingerprint = crypto
+              .createHash("sha256")
+              .update(context.payload.issue.body || "")
+              .digest("hex");
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const scans = comments
+              .filter((c) => c.user?.login === "github-actions[bot]")
+              .map((c) => /<!-- scan-fingerprint:([0-9a-f]{64}) status:(pass|fail) -->/.exec(c.body || ""))
+              .filter(Boolean);
+            const latest = scans[scans.length - 1];
+            let problem = "";
+            if (!latest) problem = "No automated scan was found for this submission.";
+            else if (latest[1] !== fingerprint) problem = "The submission changed after its last scan.";
+            else if (latest[2] !== "pass") problem = "The last scan of this text did not pass.";
+            if (problem) {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number, name: "approved" }).catch(() => {});
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: `Not published: ${problem} Wait for a passing scan of the current text, review it, then add \`approved\` again.`,
+              });
+              core.setFailed(problem);
+            }
+            core.setOutput("fingerprint", fingerprint.slice(0, 12));
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen || uv sync
@@ -94,8 +141,13 @@ jobs:
           git add agents/ building-blocks/ dist/ README.md
           git commit -m "feat: add community prompt ${{ steps.gen.outputs.slug }} (closes #${{ github.event.issue.number }})"
           git push origin "$BRANCH"
+          printf '%s\n\n%s\n\n%s\n' \
+            "Auto-generated from approved submission #${{ github.event.issue.number }} (scanned version \`${{ steps.verify.outputs.fingerprint }}\`)." \
+            "Closes #${{ github.event.issue.number }}" \
+            "Security scan, schema validation, voice lint, and tests passed. Review the files in this PR before merging: they are exactly what will be published." \
+            > pr_body.md
           gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "feat: add community prompt ${{ steps.gen.outputs.slug }}" \
-            --body "Auto-generated from approved submission #${{ github.event.issue.number }}.\n\nCloses #${{ github.event.issue.number }}\n\nAll security checks, schema validation, voice lint, and tests passed."
+            --body-file pr_body.md
