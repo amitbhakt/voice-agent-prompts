@@ -608,6 +608,19 @@ function getFilteredAgents() {
   });
 }
 
+function getPaginationItems(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  if (current <= 4) {
+    return [1, 2, 3, 4, 5, "…", total];
+  }
+  if (current >= total - 3) {
+    return [1, "…", total - 4, total - 3, total - 2, total - 1, total];
+  }
+  return [1, "…", current - 1, current, current + 1, "…", total];
+}
+
 function renderPagination(totalPages) {
   const nav = el("pagination");
   nav.innerHTML = "";
@@ -618,6 +631,7 @@ function renderPagination(totalPages) {
   nav.classList.remove("hidden");
 
   const goTo = (p) => {
+    if (p < 1 || p > totalPages || p === state.page) return;
     state.page = p;
     renderAgents();
     el("agents").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -625,26 +639,47 @@ function renderPagination(totalPages) {
 
   const prev = document.createElement("button");
   prev.type = "button";
-  prev.className = "page-btn";
-  prev.textContent = "← Prev";
+  prev.className = "page-btn page-nav";
+  prev.innerHTML = `<span aria-hidden="true">←</span> <span>Prev</span>`;
+  prev.setAttribute("aria-label", "Previous page");
   prev.disabled = state.page <= 1;
   prev.addEventListener("click", () => goTo(state.page - 1));
   nav.appendChild(prev);
 
-  for (let p = 1; p <= totalPages; p += 1) {
+  const pagesWrap = document.createElement("div");
+  pagesWrap.className = "page-numbers";
+  for (const item of getPaginationItems(state.page, totalPages)) {
+    if (item === "…") {
+      const gap = document.createElement("span");
+      gap.className = "page-ellipsis";
+      gap.setAttribute("aria-hidden", "true");
+      gap.textContent = "…";
+      pagesWrap.appendChild(gap);
+      continue;
+    }
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `page-btn ${p === state.page ? "active" : ""}`;
-    btn.textContent = String(p);
-    btn.setAttribute("aria-current", p === state.page ? "page" : "false");
-    btn.addEventListener("click", () => goTo(p));
-    nav.appendChild(btn);
+    btn.className = `page-btn page-num ${item === state.page ? "active" : ""}`;
+    btn.textContent = String(item);
+    btn.setAttribute("aria-label", `Page ${item}`);
+    if (item === state.page) {
+      btn.setAttribute("aria-current", "page");
+    }
+    btn.addEventListener("click", () => goTo(item));
+    pagesWrap.appendChild(btn);
   }
+  nav.appendChild(pagesWrap);
+
+  const compact = document.createElement("span");
+  compact.className = "page-status";
+  compact.textContent = `Page ${state.page} of ${totalPages}`;
+  nav.appendChild(compact);
 
   const next = document.createElement("button");
   next.type = "button";
-  next.className = "page-btn";
-  next.textContent = "Next →";
+  next.className = "page-btn page-nav";
+  next.innerHTML = `<span>Next</span> <span aria-hidden="true">→</span>`;
+  next.setAttribute("aria-label", "Next page");
   next.disabled = state.page >= totalPages;
   next.addEventListener("click", () => goTo(state.page + 1));
   nav.appendChild(next);
