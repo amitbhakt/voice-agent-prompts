@@ -4,6 +4,8 @@
 
 **[Browse Web Gallery →](https://voiceaiprompts.pages.dev/)** (search, platform tabs, live variable preview, 1-click Copy & Download)
 
+**[Hugging Face dataset →](https://huggingface.co/datasets/amitbhakt/voice-agent-prompts)** (every prompt as JSONL: `load_dataset("amitbhakt/voice-agent-prompts")`)
+
 Every voice agent blueprint is written **once** in clean YAML + Markdown, linted for spoken naturalness, and automatically compiled into ready-to-import configs for every major voice AI platform — no rewriting prompts when you switch stacks.
 
 - **Copy-paste ready:** Plain Markdown system prompts for any LLM (GPT, Gemini, Claude).

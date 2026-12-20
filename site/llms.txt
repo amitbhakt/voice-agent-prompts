@@ -4,6 +4,7 @@
 
 - Live gallery: https://voiceaiprompts.pages.dev/
 - GitHub repository: https://github.com/amitbhakt/voice-agent-prompts
+- Hugging Face dataset: https://huggingface.co/datasets/amitbhakt/voice-agent-prompts
 - Total blueprints: 237 across 20 categories
 - Languages: German, English, English (India), Spanish (Spain), French (France), Hindi (India), Italian
 - License: CC-BY-4.0 (prompts), MIT (exporters)

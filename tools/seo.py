@@ -660,6 +660,7 @@ def _write_llms_txt(agents: list[LoadedAgent], out_dir: Path) -> None:
         "",
         f"- Live gallery: {SITE_URL}/",
         f"- GitHub repository: {REPO_URL}",
+        "- Hugging Face dataset: https://huggingface.co/datasets/amitbhakt/voice-agent-prompts",
         f"- Total blueprints: {len(agents)} across {len(by_cat)} categories",
         f"- Languages: {lang_summary}",
         "- License: CC-BY-4.0 (prompts), MIT (exporters)",

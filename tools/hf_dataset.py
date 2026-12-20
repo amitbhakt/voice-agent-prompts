@@ -17,6 +17,8 @@ from tools.seo import REPO_URL, SITE_URL
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "hf-dataset"
+HF_REPO_ID = "amitbhakt/voice-agent-prompts"
+HF_URL = f"https://huggingface.co/datasets/{HF_REPO_ID}"
 
 
 def _row(agent) -> dict:
@@ -132,7 +134,7 @@ its opening line, `{{{{variables}}}}`, tool definitions and test scenarios.
 ```python
 from datasets import load_dataset
 
-ds = load_dataset("<your-username>/voice-agent-prompts", split="train")
+ds = load_dataset("{HF_REPO_ID}", split="train")
 booking = ds.filter(lambda r: r["category"] == "healthcare" and r["direction"] == "inbound")
 print(booking[0]["system_prompt"])
 ```
