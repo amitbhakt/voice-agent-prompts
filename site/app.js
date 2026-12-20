@@ -1291,7 +1291,7 @@ function scanSubmissionClient(data) {
   const limits = {
     title: 100,
     opening: 400,
-    prompt: 12000,
+    prompt: 30000,
     notes: 2000,
     name: 120,
     contact: 120,
@@ -1368,7 +1368,23 @@ async function handlePromptSubmit(e) {
     }
   }
 
-  const params = new URLSearchParams({
+  const { url, clipboard } = buildGithubSubmissionUrl(data);
+  if (clipboard) {
+    // Fire the copy before window.open so both stay inside the click gesture.
+    copyText(clipboard, "Prompt copied — paste it into the GitHub form");
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
+  if (!clipboard) showToast("Opened pre-filled GitHub submission");
+  closeSubmitModal();
+}
+
+// GitHub rejects /issues/new URLs over ~8 KB with "400 Bad Request".
+const GITHUB_URL_LIMIT = 7500;
+const PASTE_PLACEHOLDER =
+  "PASTE HERE: this text was too long for a GitHub link, so it was copied to your clipboard. Replace this line with it (Cmd/Ctrl+V).";
+
+function buildGithubSubmissionUrl(data) {
+  const fields = {
     template: "submit-prompt.yml",
     labels: "prompt-submission",
     title: `[Prompt Submission]: ${data.title}`,
@@ -1381,10 +1397,21 @@ async function handlePromptSubmit(e) {
     opening_line: data.opening,
     prompt: data.prompt,
     notes: data.notes,
-  });
-  window.open(`${REPO_URL}/issues/new?${params.toString()}`, "_blank", "noopener,noreferrer");
-  showToast("Opened pre-filled GitHub submission");
-  closeSubmitModal();
+  };
+  const toUrl = (f) => `${REPO_URL}/issues/new?${new URLSearchParams(f).toString()}`;
+
+  let url = toUrl(fields);
+  if (url.length <= GITHUB_URL_LIMIT) return { url, clipboard: "" };
+
+  // Too long: move the prompt to the clipboard.
+  let clipboard = data.prompt;
+  url = toUrl({ ...fields, prompt: PASTE_PLACEHOLDER });
+  if (url.length <= GITHUB_URL_LIMIT) return { url, clipboard };
+
+  // Still too long: move the notes as well, after the prompt.
+  clipboard = `${data.prompt}\n\n----- Notes (paste into "Tools, Variables, or Test Scenarios") -----\n\n${data.notes}`;
+  url = toUrl({ ...fields, prompt: PASTE_PLACEHOLDER, notes: PASTE_PLACEHOLDER });
+  return { url, clipboard };
 }
 
 async function init() {

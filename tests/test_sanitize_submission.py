@@ -56,7 +56,7 @@ def test_blocks_xss_html_and_schemes():
 
 def test_blocks_dos_length_and_flood_and_bidi():
     assert not scan_fields(_clean_fields(prompt="a" * 200)).ok
-    assert not scan_fields(_clean_fields(prompt="hello " * 3000)).ok
+    assert not scan_fields(_clean_fields(prompt="hello " * 6000)).ok
     assert not scan_fields(_clean_fields(prompt="hi\u202eevil")).ok
 
 
