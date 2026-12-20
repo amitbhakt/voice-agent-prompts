@@ -1,23 +1,35 @@
 name: Community Prompt Submissions
 
+# Every submission is scanned. If the scan passes, a pull request with the
+# generated files is opened automatically; merging that PR is the approval.
+# Editing the issue re-scans it and updates (or, on failure, closes) the PR,
+# so the PR always holds exactly the latest text that passed the scan.
+
 on:
   issues:
-    types: [opened, edited, labeled]
+    types: [opened, edited, reopened]
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
 
+# Rapid edits: only the newest run per issue matters.
+concurrency:
+  group: submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
 jobs:
   security-scan:
     # Issues created from the website by people without write access arrive
     # without labels (GitHub drops them), so also match on the title prefix.
     if: >-
-      github.event.action != 'labeled' &&
+      github.event.issue.state == 'open' &&
       (contains(github.event.issue.labels.*.name, 'prompt-submission') ||
        startsWith(github.event.issue.title, '[Prompt Submission]'))
     runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.scan.outcome == 'success' }}
     steps:
       - name: Ensure prompt-submission label
         if: ${{ !contains(github.event.issue.labels.*.name, 'prompt-submission') }}
@@ -36,118 +48,94 @@ jobs:
       - name: Run prompt security & sanitization scan
         id: scan
         continue-on-error: true
-        run: |
-          uv run python -m tools.sanitize_submission scan > scan_report.md
-          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+        run: uv run python -m tools.sanitize_submission scan > scan_report.md
       - name: Post scan report comment on issue
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require("fs");
-            const crypto = require("crypto");
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
-            const issue = context.payload.issue;
             const passed = "${{ steps.scan.outcome }}" === "success";
-            // Fingerprint of the exact text that was scanned. Publishing only
-            // goes ahead if the issue still has this text.
-            const fingerprint = crypto.createHash("sha256").update(issue.body || "").digest("hex");
-            const edited = context.payload.action === "edited";
-            const labels = issue.labels.map((l) => l.name);
             let body = fs.readFileSync("scan_report.md", "utf8");
-            if (edited) {
+            if (context.payload.action === "edited") {
               body =
                 "> [!WARNING]\n> This submission was **edited after it was submitted**. " +
-                "Re-read it before approving.\n\n" + body;
+                "The pull request is rebuilt from this version.\n\n" + body;
             }
-            body += `\n\nScanned version: \`${fingerprint.slice(0, 12)}\`` +
-              `\n<!-- scan-fingerprint:${fingerprint} status:${passed ? "pass" : "fail"} -->`;
+            body += passed
+              ? "\n\nA pull request with the generated files is being opened. The maintainer reviews and merges it to publish."
+              : "\n\nNo pull request will be opened until the issues above are fixed. Edit this issue to re-run the scan.";
             await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            if (!passed) {
+            const labels = context.payload.issue.labels.map((l) => l.name);
+            if (!passed && !labels.includes("needs-security-review")) {
               await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ["needs-security-review"] });
             }
-            if (edited && labels.includes("approved")) {
-              await github.rest.issues.removeLabel({ owner, repo, issue_number, name: "approved" });
-              await github.rest.issues.createComment({
-                owner, repo, issue_number,
-                body: "Approval removed because the submission was edited. Review the new version and add `approved` again to publish.",
-              });
+            if (passed && labels.includes("needs-security-review")) {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number, name: "needs-security-review" });
             }
 
-  publish-approved:
-    if: >-
-      github.event.action == 'labeled' &&
-      github.event.label.name == 'approved' &&
-      contains(github.event.issue.labels.*.name, 'prompt-submission') &&
-      github.actor == github.repository_owner
+  publish:
+    needs: security-scan
+    if: ${{ always() && needs.security-scan.result == 'success' }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      PASSED: ${{ needs.security-scan.outputs.passed }}
     steps:
-      - name: Check the text is exactly what passed the scan
-        id: verify
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const crypto = require("crypto");
-            const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-            const fingerprint = crypto
-              .createHash("sha256")
-              .update(context.payload.issue.body || "")
-              .digest("hex");
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner, repo, issue_number, per_page: 100,
-            });
-            const scans = comments
-              .filter((c) => c.user?.login === "github-actions[bot]")
-              .map((c) => /<!-- scan-fingerprint:([0-9a-f]{64}) status:(pass|fail) -->/.exec(c.body || ""))
-              .filter(Boolean);
-            const latest = scans[scans.length - 1];
-            let problem = "";
-            if (!latest) problem = "No automated scan was found for this submission.";
-            else if (latest[1] !== fingerprint) problem = "The submission changed after its last scan.";
-            else if (latest[2] !== "pass") problem = "The last scan of this text did not pass.";
-            if (problem) {
-              await github.rest.issues.removeLabel({ owner, repo, issue_number, name: "approved" }).catch(() => {});
-              await github.rest.issues.createComment({
-                owner, repo, issue_number,
-                body: `Not published: ${problem} Wait for a passing scan of the current text, review it, then add \`approved\` again.`,
-              });
-              core.setFailed(problem);
-            }
-            core.setOutput("fingerprint", fingerprint.slice(0, 12));
       - uses: actions/checkout@v4
+      - name: Find this issue's open pull request
+        id: existing
+        run: |
+          BRANCH=$(gh pr list --state open --json headRefName \
+            --jq "[.[].headRefName | select(test(\"^submission/issue-${ISSUE}(-[a-z0-9-]+)?$\"))][0] // \"\"")
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+      - name: Close the pull request if the new version failed the scan
+        if: env.PASSED != 'true' && steps.existing.outputs.branch != ''
+        run: |
+          gh pr close "${{ steps.existing.outputs.branch }}" --delete-branch \
+            --comment "Closed: the edited submission in #${ISSUE} failed the security scan."
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen || uv sync
+        if: env.PASSED == 'true'
+      - if: env.PASSED == 'true'
+        run: uv sync --frozen || uv sync
       - name: Generate sanitized blueprint files
+        if: env.PASSED == 'true'
         id: gen
         run: |
           OUTPUT=$(uv run python -m tools.sanitize_submission create)
-          echo "meta=$OUTPUT" >> "$GITHUB_OUTPUT"
           SLUG=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["slug"])' "$OUTPUT")
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
       - name: Validate, test, and rebuild dist + README
+        if: env.PASSED == 'true'
         run: |
           uv run vap validate
           uv run pytest
           uv run vap build
-      - name: Open pull request for one-click merge
+      - name: Open or update the pull request
+        if: env.PASSED == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.gen.outputs.slug }}
+          EXISTING: ${{ steps.existing.outputs.branch }}
         run: |
-          BRANCH="submission/issue-${{ github.event.issue.number }}-${{ steps.gen.outputs.slug }}"
+          BRANCH="${EXISTING:-submission/issue-${ISSUE}}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
+          git checkout -B "$BRANCH"
           git add agents/ building-blocks/ dist/ README.md
-          git commit -m "feat: add community prompt ${{ steps.gen.outputs.slug }} (closes #${{ github.event.issue.number }})"
-          git push origin "$BRANCH"
-          printf '%s\n\n%s\n\n%s\n' \
-            "Auto-generated from approved submission #${{ github.event.issue.number }} (scanned version \`${{ steps.verify.outputs.fingerprint }}\`)." \
-            "Closes #${{ github.event.issue.number }}" \
-            "Security scan, schema validation, voice lint, and tests passed. Review the files in this PR before merging: they are exactly what will be published." \
-            > pr_body.md
-          gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --title "feat: add community prompt ${{ steps.gen.outputs.slug }}" \
-            --body-file pr_body.md
+          git commit -m "feat: add community prompt ${SLUG} (closes #${ISSUE})"
+          git push --force origin "$BRANCH"
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$BRANCH" --title "feat: add community prompt ${SLUG}"
+            gh pr comment "$BRANCH" --body "Rebuilt from the edited submission in #${ISSUE}. Review the latest files before merging."
+          else
+            printf '%s\n\n%s\n\n%s\n' \
+              "Auto-generated from submission #${ISSUE} after it passed the security scan." \
+              "Closes #${ISSUE}" \
+              "Validation, voice lint, and tests passed. Review the files in this PR before merging: merging publishes them. If the submitter edits the issue, this PR is rebuilt and a comment is added here." \
+              > pr_body.md
+            gh pr create --base main --head "$BRANCH" \
+              --title "feat: add community prompt ${SLUG}" \
+              --body-file pr_body.md
+          fi
