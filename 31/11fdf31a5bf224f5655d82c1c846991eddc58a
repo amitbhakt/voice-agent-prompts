@@ -1,0 +1,563 @@
+site/prompts/after-hours-small-business-receptionist-de/index.html
+  ai_agent 50,906
+site/categories/utilities/index.html
+  ai_agent 39,655
+site/prompts/real-estate-valuation-booking-es/index.html
+  ai_agent 50
+site/prompts/ecommerce-order-status-returns-fr/index.html
+  ai_agent 50,909
+site/prompts/restaurant-takeaway-delivery-orders/index.html
+  ai_agent 44
+site/categories/research/index.html
+  ai_agent 39,655
+site/prompts/after-hours-small-business-receptionist-it/index.html
+  ai_agent 50,905
+site/prompts/clinic-new-patient-intake/index.html
+  ai_agent 50,898
+site/categories/multilingual/index.html
+  ai_agent 39,655
+site/prompts/local-council-municipal-services-es/index.html
+  ai_agent 48
+site/prompts/cleaning-pest-gardening-bookings-es/index.html
+  ai_agent 50
+site/prompts/mystery-shopper-call-es/index.html
+  ai_agent 48,839
+site/categories/home-services/index.html
+  ai_agent 39,655
+site/prompts/compliance-check-call-roleplay/index.html
+  ai_agent 48,848
+site/prompts/prescription-refill-request-line/index.html
+  ai_agent 48,887
+site/prompts/car-dealership-test-drive-booking/index.html
+  ai_agent 44
+site/prompts/cold-call-gatekeeper-roleplay-es/index.html
+  ai_agent 48
+site/prompts/after-hours-small-business-receptionist/index.html
+  ai_agent 50,888
+site/prompts/mock-sales-discovery-roleplay-es/index.html
+  ai_agent 48,884
+site/prompts/plumbing-job-intake-triage/index.html
+  ai_agent 50
+site/prompts/churned-customer-winback/index.html
+  ai_agent 44,918
+site/prompts/post-discharge-followup-check-es/index.html
+  ai_agent 48,906
+site/prompts/telecom-contract-renewal-de/index.html
+  ai_agent 50,926
+site/prompts/mock-job-interview-roleplay-it/index.html
+  ai_agent 48,836
+site/prompts/insurance-quote-intake-inbound/index.html
+  ai_agent 44
+site/prompts/b2b-sales-meeting-confirmation/index.html
+  ai_agent 44
+site/prompts/mock-support-call-roleplay-it/index.html
+  ai_agent 50,877
+site/prompts/plumbing-job-intake-triage-de/index.html
+  ai_agent 50,920
+site/prompts/logistics-driver-checkin-eta/index.html
+  ai_agent 48,863
+site/prompts/abandoned-cart-application-followup/index.html
+  ai_agent 44,909
+site/index.html
+  ai_agent 52
+site/categories/support/index.html
+  ai_agent 39,655
+site/prompts/bank-suspicious-transaction-check-de/index.html
+  ai_agent 50
+site/prompts/internal-it-helpdesk-intake-es/index.html
+  ai_agent 47,887
+site/prompts/nps-csat-survey/index.html
+  ai_agent 44,900
+site/prompts/product-safety-recall-notice-es/index.html
+  ai_agent 47,877
+site/categories/logistics/index.html
+  ai_agent 39,655
+site/prompts/school-unexplained-absence-call/index.html
+  ai_agent 47
+site/prompts/property-management-maintenance-line/index.html
+  ai_agent 50
+site/prompts/trades-quote-followup/index.html
+  ai_agent 50,909
+site/platforms/livekit/index.html
+  ai_agent 39,655
+site/prompts/hvac-boiler-service-reminder/index.html
+  ai_agent 50
+site/prompts/school-absence-reporting-line-es/index.html
+  ai_agent 47,886
+site/prompts/shift-cover-open-shift/index.html
+  ai_agent 47,849
+site/prompts/hotel-booking-enquiries-es/index.html
+  ai_agent 50,913
+site/prompts/law-firm-new-client-intake/index.html
+  ai_agent 50,883
+site/prompts/energy-utility-bill-tariff-queries-it/index.html
+  ai_agent 50,910
+site/categories/sales/index.html
+  ai_agent 39,655
+site/prompts/garage-service-inspection-reminder/index.html
+  ai_agent 47
+site/categories/insurance/index.html
+  ai_agent 39,655
+site/prompts/mystery-shopper-call-it/index.html
+  ai_agent 48
+site/prompts/locksmith-roadside-urgent-dispatch-it/index.html
+  ai_agent 48,899
+site/prompts/law-firm-new-client-intake-es/index.html
+  ai_agent 50
+site/prompts/clinic-new-patient-intake-fr/index.html
+  ai_agent 50,915
+site/prompts/plumbing-job-intake-triage-es/index.html
+  ai_agent 50
+site/languages/es/index.html
+  ai_agent 39,655
+site/categories/recruiting/index.html
+  ai_agent 39,655
+site/prompts/angry-customer-deescalation-roleplay-fr/index.html
+  ai_agent 50
+site/categories/real-estate/index.html
+  ai_agent 39,655
+site/prompts/hvac-boiler-service-reminder-de/index.html
+  ai_agent 50
+site/prompts/real-estate-valuation-booking-de/index.html
+  ai_agent 50
+site/prompts/restaurant-reservation-line-it/index.html
+  ai_agent 50,903
+site/prompts/car-dealership-test-drive-enquiry/index.html
+  ai_agent 44,907
+site/prompts/school-unexplained-absence-call-es/index.html
+  ai_agent 47
+site/languages/de/index.html
+  ai_agent 39,655
+site/prompts/hinglish-order-support/index.html
+  ai_agent 44
+site/prompts/bank-suspicious-transaction-check-it/index.html
+  ai_agent 50
+site/prompts/mystery-shopper-call/index.html
+  ai_agent 48,837
+site/prompts/energy-utility-bill-tariff-queries-es/index.html
+  ai_agent 50,909
+site/prompts/language-practice-customer-roleplay-es/index.html
+  ai_agent 48
+site/prompts/appliance-warranty-repair-booking/index.html
+  ai_agent 47,876
+site/prompts/school-absence-reporting-line/index.html
+  ai_agent 47
+site/prompts/salon-barber-spa-booking-line/index.html
+  ai_agent 44,885
+site/categories/legal/index.html
+  ai_agent 39,655
+site/prompts/uk-postcode-capture/index.html
+  ai_agent 44
+site/prompts/telecom-contract-renewal-it/index.html
+  ai_agent 50,925
+site/prompts/energy-utility-bill-tariff-queries-de/index.html
+  ai_agent 50
+site/categories/government/index.html
+  ai_agent 39,655
+site/prompts/electrician-job-intake-triage-fr/index.html
+  ai_agent 50
+site/prompts/real-estate-valuation-booking-fr/index.html
+  ai_agent 50
+site/prompts/bank-suspicious-transaction-check-fr/index.html
+  ai_agent 50
+site/prompts/energy-utility-bill-tariff-queries/index.html
+  ai_agent 50
+site/prompts/property-management-maintenance-line-it/index.html
+  ai_agent 50
+site/prompts/subscription-payment-queries/index.html
+  ai_agent 44,892
+site/prompts/university-admissions-followup/index.html
+  ai_agent 44
+site/prompts/prescription-refill-request-line-it/index.html
+  ai_agent 48
+site/prompts/market-research-voc-interview/index.html
+  ai_agent 44,910
+site/prompts/after-hours-small-business-receptionist-fr/index.html
+  ai_agent 50
+site/prompts/new-hire-first-day-logistics/index.html
+  ai_agent 44,868
+site/prompts/veterinary-clinic-appointment-line-es/index.html
+  ai_agent 47
+site/prompts/wellbeing-checkin-older-isolated-es/index.html
+  ai_agent 47
+site/prompts/real-estate-valuation-followup-it/index.html
+  ai_agent 48
+site/prompts/solar-home-improvement-quote-qualification/index.html
+  ai_agent 44
+site/prompts/veterinary-vaccination-recall/index.html
+  ai_agent 47,895
+site/prompts/law-firm-new-client-intake-fr/index.html
+  ai_agent 50
+site/prompts/objection-handling-drill-roleplay/index.html
+  ai_agent 48,845
+site/prompts/outage-service-disruption-alerts-it/index.html
+  ai_agent 48
+site/styles.css
+  ai_agent 2327-2359
+site/prompts/hotel-pre-arrival-confirmation/index.html
+  ai_agent 48,886
+site/prompts/kyc-document-pending-reminder/index.html
+  ai_agent 44
+site/languages/en-in/index.html
+  ai_agent 39,655
+site/prompts/veterinary-vaccination-recall-es/index.html
+  ai_agent 47
+site/prompts/b2b-invoice-chase/index.html
+  ai_agent 47
+site/prompts/angry-customer-deescalation-roleplay-es/index.html
+  ai_agent 50,873
+site/prompts/telecom-contract-renewal-fr/index.html
+  ai_agent 50
+site/prompts/b2b-reorder-call/index.html
+  ai_agent 44
+site/prompts/bank-suspicious-transaction-check-es/index.html
+  ai_agent 50
+site/prompts/hotel-booking-enquiries-it/index.html
+  ai_agent 50,914
+site/prompts/law-firm-new-client-intake-de/index.html
+  ai_agent 50,901
+site/prompts/soft-collections-payment-queries/index.html
+  ai_agent 44
+site/languages/fr/index.html
+  ai_agent 39,655
+site/prompts/insurance-renewal-queries/index.html
+  ai_agent 44
+site/prompts/property-management-maintenance-line-es/index.html
+  ai_agent 50
+site/prompts/objection-handling-drill-roleplay-es/index.html
+  ai_agent 48,847
+site/prompts/law-firm-hearing-court-reminder/index.html
+  ai_agent 44,866
+site/prompts/mock-support-call-roleplay-fr/index.html
+  ai_agent 50
+site/prompts/electrician-job-intake-triage-es/index.html
+  ai_agent 50
+site/prompts/clinic-new-patient-intake-it/index.html
+  ai_agent 50
+site/prompts/no-show-recovery-rebooking/index.html
+  ai_agent 47,879
+site/prompts/delivery-service-visit-confirmation/index.html
+  ai_agent 44,903
+site/prompts/language-practice-customer-roleplay-it/index.html
+  ai_agent 48,859
+site/prompts/pharmacy-prescription-ready-notice/index.html
+  ai_agent 44,858
+site/prompts/doctor-appointment-booking/index.html
+  ai_agent 44
+site/prompts/cold-call-gatekeeper-roleplay-it/index.html
+  ai_agent 48
+site/prompts/property-management-maintenance-line-de/index.html
+  ai_agent 50
+site/prompts/restaurant-reservation-line-de/index.html
+  ai_agent 50
+site/prompts/mock-sales-discovery-roleplay-it/index.html
+  ai_agent 48,884
+site/prompts/recruitment-candidate-screening/index.html
+  ai_agent 44
+site/categories/hospitality/index.html
+  ai_agent 39,655
+site/prompts/bank-suspicious-transaction-check/index.html
+  ai_agent 50
+site/prompts/ecommerce-order-status-returns-it/index.html
+  ai_agent 50,909
+site/prompts/real-estate-lead-qualification/index.html
+  ai_agent 44
+site/prompts/cleaning-pest-gardening-bookings-fr/index.html
+  ai_agent 50,922
+site/prompts/employment-reference-check-es/index.html
+  ai_agent 47,888
+site/prompts/mortgage-loan-pre-qualification/index.html
+  ai_agent 44
+site/prompts/energy-utility-meter-reading-es/index.html
+  ai_agent 50
+site/prompts/logistics-driver-checkin-eta-it/index.html
+  ai_agent 48,880
+site/prompts/after-hours-small-business-receptionist-es/index.html
+  ai_agent 50
+site/prompts/event-venue-wedding-enquiry-intake/index.html
+  ai_agent 44,889
+site/prompts/trades-quote-followup-es/index.html
+  ai_agent 50
+site/prompts/ecommerce-order-status-returns-de/index.html
+  ai_agent 50,910
+site/prompts/cleaning-pest-gardening-bookings/index.html
+  ai_agent 50
+site/prompts/appliance-warranty-repair-booking-es/index.html
+  ai_agent 47,892
+site/prompts/real-estate-valuation-booking-it/index.html
+  ai_agent 50,913
+site/prompts/internal-it-helpdesk-intake/index.html
+  ai_agent 47
+site/prompts/garage-service-inspection-reminder-es/index.html
+  ai_agent 47
+site/prompts/restaurant-reservation-line-fr/index.html
+  ai_agent 50
+site/prompts/review-referral-request/index.html
+  ai_agent 47,875
+site/prompts/nonprofit-donor-thankyou-renewal/index.html
+  ai_agent 44,863
+site/prompts/angry-customer-deescalation-roleplay-it/index.html
+  ai_agent 50
+site/categories/other/index.html
+  ai_agent 39,655
+site/prompts/angry-customer-deescalation-roleplay-de/index.html
+  ai_agent 50
+site/prompts/compliance-check-call-roleplay-it/index.html
+  ai_agent 48
+site/prompts/ecommerce-order-status-returns/index.html
+  ai_agent 50
+site/prompts/waitlist-fill-cancelled-slot/index.html
+  ai_agent 47,855
+site/prompts/insurance-claim-fnol-fr/index.html
+  ai_agent 50,908
+site/prompts/energy-utility-meter-reading/index.html
+  ai_agent 50
+site/prompts/interview-shift-queries-changes/index.html
+  ai_agent 44,898
+site/prompts/exit-interview/index.html
+  ai_agent 44
+site/prompts/event-webinar-registration-followup/index.html
+  ai_agent 44,902
+site/prompts/hvac-boiler-service-reminder-fr/index.html
+  ai_agent 50
+site/prompts/trades-quote-followup-fr/index.html
+  ai_agent 50,926
+site/prompts/energy-utility-meter-reading-de/index.html
+  ai_agent 50
+site/prompts/collections-empathy-roleplay-es/index.html
+  ai_agent 48,857
+site/categories/telecom/index.html
+  ai_agent 39,655
+site/prompts/real-estate-valuation-followup/index.html
+  ai_agent 48,900
+site/prompts/subscription-renewal-failed-payment/index.html
+  ai_agent 44,905
+site/prompts/logistics-driver-checkin-eta-es/index.html
+  ai_agent 48
+site/prompts/restaurant-table-booking/index.html
+  ai_agent 44
+site/categories/education/index.html
+  ai_agent 39,655
+site/platforms/vapi/index.html
+  ai_agent 39,655
+site/prompts/trades-quote-followup-it/index.html
+  ai_agent 50,926
+site/prompts/staff-absence-reporting-line-es/index.html
+  ai_agent 47,886
+site/prompts/mock-support-call-roleplay-es/index.html
+  ai_agent 50,877
+site/prompts/collections-empathy-roleplay/index.html
+  ai_agent 48,855
+site/prompts/real-estate-valuation-followup-es/index.html
+  ai_agent 48
+site/prompts/parcel-redelivery-outbound/index.html
+  ai_agent 44,861
+site/prompts/shift-cover-open-shift-es/index.html
+  ai_agent 47
+site/prompts/reactivating-old-leads/index.html
+  ai_agent 44,904
+site/prompts/saas-demo-lead-qualification/index.html
+  ai_agent 44,921
+site/prompts/pre-procedure-instructions-confirmation/index.html
+  ai_agent 44
+site/prompts/onboarding-welcome-activation/index.html
+  ai_agent 44,901
+site/prompts/mock-job-interview-roleplay-es/index.html
+  ai_agent 48,836
+site/prompts/locksmith-roadside-urgent-dispatch-es/index.html
+  ai_agent 48
+site/prompts/energy-utility-bill-tariff-queries-fr/index.html
+  ai_agent 50,910
+site/prompts/outage-service-disruption-alerts-es/index.html
+  ai_agent 48,884
+site/prompts/hotel-booking-enquiries/index.html
+  ai_agent 50
+site/prompts/trades-quote-followup-de/index.html
+  ai_agent 50,927
+site/prompts/no-show-recovery-rebooking-es/index.html
+  ai_agent 47
+site/prompts/delivery-service-visit-rescheduling/index.html
+  ai_agent 44
+site/prompts/hvac-boiler-service-reminder-es/index.html
+  ai_agent 50,919
+site/prompts/insurance-renewal-reminder/index.html
+  ai_agent 44
+site/prompts/customer-upsell-plan-upgrade/index.html
+  ai_agent 44
+site/prompts/hotel-pre-arrival-confirmation-es/index.html
+  ai_agent 48
+site/prompts/post-discharge-followup-check/index.html
+  ai_agent 48
+site/prompts/product-safety-recall-notice/index.html
+  ai_agent 47,861
+site/prompts/b2b-invoice-chase-es/index.html
+  ai_agent 47,888
+site/prompts/clinic-new-patient-intake-de/index.html
+  ai_agent 50,916
+site/prompts/employment-reference-check/index.html
+  ai_agent 47,872
+site/prompts/ecommerce-order-status-returns-es/index.html
+  ai_agent 50,908
+site/platforms/retell/index.html
+  ai_agent 39,655
+site/prompts/hotel-booking-enquiries-fr/index.html
+  ai_agent 50,914
+site/prompts/energy-utility-meter-reading-it/index.html
+  ai_agent 50,915
+site/prompts/insurance-claim-fnol-de/index.html
+  ai_agent 50
+site/prompts/collections-empathy-roleplay-it/index.html
+  ai_agent 48
+site/prompts/plumbing-job-intake-triage-fr/index.html
+  ai_agent 50
+site/prompts/staff-absence-reporting-line/index.html
+  ai_agent 47,870
+site/prompts/clinic-new-patient-intake-es/index.html
+  ai_agent 50,914
+site/prompts/cold-call-gatekeeper-roleplay/index.html
+  ai_agent 48,848
+site/prompts/post-discharge-followup-check-it/index.html
+  ai_agent 48,907
+site/prompts/mock-job-interview-roleplay/index.html
+  ai_agent 48,834
+site/prompts/outage-service-disruption-alerts/index.html
+  ai_agent 48
+site/prompts/insurance-claim-fnol/index.html
+  ai_agent 50
+site/prompts/removals-house-move-quote-intake/index.html
+  ai_agent 44
+site/prompts/electrician-job-intake-triage-de/index.html
+  ai_agent 50,921
+site/prompts/b2b-inbound-order-line/index.html
+  ai_agent 44,913
+site/platforms/dograh/index.html
+  ai_agent 39,655
+site/prompts/gym-trial-followup-reactivation/index.html
+  ai_agent 47,896
+site/prompts/insurance-quote-intake-outbound/index.html
+  ai_agent 44
+site/prompts/insurance-claim-fnol-es/index.html
+  ai_agent 50
+site/prompts/restaurant-reservation-line-es/index.html
+  ai_agent 50
+site/prompts/real-estate-valuation-booking/index.html
+  ai_agent 50,896
+site/categories/finance/index.html
+  ai_agent 39,655
+site/prompts/electrician-job-intake-triage-it/index.html
+  ai_agent 50,920
+site/prompts/restaurant-reservation-line/index.html
+  ai_agent 50,886
+site/prompts/accountant-tax-document-reminder/index.html
+  ai_agent 44,872
+site/prompts/hotel-pre-arrival-confirmation-it/index.html
+  ai_agent 48,903
+site/prompts/electrician-job-intake-triage/index.html
+  ai_agent 50,903
+site/prompts/unreturned-equipment-recovery/index.html
+  ai_agent 44,867
+site/prompts/interview-shift-confirmation/index.html
+  ai_agent 44,892
+site/categories/healthcare/index.html
+  ai_agent 39,655
+site/prompts/law-firm-new-client-intake-it/index.html
+  ai_agent 50,900
+site/prompts/gym-trial-followup-reactivation-es/index.html
+  ai_agent 47,912
+site/prompts/post-purchase-feedback-issue-check/index.html
+  ai_agent 44
+site/prompts/real-estate-enquiry-qualification/index.html
+  ai_agent 44
+site/prompts/veterinary-clinic-appointment-line/index.html
+  ai_agent 47
+site/app.js
+  s_7aff49a6e9f7df::t_4d3e1e053f05e7 1002-1010,3277-3303,3305-3309
+site/languages/it/index.html
+  ai_agent 39,655
+site/prompts/language-practice-customer-roleplay/index.html
+  ai_agent 48,857
+site/prompts/local-council-municipal-services-it/index.html
+  ai_agent 48
+site/prompts/cleaning-pest-gardening-bookings-de/index.html
+  ai_agent 50,923
+site/prompts/telecom-contract-renewal/index.html
+  ai_agent 50
+site/prompts/cleaning-pest-gardening-bookings-it/index.html
+  ai_agent 50,922
+site/categories/automotive/index.html
+  ai_agent 39,655
+site/prompts/insurance-claim-fnol-it/index.html
+  ai_agent 50,908
+site/prompts/locksmith-roadside-urgent-dispatch/index.html
+  ai_agent 48,882
+site/languages/hi-in/index.html
+  ai_agent 39,655
+site/platforms/pipecat/index.html
+  ai_agent 39,655
+site/prompts/review-referral-request-es/index.html
+  ai_agent 47,891
+site/prompts/mock-support-call-roleplay/index.html
+  ai_agent 50,875
+site/prompts/soft-collections-payment-reminder/index.html
+  ai_agent 44,895
+site/prompts/parcel-redelivery-inbound/index.html
+  ai_agent 44
+site/prompts/angry-customer-deescalation-roleplay/index.html
+  ai_agent 50
+site/prompts/hvac-boiler-service-reminder-it/index.html
+  ai_agent 50
+site/prompts/index.html
+  ai_agent 39,655
+site/prompts/gig-worker-courier-onboarding/index.html
+  ai_agent 44,877
+site/prompts/property-management-maintenance-line-fr/index.html
+  ai_agent 50,912
+site/prompts/compliance-check-call-roleplay-es/index.html
+  ai_agent 48
+site/prompts/objection-handling-drill-roleplay-it/index.html
+  ai_agent 48,847
+site/prompts/local-council-municipal-services/index.html
+  ai_agent 48
+site/prompts/prescription-refill-request-line-es/index.html
+  ai_agent 48,903
+site/languages/en/index.html
+  ai_agent 39,655
+site/prompts/energy-utility-meter-reading-fr/index.html
+  ai_agent 50,915
+site/prompts/mock-support-call-roleplay-de/index.html
+  ai_agent 50,877
+site/prompts/plumbing-job-intake-triage-it/index.html
+  ai_agent 50
+site/prompts/clinic-appointment-booking/index.html
+  ai_agent 44,752
+site/categories/training/index.html
+  ai_agent 39,655
+site/prompts/hotel-booking-enquiries-de/index.html
+  ai_agent 50
+site/prompts/telecom-contract-renewal-es/index.html
+  ai_agent 50,924
+site/prompts/waitlist-fill-cancelled-slot-es/index.html
+  ai_agent 47
+site/prompts/mock-sales-discovery-roleplay/index.html
+  ai_agent 48,882
+site/prompts/wellbeing-checkin-older-isolated/index.html
+  ai_agent 47
+site/prompts/kyc-document-queries/index.html
+  ai_agent 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "3111fdf31a5bf224f5655d82c1c846991eddc58a",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}
