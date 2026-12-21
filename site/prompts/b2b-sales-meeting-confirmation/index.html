@@ -41,7 +41,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=b2f824a6df" />
+  <link rel="stylesheet" href="styles.css?v=519a9e3fef" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -429,8 +429,9 @@ contact_name = {{contact_name}}
             <h3 class="use-step-title"><span class="step-num">2</span>Try it now</h3>
             <p class="use-step-hint">Chat with it as a caller, with your details filled in.</p>
             <div class="try-row">
-              <button id="try-chatgpt" class="btn btn-outline btn-sm try-btn" type="button">Try in ChatGPT</button>
-              <button id="try-claude" class="btn btn-outline btn-sm try-btn" type="button">Try in Claude</button>
+              <button id="try-chatgpt" class="btn btn-outline btn-sm try-btn" type="button" data-tip="Opens ChatGPT with the prompt already sent">Try in ChatGPT</button>
+              <button id="try-claude" class="btn btn-outline btn-sm try-btn" type="button" data-tip="Copies the prompt. Paste it in the new Claude chat and send" aria-describedby="try-claude-tip">Try in Claude</button>
+              <span id="try-claude-tip" class="sr-only">Copies the prompt. Paste it in the new Claude chat and send.</span>
             </div>
           </section>
 
@@ -889,6 +890,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=55d8a21f4c"></script>
+  <script type="module" src="app.js?v=4315ffb320"></script>
 </body>
 </html>

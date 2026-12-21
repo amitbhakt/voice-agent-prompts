@@ -55,7 +55,7 @@ function trackEvent(eventType, { agentId = null, platform = null, searchQuery = 
 const PLATFORMS = [
   {
     key: "markdown",
-    chip: "Prompt",
+    chip: "Any platform",
     action: "copy",
     actionLabel: "Copy prompt",
     hint: "Paste it as the system prompt in any voice platform or LLM.",
