@@ -6,6 +6,7 @@ import {
   embedCardPayload,
   bytesToBase64Url,
   base64UrlToBytes,
+  deflateRawBytes,
   readCardPayload,
   detectQrText,
   buildOfflineQrUrl,
@@ -66,7 +67,7 @@ const PLATFORMS = [
     filename: "dograh.json",
     badge: "DTO verified",
     caveat: "Attach external tools separately in the Dograh editor — org-specific tool IDs aren't bundled.",
-    tip: "1) Click Download. 2) In Dograh open Your Agents → Upload Agent Definition and drop the .json file.",
+    tip: "1) Click Send to Dograh. 2) In Dograh, click your Add to Dograh bookmark: the agent is created and opens. (No bookmark? Download, then Upload Agent Definition in Dograh.)",
   },
   {
     key: "vapi",
@@ -997,10 +998,20 @@ async function renderCode() {
   const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
   const curlBtn = el("copy-curl-btn");
   if (curlBtn) curlBtn.classList.toggle("hidden", plat.key !== "vapi");
+  el("send-dograh-btn")?.classList.toggle("hidden", plat.key !== "dograh");
   el("import-tip").innerHTML = `
     <div><strong>How to use:</strong> ${escapeHtml(plat.tip)}</div>
     <div class="import-caveat"><strong>Note (${escapeHtml(plat.badge)}):</strong> ${escapeHtml(plat.caveat)}</div>
+    ${plat.key === "dograh" ? DOGRAH_SETUP_HTML : ""}
   `;
+  const bookmarklet = el("dograh-bookmarklet");
+  if (bookmarklet) {
+    bookmarklet.href = DOGRAH_BOOKMARKLET;
+    bookmarklet.addEventListener("click", (e) => {
+      e.preventDefault();
+      showToast("Drag this button onto your bookmarks bar (don't click it here)");
+    });
+  }
   el("code-filename").textContent = `${agent.id}/${plat.filename}`;
   el("code-mode-label").textContent = state.fillVars
     ? "Previewing with sample values"
@@ -1289,6 +1300,8 @@ function wireEvents() {
     state.fillVars = e.target.checked;
     renderCode();
   });
+
+  el("send-dograh-btn")?.addEventListener("click", sendToDograh);
 
   el("copy-curl-btn")?.addEventListener("click", () => {
     const agent = state.activeAgent;
@@ -3205,6 +3218,96 @@ async function openShortLinkFromLocation() {
   } catch {
     history.replaceState(null, "", SITE_ROOT.href);
     showToast("This share link couldn't be opened. It may be cut off or mistyped.");
+  }
+}
+
+// --- Send to Dograh -------------------------------------------------------------
+// Dograh's API refuses calls from other websites, and a web page can't hand a
+// file to another site. So: this page packs the agent into the Dograh address
+// after "#" (never sent to any server), and a one-time "Add to Dograh" bookmark,
+// which runs inside the user's own Dograh tab, drops it into Dograh's own
+// "Upload Agent Definition" box. No API key, nothing through our servers.
+
+const DOGRAH_APP_URL = "https://app.dograh.com/workflow";
+
+// Runs on app.dograh.com when the bookmark is clicked. Self-contained on purpose.
+async function addToDograhBookmarklet() {
+  const say = (msg) => alert(`Add to Dograh: ${msg}`);
+  try {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const packed = params.get("vap-import");
+    let text = "";
+    if (packed) {
+      const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      text = await new Response(stream).text();
+    } else {
+      text = await navigator.clipboard.readText().catch(() => "");
+    }
+    let def = null;
+    try {
+      def = JSON.parse(text);
+    } catch {
+      return say("No agent to add yet. On voiceaiprompts.pages.dev, click Send to Dograh first.");
+    }
+    if (!def || typeof def !== "object" || !def.workflow_definition) {
+      return say("That isn't a Dograh agent definition.");
+    }
+    const name = String(def.name || "Voice agent").slice(0, 80);
+    if (!confirm(`Add "${name}" to your Dograh agents?`)) return;
+    const findInput = () => document.querySelector('input[type=file][accept=".json"]');
+    let input = findInput();
+    if (!input) {
+      const btn = [...document.querySelectorAll("button")].find((b) => /upload agent definition/i.test(b.innerText));
+      if (!btn) return say("Open your agents list in Dograh (the page with Upload Agent Definition), then click this again.");
+      btn.click();
+      for (let i = 0; i < 30 && !(input = findInput()); i++) await new Promise((r) => setTimeout(r, 100));
+    }
+    if (!input) return say("Couldn't find Dograh's upload box. Use Upload Agent Definition and pick the downloaded file instead.");
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([text], `${name.replace(/[^\w-]+/g, "-")}.json`, { type: "application/json" }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    history.replaceState(null, "", location.pathname + location.search);
+  } catch (err) {
+    say(err?.message || String(err));
+  }
+}
+
+const DOGRAH_BOOKMARKLET = `javascript:${encodeURIComponent(`(${addToDograhBookmarklet.toString()})()`)}`;
+
+const DOGRAH_SETUP_HTML = `
+  <div class="dograh-setup">
+    <div><strong>One-time setup:</strong> drag this button onto your bookmarks bar
+      <span class="muted">(show the bar with ⌘⇧B, or Ctrl+Shift+B on Windows)</span></div>
+    <a id="dograh-bookmarklet" class="dograh-bookmarklet" draggable="true">＋ Add to Dograh</a>
+  </div>`;
+
+async function sendToDograh() {
+  const agent = state.activeAgent;
+  if (!agent) return;
+  // Opened inside the click so popup blockers allow it; filled in once packed.
+  const tab = window.open("about:blank", "_blank");
+  try {
+    const raw = applyPlatformOverrides(substituteVars(await fetchExport(agent, "dograh")), "dograh");
+    const compact = JSON.stringify(JSON.parse(raw));
+    // Also on the clipboard, in case Dograh asks them to sign in first and the address is lost.
+    navigator.clipboard?.writeText(compact).catch(() => {});
+    const packed = bytesToBase64Url(await deflateRawBytes(new TextEncoder().encode(compact)));
+    const url = `${DOGRAH_APP_URL}#vap-import=${packed}`;
+    if (tab) {
+      tab.opener = null;
+      tab.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener");
+    }
+    showToast("Dograh is open. Click your Add to Dograh bookmark there.");
+    recordDownload(agent.id, "download", "dograh");
+    trackEvent("share_click", { agentId: agent.id, platform: "dograh", meta: { method: "send_dograh" } });
+  } catch {
+    tab?.close();
+    showToast("Couldn't prepare the Dograh agent. Use Download instead.");
   }
 }
 

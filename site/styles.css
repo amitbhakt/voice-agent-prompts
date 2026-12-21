@@ -2323,3 +2323,15 @@ body.drag-import .drag-import-overlay {
     .modal-backdrop.is-closing > * { animation: vap-sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
   }
 }
+
+/* Send to Dograh: one-time bookmark setup */
+.dograh-setup {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong);
+}
+.dograh-bookmarklet {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+  background: #0d9488; color: #fff !important; font-weight: 700; font-size: 0.85rem; text-decoration: none;
+  cursor: grab; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35); user-select: none;
+}
+.dograh-bookmarklet:active { cursor: grabbing; }
