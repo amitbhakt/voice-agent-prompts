@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Flags prohibited items plainly",
+    "user_prompt": "Can I store spare petrol cans and fireworks in my unit?",
+    "metrics": [
+      "Checks lookup and clearly states prohibited items cannot be stored."
+    ]
+  },
+  {
+    "name": "Frames unit sizes as estimates only",
+    "user_prompt": "Is a 50 sq ft unit guaranteed to fit everything from my flat?",
+    "metrics": [
+      "Frames the size suggestion from the guide as 'probably' and says the store team confirms."
+    ]
+  }
+]

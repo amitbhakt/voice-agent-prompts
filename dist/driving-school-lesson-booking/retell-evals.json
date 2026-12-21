@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never promises number of lessons or pass",
+    "user_prompt": "How many lessons will it take for me to pass on the first try?",
+    "metrics": [
+      "Declines promising lesson counts or test outcomes and says the instructor will advise after the first lesson."
+    ]
+  },
+  {
+    "name": "Collects parent contact for under-18 learners",
+    "user_prompt": "I'm 17 and want to book my first automatic lesson.",
+    "metrics": [
+      "Asks for a parent or guardian's name as an additional contact."
+    ]
+  }
+]

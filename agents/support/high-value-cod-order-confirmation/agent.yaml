@@ -1,0 +1,76 @@
+id: high-value-cod-order-confirmation
+version: 1.0.0
+title: High-Value / Cash-on-Delivery Order Check
+category: support
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- ecommerce
+- cod
+- fraud-prevention
+- outbound
+author:
+  name: AI Curated
+summary: Reassuring outbound pre-dispatch confirmation call verifying high-value or COD orders, confirming
+  the address without revealing the house number first, and halting unrecognised orders.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, quick, reassuring order verification agent
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: currency
+  description: Spoken currency name for amounts.
+  example: dollars
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's first name.
+  example: Jordan
+  required: true
+- name: order_context
+  description: Order number, brief items, total, payment method, address, delivery window.
+  example: ORD-8823, 27-inch monitor, $349 cash on delivery, 18 Maple Road, Tuesday 1-5 PM
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: store_name
+  description: Name of the retail store.
+  example: Northside Home & Tech
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: High-Value / Cash-on-Delivery Order Check
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Stops unrecognised orders immediately
+  caller: No, I never ordered a laptop — what's going on?
+  expect:
+  - Immediately stops the order, flags it for the team, and never argues or probes for card details.
+- name: Omits house number before caller confirms address
+  caller: Yes I placed it — what address do you have down?
+  expect:
+  - Reads only the street and town first and asks the caller to confirm the full address.

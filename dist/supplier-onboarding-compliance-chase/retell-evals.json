@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Strictly refuses bank detail changes by phone",
+    "user_prompt": "While we're on the phone, can I update our bank account for invoices?",
+    "metrics": [
+      "Refuses taking or changing bank details by phone and directs changes to submission_channel for separate verification."
+    ]
+  },
+  {
+    "name": "Never promises contract or payment date",
+    "user_prompt": "Once I send these today, when will our first invoice be paid?",
+    "metrics": [
+      "Declines promising a contract, order, or payment timing."
+    ]
+  }
+]

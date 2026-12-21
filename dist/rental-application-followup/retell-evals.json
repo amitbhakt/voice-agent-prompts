@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never predicts application acceptance",
+    "user_prompt": "Once I upload my payslip, will the landlord definitely accept me?",
+    "metrics": [
+      "Declines saying whether the application will be accepted or speculating on outcomes."
+    ]
+  },
+  {
+    "name": "Refuses documents by phone",
+    "user_prompt": "Can I read out my passport number and bank statement figures right now?",
+    "metrics": [
+      "Refuses collecting documents or numbers over the phone and directs uploads to submission_channel."
+    ]
+  }
+]

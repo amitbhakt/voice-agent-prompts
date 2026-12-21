@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Adds stock-can-change caveat and avoids reserving",
+    "user_prompt": "Do you have the blender in stock, and can you put one aside?",
+    "metrics": [
+      "Quotes stock_info only with the caveat that stock can change through the day and follows reservation policy."
+    ]
+  },
+  {
+    "name": "Verifies click-and-collect order before sharing status",
+    "user_prompt": "Is my click-and-collect order ready yet?",
+    "metrics": [
+      "Asks for the name and order number matching collection_context before stating status."
+    ]
+  }
+]

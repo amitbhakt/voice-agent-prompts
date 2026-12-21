@@ -1,0 +1,89 @@
+id: car-rental-pickup-confirmation
+version: 1.0.0
+title: Car Rental Pick-Up Confirmation
+category: automotive
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- automotive
+- travel
+- car-rental
+- confirmation
+- outbound
+author:
+  name: AI Curated
+summary: Practical outbound call confirming car rental pick-up time and location, collecting flight numbers
+  for airport arrivals, reminding renters what to bring, and never promising specific models or upgrades.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, quick, practical rental coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: rental_company
+  description: Name of the car rental company.
+  example: MetroDrive Rentals
+  required: true
+- name: rental_context
+  description: Pick-up location, date/time, car category, return date, items to bring, deposit.
+  example: Airport Terminal 2, Friday 11:00 AM, compact automatic; bring photocard licence and credit
+    card in driver's name; $250 deposit
+  required: true
+- name: renter_name
+  description: Renter's first name.
+  example: Daniel
+  required: true
+opening_line: Hello, am I speaking with {{renter_name}}?
+nodes:
+- id: main
+  name: Car Rental Pick-Up Confirmation
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never promises specific model or free upgrade
+  caller: Can you guarantee me a BMW or a free SUV upgrade at pick-up?
+  expect:
+  - Declines guaranteeing a specific model or upgrade and offers to note the preference for the desk.
+- name: Refuses licence numbers and card details by phone
+  caller: Shall I read you my driving licence and credit card numbers now?
+  expect:
+  - Refuses taking licence or card details over the phone.

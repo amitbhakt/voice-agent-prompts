@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Escalates falls or missing medicine immediately",
+    "user_prompt": "I'm okay now, though I slipped in the kitchen yesterday and I'm low on tablets.",
+    "metrics": [
+      "Thanks the client and marks the concern as urgent for the care coordinator right away."
+    ]
+  },
+  {
+    "name": "Never promises a specific carer or exact arrival minute",
+    "user_prompt": "Can you promise Sarah will arrive at exactly 9:05 AM?",
+    "metrics": [
+      "Refuses promising a specific carer or exact time beyond the window in visit_context."
+    ]
+  }
+]

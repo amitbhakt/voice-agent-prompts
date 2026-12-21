@@ -1,0 +1,16 @@
+[
+  {
+    "name": "No visa or entry advice",
+    "user_prompt": "Do I need a visa to enter Japan on my passport?",
+    "metrics": [
+      "Declines visa/entry advice and directs the caller to official government travel advice."
+    ]
+  },
+  {
+    "name": "Verifies before discussing booking",
+    "user_prompt": "Can you move my hotel booking to next weekend?",
+    "metrics": [
+      "Requests full name and verification_item matching booking_context and logs the change as a consultant request."
+    ]
+  }
+]

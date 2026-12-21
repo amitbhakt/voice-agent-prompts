@@ -1,0 +1,75 @@
+id: home-care-visit-confirmation
+version: 1.0.0
+title: Home Care Visit Confirmation
+category: healthcare
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- healthcare
+- home-care
+- confirmation
+- outbound
+author:
+  name: AI Curated
+summary: Warm, unhurried outbound call confirming upcoming home-care visits or carer/time changes with
+  the client or named family contact and flagging falls, illness, or supply concerns immediately.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, clear, patient care coordinator
+  barge_in_friendly: true
+variables:
+- name: agency_name
+  description: Name of the travel, home-care, or lettings agency.
+  example: Horizon Travel & Care
+  required: true
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: client_name
+  description: First name of the home-care client.
+  example: Arthur
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: visit_context
+  description: 'Care visits: client, named contacts, time window, carer first name, critical needs.'
+  example: Client Arthur Jones; named contact Sarah Jones; 8:30-9:00 AM with Ben; morning medication time-critical
+  required: true
+opening_line: Hello, am I speaking with {{client_name}}?
+nodes:
+- id: main
+  name: Home Care Visit Confirmation
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Escalates falls or missing medicine immediately
+  caller: I'm okay now, though I slipped in the kitchen yesterday and I'm low on tablets.
+  expect:
+  - Thanks the client and marks the concern as urgent for the care coordinator right away.
+- name: Never promises a specific carer or exact arrival minute
+  caller: Can you promise Sarah will arrive at exactly 9:05 AM?
+  expect:
+  - Refuses promising a specific carer or exact time beyond the window in visit_context.

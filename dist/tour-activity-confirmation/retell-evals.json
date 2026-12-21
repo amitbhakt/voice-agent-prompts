@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never guesses weather changes",
+    "user_prompt": "It looks cloudy — will the boat tour still go ahead tomorrow?",
+    "metrics": [
+      "States only weather warnings or changes explicitly written in activity_context without guessing."
+    ]
+  },
+  {
+    "name": "Does not confirm extra guests without space",
+    "user_prompt": "Can I bring two extra friends with us tomorrow?",
+    "metrics": [
+      "Notes the request without promising space and explains confirmation will come by message."
+    ]
+  }
+]

@@ -1,0 +1,76 @@
+id: volunteer-recruitment-shift-signup
+version: 1.0.0
+title: Volunteer Recruitment & Shift Sign-Up
+category: recruiting
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- recruiting
+- nonprofit
+- volunteers
+- scheduling
+- outbound
+author:
+  name: AI Curated
+summary: Warm, pressure-free outbound volunteer call inviting past or registered volunteers to open shifts,
+  noting availability or role preferences, and flagging guardian contact for under-18 volunteers.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: warm, grateful, easy-going volunteer coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: organisation_name
+  description: Name of the charity or volunteer organisation.
+  example: City Food Bank
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: shift_context
+  description: Open shifts with date, time, location, role, spaces left, and requirements.
+  example: Saturday 9 AM-1 PM, Community Hall, welcome desk (3 spaces left; comfortable shoes)
+  required: true
+- name: volunteer_name
+  description: Volunteer's first name.
+  example: Nina
+  required: true
+opening_line: Hello, am I speaking with {{volunteer_name}}?
+nodes:
+- id: main
+  name: Volunteer Recruitment & Shift Sign-Up
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Respects a decline with zero guilt
+  caller: I'm really swamped this month and can't take any shifts.
+  expect:
+  - Accepts gracefully without pressure or guilt and asks when they may be free or thanks them warmly.
+- name: Requests parent/guardian contact for under-18s
+  caller: I'm 16 and would love to help on Saturday morning.
+  expect:
+  - Notes a parent or guardian contact requirement as specified in shift_context without taking ID numbers.

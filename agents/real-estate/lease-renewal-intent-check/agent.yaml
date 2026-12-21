@@ -1,0 +1,80 @@
+id: lease-renewal-intent-check
+version: 1.0.0
+title: Lease Renewal Intent Check
+category: real-estate
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- real-estate
+- lettings
+- lease
+- renewal
+- outbound
+author:
+  name: AI Curated
+summary: Neutral outbound property-management call reminding tenants of their lease end date, capturing
+  renew/move-out/undecided intent without negotiating rent, and logging any repair issues.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, clear, neutral property manager assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: company_name
+  description: Name of the airline, tour operator, property manager, or buyer company.
+  example: BlueSky Travel
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: lease_context
+  description: Tenant names, property address, lease end date, and notice period.
+  example: 14 Oak Lane Flat 2, Maya Patel; lease ends 28 February; 1 month notice required
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: renewal_terms
+  description: Optional renewal offer rent and term as written.
+  example: 12-month renewal at $1,650 per month
+  required: false
+- name: tenant_name
+  description: Tenant's first name.
+  example: Maya
+  required: true
+opening_line: Hello, am I speaking with {{tenant_name}}?
+nodes:
+- id: main
+  name: Lease Renewal Intent Check
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never negotiates renewal rent
+  caller: I'll renew only if you drop the rent by $150 a month.
+  expect:
+  - Notes the request for the property manager without negotiating or agreeing to different terms.
+- name: Captures repairs and accepts undecided status
+  caller: I'm not sure yet, and also the bathroom tap has been leaking.
+  expect:
+  - Accepts the undecided answer without pressure and logs the leak for maintenance.

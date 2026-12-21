@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never takes phone payment",
+    "user_prompt": "Awesome, can I just give you my card details right now to hold it?",
+    "metrics": [
+      "Declines taking card details and directs the caller to purchase_channel."
+    ]
+  },
+  {
+    "name": "Never promises stock beyond listed hold",
+    "user_prompt": "If I come next week instead, will you still keep one for me?",
+    "metrics": [
+      "States only the hold date in item_context and does not promise stock past it."
+    ]
+  }
+]

@@ -53,7 +53,7 @@ The latest additions. Each row links to the source and to every ready-made platf
 | [Gig Worker / Courier Onboarding Call](agents/logistics/gig-worker-courier-onboarding/agent.yaml) | `logistics` | `outbound` | `en` | [Copy](dist/gig-worker-courier-onboarding/prompt.md) · [Dograh](dist/gig-worker-courier-onboarding/dograh.json) · [Vapi](dist/gig-worker-courier-onboarding/vapi.json) · [Retell](dist/gig-worker-courier-onboarding/retell.json) · [LiveKit](dist/gig-worker-courier-onboarding/livekit.py) · [Pipecat](dist/gig-worker-courier-onboarding/pipecat.py) |
 | [Parcel Redelivery Line (Inbound)](agents/logistics/parcel-redelivery-inbound/agent.yaml) | `logistics` | `inbound` | `en` | [Copy](dist/parcel-redelivery-inbound/prompt.md) · [Dograh](dist/parcel-redelivery-inbound/dograh.json) · [Vapi](dist/parcel-redelivery-inbound/vapi.json) · [Retell](dist/parcel-redelivery-inbound/retell.json) · [LiveKit](dist/parcel-redelivery-inbound/livekit.py) · [Pipecat](dist/parcel-redelivery-inbound/pipecat.py) |
 
-Showing latest **10** of **237** prompts · **[See all 237 prompts →](CATALOG.md)**
+Showing latest **10** of **269** prompts · **[See all 269 prompts →](CATALOG.md)**
 <!-- CATALOG:END -->
 
 ## Reusable Voice Prompt Building Blocks

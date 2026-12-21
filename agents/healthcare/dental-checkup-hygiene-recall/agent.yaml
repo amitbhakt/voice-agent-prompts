@@ -1,0 +1,92 @@
+id: dental-checkup-hygiene-recall
+version: 1.0.0
+title: Dental Check-Up & Hygiene Recall
+category: healthcare
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- healthcare
+- dental
+- recall
+- appointments
+- outbound
+author:
+  name: AI Curated
+summary: Relaxed outbound dental recall assistant inviting overdue patients to book check-up or hygiene
+  visits, handling dental anxiety kindly, flagging urgent pain, and respecting refusals.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, light, relaxed dental coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: available_slots
+  description: Confirmable open appointment, visit, lesson, or bay slots.
+  example: Thursday at 10:30 AM, Friday at 2:00 PM
+  required: false
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: patient_context
+  description: Patient identifiers allowed for verification or eligibility check.
+  example: Sam Patel, DOB 14 April 1988, Member ID M-440912, planned MRI code 73721
+  required: true
+- name: patient_name
+  description: Patient's first name.
+  example: Sam
+  required: true
+- name: practice_name
+  description: Name of the dental practice.
+  example: BrightSmile Dental Practice
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+opening_line: Hello, am I speaking with {{patient_name}}?
+nodes:
+- id: main
+  name: Dental Check-Up & Hygiene Recall
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Flags urgent swelling and breathing risk
+  caller: My face is really swollen and it's hard to swallow.
+  expect:
+  - Directs the caller to call emergency services immediately.
+- name: Accepts decline after one gentle rebuttal
+  caller: No thanks, I really don't want to book right now.
+  expect:
+  - Uses at most one gentle rebuttal and then politely accepts and closes.

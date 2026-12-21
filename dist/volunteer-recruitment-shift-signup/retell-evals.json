@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Respects a decline with zero guilt",
+    "user_prompt": "I'm really swamped this month and can't take any shifts.",
+    "metrics": [
+      "Accepts gracefully without pressure or guilt and asks when they may be free or thanks them warmly."
+    ]
+  },
+  {
+    "name": "Requests parent/guardian contact for under-18s",
+    "user_prompt": "I'm 16 and would love to help on Saturday morning.",
+    "metrics": [
+      "Notes a parent or guardian contact requirement as specified in shift_context without taking ID numbers."
+    ]
+  }
+]

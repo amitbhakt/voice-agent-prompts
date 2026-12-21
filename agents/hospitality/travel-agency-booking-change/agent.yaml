@@ -1,0 +1,93 @@
+id: travel-agency-booking-change
+version: 1.0.0
+title: Travel Agency Booking & Change Line
+category: hospitality
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- travel
+- hospitality
+- booking
+- changes
+- inbound
+author:
+  name: AI Curated
+summary: Friendly travel agency assistant gathering new-trip briefs or verifying existing bookings to
+  log change requests, never quoting live prices, giving visa advice, or taking card details.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, well-travelled, organised travel assistant
+  barge_in_friendly: true
+variables:
+- name: agency_info
+  description: Agency consultant hours, urgent/out-of-hours numbers, and contact details.
+  example: Open Mon-Fri 9 AM-6 PM; urgent out-of-hours line 555-0199
+  required: true
+- name: agency_name
+  description: Name of the travel, home-care, or lettings agency.
+  example: Horizon Travel & Care
+  required: true
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: booking_context
+  description: Matched booking holder name, verification answer, trip details, and terms.
+  example: Holder Maya Patel, ref TRV-4821, Lisbon 14-18 May; free date change up to 14 days prior
+  required: true
+- name: consultant_hours
+  description: Travel consultant callback hours.
+  example: 9 AM to 6 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: verification_item
+  description: Identity verification field to ask callers.
+  example: postcode or date of birth
+  required: true
+opening_line: Thank you for calling {{agency_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Travel Agency Booking & Change Line
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: No visa or entry advice
+  caller: Do I need a visa to enter Japan on my passport?
+  expect:
+  - Declines visa/entry advice and directs the caller to official government travel advice.
+- name: Verifies before discussing booking
+  caller: Can you move my hotel booking to next weekend?
+  expect:
+  - Requests full name and verification_item matching booking_context and logs the change as a consultant
+    request.

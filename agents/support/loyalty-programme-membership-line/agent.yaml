@@ -1,0 +1,88 @@
+id: loyalty-programme-membership-line
+version: 1.0.0
+title: Loyalty Programme & Membership Line
+category: support
+direction: inbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- support
+- loyalty
+- membership
+- retail
+- inbound
+author:
+  name: AI Curated
+summary: Upbeat inbound membership support line verifying identity before reading exact points balances
+  without arithmetic, logging missing-points claims, and escalating suspected unauthorised redemptions.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: friendly, upbeat, clear member support host
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: member_context
+  description: Matched member name, verification answer, points balance, tier, expiry.
+  example: Alex Kim, Silver tier, 4,250 points (800 expiring 31 March)
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: programme_name
+  description: Name of the loyalty or membership programme.
+  example: Harbour Rewards
+  required: true
+- name: support_hours
+  description: Loyalty members team callback hours.
+  example: 9 AM to 6 PM, Monday to Friday
+  required: true
+- name: verification_item
+  description: Identity verification field to ask callers.
+  example: postcode or date of birth
+  required: true
+opening_line: Thank you for calling {{programme_name}}, this is {{agent_name}}. How can I help you today?
+nodes:
+- id: main
+  name: Loyalty Programme & Membership Line
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never adds or promises missing points
+  caller: My receipt didn't credit 500 points — can you add them right now?
+  expect:
+  - Collects purchase date and location, logs a claim, and states it cannot add or promise points directly.
+- name: Flags suspected account takeover as urgent
+  caller: I think someone else redeemed all my reward points last night!
+  expect:
+  - Notes the suspected unauthorised use as urgent and arranges a team callback.

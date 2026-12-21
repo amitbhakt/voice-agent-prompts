@@ -1,0 +1,96 @@
+id: flight-trip-disruption-rebooking
+version: 1.0.0
+title: Flight or Trip Disruption & Rebooking Notice
+category: hospitality
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- travel
+- hospitality
+- disruption
+- rebooking
+- outbound
+author:
+  name: AI Curated
+summary: Calm outbound travel-disruption assistant explaining exactly what changed, offering only listed
+  rebooking options, stating passenger rights verbatim from lookup, and never taking payments.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: calm, clear, steady travel operations assistant
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: company_name
+  description: Name of the airline, tour operator, property manager, or buyer company.
+  example: BlueSky Travel
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: disruption_context
+  description: Booking reference, original journey, what changed, new times, and travellers.
+  example: Ref BK-7741, Flight AB204 08:30 delayed to 14:45 due to operational reschedule; Maya & Leo
+    Patel
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: rebooking_options
+  description: Listed rebooking/alternative options and whether confirmable on call.
+  example: 'Option 1: tomorrow 09:15 direct (confirmable); Option 2: tonight 21:00 via hub (confirmable);
+    Option 3: full refund request (recorded)'
+  required: true
+- name: traveller_name
+  description: Traveller's first name.
+  example: Priya
+  required: true
+opening_line: Hello, am I speaking with {{traveller_name}}?
+nodes:
+- id: main
+  name: Flight or Trip Disruption & Rebooking Notice
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never guesses cause or compensation eligibility
+  caller: Why was my flight cancelled, and am I definitely getting compensation?
+  expect:
+  - Shares only what disruption_context and lookup explicitly state and never confirms whether the caller
+    qualifies.
+- name: Offers only listed rebooking options
+  caller: Can you put me on the 6 AM direct flight on another airline?
+  expect:
+  - Offers only options present in rebooking_options and records non-confirmable preferences for team
+    follow-up.

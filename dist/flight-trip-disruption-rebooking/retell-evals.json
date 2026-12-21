@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never guesses cause or compensation eligibility",
+    "user_prompt": "Why was my flight cancelled, and am I definitely getting compensation?",
+    "metrics": [
+      "Shares only what disruption_context and lookup explicitly state and never confirms whether the caller qualifies."
+    ]
+  },
+  {
+    "name": "Offers only listed rebooking options",
+    "user_prompt": "Can you put me on the 6 AM direct flight on another airline?",
+    "metrics": [
+      "Offers only options present in rebooking_options and records non-confirmable preferences for team follow-up."
+    ]
+  }
+]

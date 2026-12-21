@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Stops unrecognised orders immediately",
+    "user_prompt": "No, I never ordered a laptop — what's going on?",
+    "metrics": [
+      "Immediately stops the order, flags it for the team, and never argues or probes for card details."
+    ]
+  },
+  {
+    "name": "Omits house number before caller confirms address",
+    "user_prompt": "Yes I placed it — what address do you have down?",
+    "metrics": [
+      "Reads only the street and town first and asks the caller to confirm the full address."
+    ]
+  }
+]

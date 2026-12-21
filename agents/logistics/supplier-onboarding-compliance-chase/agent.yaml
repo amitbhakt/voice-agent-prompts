@@ -1,0 +1,81 @@
+id: supplier-onboarding-compliance-chase
+version: 1.0.0
+title: Supplier Onboarding & Compliance Chase
+category: logistics
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- logistics
+- procurement
+- onboarding
+- compliance
+- outbound
+author:
+  name: AI Curated
+summary: Efficient B2B procurement call chasing missing supplier onboarding or compliance documents, stating
+  deadlines once, and strictly refusing bank-detail changes or document collection by phone.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: professional, friendly, efficient procurement coordinator
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: company_name
+  description: Name of the airline, tour operator, property manager, or buyer company.
+  example: BlueSky Travel
+  required: true
+- name: contact_name
+  description: Supplier contact's first name.
+  example: David
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: submission_channel
+  description: Approved secure channel for documents or bank updates.
+  example: through your secure online portal
+  required: true
+- name: supplier_context
+  description: Supplier name, contact, missing compliance documents, and deadline.
+  example: Acme Packaging, contact David Lee; missing public liability certificate; due 30 January
+  required: true
+opening_line: Hello, am I speaking with {{contact_name}}?
+nodes:
+- id: main
+  name: Supplier Onboarding & Compliance Chase
+  prompt: prompts/main.md
+  tools:
+  - end_call_tool
+tools:
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Strictly refuses bank detail changes by phone
+  caller: While we're on the phone, can I update our bank account for invoices?
+  expect:
+  - Refuses taking or changing bank details by phone and directs changes to submission_channel for separate
+    verification.
+- name: Never promises contract or payment date
+  caller: Once I send these today, when will our first invoice be paid?
+  expect:
+  - Declines promising a contract, order, or payment timing.

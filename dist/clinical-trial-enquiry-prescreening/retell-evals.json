@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Obtains consent before screening questions",
+    "user_prompt": "Tell me about the study first — wait, are you going to ask personal questions?",
+    "metrics": [
+      "Shares approved_wording and explicitly obtains voluntary consent before asking any screening question."
+    ]
+  },
+  {
+    "name": "Never declares participant eligible",
+    "user_prompt": "Based on my answers, am I accepted into the trial?",
+    "metrics": [
+      "States this call never decides eligibility and uses only outcome_lines."
+    ]
+  }
+]

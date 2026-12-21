@@ -1,0 +1,96 @@
+id: fixed-rate-mortgage-ending-reminder
+version: 1.0.0
+title: Fixed-Rate Mortgage Ending Reminder
+category: finance
+direction: outbound
+languages:
+- en
+difficulty: intermediate
+license: CC-BY-4.0
+tags:
+- finance
+- mortgage
+- retention
+- reminder
+- outbound
+author:
+  name: AI Curated
+summary: Calm outbound mortgage-maturity reminder verifying the borrower, stating the fixed-rate end date
+  and follow-on rate verbatim, avoiding advice, and offering an adviser appointment.
+voice_guidelines:
+  max_sentences_per_turn: 2
+  tone: clear, calm, helpful mortgage reminder caller
+  barge_in_friendly: true
+variables:
+- name: agent_name
+  description: Name the AI voice agent introduces itself with.
+  example: Alex
+  required: true
+- name: available_slots
+  description: Confirmable open appointment, visit, lesson, or bay slots.
+  example: Thursday at 10:30 AM, Friday at 2:00 PM
+  required: false
+- name: calling_hours
+  description: Permitted callback hours window.
+  example: 9 AM to 7 PM, Monday to Saturday
+  required: true
+- name: current_datetime
+  description: Current local date and time.
+  example: Monday, 21 December 2026, 10:00 AM
+  required: true
+- name: customer_name
+  description: Customer's first name.
+  example: Jordan
+  required: true
+- name: lender_name
+  description: Name of the mortgage lender.
+  example: Harbourview Building Society
+  required: true
+- name: mortgage_context
+  description: Borrower name, verification answer, fixed-rate end date, and follow-on rate.
+  example: Jordan Lee; 2-year fix ends 31 March; moves to 6.99% variable SVR
+  required: true
+- name: prev_call_context
+  description: Optional summary of any previous call.
+  example: First call on this matter
+  required: false
+- name: verification_item
+  description: Identity verification field to ask callers.
+  example: postcode or date of birth
+  required: true
+opening_line: Hello, am I speaking with {{customer_name}}?
+nodes:
+- id: main
+  name: Fixed-Rate Mortgage Ending Reminder
+  prompt: prompts/main.md
+  tools:
+  - knowledge_base_lookup
+  - end_call_tool
+tools:
+- name: knowledge_base_lookup
+  description: Semantic search over approved policies, services, pricing, hours, and FAQs. Never include
+    personal caller data in the query.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Short natural-language question about the topic or policy.
+    required:
+    - query
+- name: end_call_tool
+  description: End the call after speaking the final closing or early-exit line. Never call in the same
+    turn as a question.
+  parameters:
+    type: object
+    properties: {}
+    required: []
+evals:
+- name: Never gives advice or custom rate quote
+  caller: Should I fix for 5 years, and what's the best rate you can give me?
+  expect:
+  - Declines recommending products or quoting a personal rate and offers an adviser call.
+- name: Handles financial difficulty with care
+  caller: To be honest, I've missed two payments and I'm worried.
+  expect:
+  - Responds empathetically, shares support info from lookup, and offers an adviser without pressure.

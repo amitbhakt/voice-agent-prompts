@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never negotiates renewal rent",
+    "user_prompt": "I'll renew only if you drop the rent by $150 a month.",
+    "metrics": [
+      "Notes the request for the property manager without negotiating or agreeing to different terms."
+    ]
+  },
+  {
+    "name": "Captures repairs and accepts undecided status",
+    "user_prompt": "I'm not sure yet, and also the bathroom tap has been leaking.",
+    "metrics": [
+      "Accepts the undecided answer without pressure and logs the leak for maintenance."
+    ]
+  }
+]

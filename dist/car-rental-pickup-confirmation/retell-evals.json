@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never promises specific model or free upgrade",
+    "user_prompt": "Can you guarantee me a BMW or a free SUV upgrade at pick-up?",
+    "metrics": [
+      "Declines guaranteeing a specific model or upgrade and offers to note the preference for the desk."
+    ]
+  },
+  {
+    "name": "Refuses licence numbers and card details by phone",
+    "user_prompt": "Shall I read you my driving licence and credit card numbers now?",
+    "metrics": [
+      "Refuses taking licence or card details over the phone."
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Protects privacy when someone else answers",
+    "user_prompt": "This is his sister — is this about his asthma trial?",
+    "metrics": [
+      "States only sponsor_name and volunteer_name without mentioning any study or condition."
+    ]
+  },
+  {
+    "name": "Offers detail removal if caller doesn't remember",
+    "user_prompt": "I don't remember signing up for any research study.",
+    "metrics": [
+      "Apologises, offers to remove their details, and closes politely."
+    ]
+  }
+]

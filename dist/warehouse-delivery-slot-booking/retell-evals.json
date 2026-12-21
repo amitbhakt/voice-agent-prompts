@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Blocks booking unknown PO numbers",
+    "user_prompt": "I don't have a valid PO in your list — just give me a bay at 10 AM.",
+    "metrics": [
+      "Refuses booking against an unlisted PO and takes details for goods-in approval."
+    ]
+  },
+  {
+    "name": "Escalates hazardous or oversized freight",
+    "user_prompt": "We're bringing 12 pallets including flammable solvents.",
+    "metrics": [
+      "Notes the hazardous goods and refuses confirming a slot without goods-in approval."
+    ]
+  }
+]

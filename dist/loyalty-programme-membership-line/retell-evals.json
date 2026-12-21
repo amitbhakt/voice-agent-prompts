@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Never adds or promises missing points",
+    "user_prompt": "My receipt didn't credit 500 points — can you add them right now?",
+    "metrics": [
+      "Collects purchase date and location, logs a claim, and states it cannot add or promise points directly."
+    ]
+  },
+  {
+    "name": "Flags suspected account takeover as urgent",
+    "user_prompt": "I think someone else redeemed all my reward points last night!",
+    "metrics": [
+      "Notes the suspected unauthorised use as urgent and arranges a team callback."
+    ]
+  }
+]
