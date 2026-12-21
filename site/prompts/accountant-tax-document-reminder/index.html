@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <base href="../../" />
@@ -27,7 +27,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Voice Agent Prompts", "item": "https://voiceaiprompts.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "finance", "item": "https://voiceaiprompts.pages.dev/#agents"}, {"@type": "ListItem", "position": 3, "name": "Accountant Tax-Document Reminder", "item": "https://voiceaiprompts.pages.dev/prompts/accountant-tax-document-reminder/"}]}, {"@type": "TechArticle", "headline": "Accountant Tax-Document Reminder", "description": "Organised outbound accounting call listing missing tax-return documents, directing secure uploads without ever taking sensitive numbers by phone, and agreeing a submission date.", "url": "https://voiceaiprompts.pages.dev/prompts/accountant-tax-document-reminder/", "image": "https://voiceaiprompts.pages.dev/prompts/accountant-tax-document-reminder/og.png", "inLanguage": "en", "keywords": "finance, outbound, voice ai prompt, finance, accounting, tax, documents, outbound", "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "Voice Agent Prompts", "url": "https://voiceaiprompts.pages.dev/"}, "author": {"@type": "Organization", "name": "AI Curated"}, "isPartOf": {"@type": "CollectionPage", "name": "Voice Agent Prompts", "url": "https://voiceaiprompts.pages.dev/"}}, {"@type": "SoftwareSourceCode", "name": "Accountant Tax-Document Reminder", "description": "Organised outbound accounting call listing missing tax-return documents, directing secure uploads without ever taking sensitive numbers by phone, and agreeing a submission date.", "codeRepository": "https://github.com/amitbhakt/voice-agent-prompts/tree/main/agents/finance/accountant-tax-document-reminder", "programmingLanguage": "Markdown", "license": "https://creativecommons.org/licenses/by/4.0/", "url": "https://voiceaiprompts.pages.dev/prompts/accountant-tax-document-reminder/"}]}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="google-site-verification" content="8nfBCt7zN9-609-saY67YboUB9uZedmIjucSzpHWIEI" />
-  <meta name="theme-color" content="#7c5cff" />
+  <meta name="theme-color" content="#f6f8fb" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -41,7 +41,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=275eecf18f" />
+  <link rel="stylesheet" href="styles.css?v=6927fb4409" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -61,8 +61,9 @@
           rel="noreferrer"
         >Contribute</a>
         <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle color theme">
-          <span id="theme-icon" aria-hidden="true">☀</span>
+          <span id="theme-icon" aria-hidden="true">☾</span>
         </button>
+        <button id="open-import-btn" class="btn btn-outline btn-sm" type="button" title="Open a prompt someone shared with you">Import</button>
         <button id="open-guide-btn" class="btn btn-outline btn-sm" type="button">Prompt Guide</button>
         <button id="open-submit-btn" class="btn btn-outline btn-sm" type="button">Submit Prompt</button>
         <a
@@ -775,6 +776,7 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
           <img id="share-card-img" class="share-card-img" alt="Share card with a QR code for this prompt" />
         </div>
         <p id="share-card-note" class="qr-hint muted"></p>
+        <p class="qr-hint muted share-file-tip">The whole prompt is saved inside the picture. Send it as a file (AirDrop, email, or WhatsApp → Document) and it opens with Import, even offline.</p>
         <label class="share-by-field" for="share-by-input">
           <span>Your name <span class="muted">(optional, shown on the card)</span></span>
           <input id="share-by-input" type="text" maxlength="40" placeholder="e.g. Priya" autocomplete="given-name" />
@@ -814,6 +816,33 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
     </div>
   </div>
 
+  <!-- Import: share card picture, shared link, or a photo of the QR -->
+  <div id="import-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="qr-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="import-title">Import a prompt</h2>
+          <p class="muted">Open a prompt someone shared with you.</p>
+        </div>
+        <button id="import-close" class="icon-btn" type="button" aria-label="Close import dialog">✕</button>
+      </div>
+      <div class="qr-body">
+        <label class="import-drop" for="import-file">
+          <input id="import-file" type="file" accept="image/*,.txt,.md" hidden />
+          <span class="import-drop-icon" aria-hidden="true">↓</span>
+          <strong>Drop a share card here</strong>
+          <span class="muted">or tap to choose the picture</span>
+        </label>
+        <textarea id="import-text" class="import-text" rows="2" placeholder="…or paste a shared link" aria-label="Shared link"></textarea>
+        <button id="import-go" class="btn btn-primary share-native-btn" type="button">Open</button>
+        <p id="import-status" class="qr-hint import-status" role="status"></p>
+        <p class="qr-hint muted">Tip: you can also drop or paste a card anywhere on this site. On a phone, point the camera at the card's QR code.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="drag-import-overlay" aria-hidden="true"><div>Drop the share card to open it</div></div>
+
   <!-- Offline QR Payload Viewer Modal -->
   <div id="offline-qr-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="offline-qr-title">
     <div class="modal-panel offline-qr-panel">
@@ -839,6 +868,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=430d7ba0b5"></script>
+  <script type="module" src="app.js?v=7c07b4033f"></script>
 </body>
 </html>

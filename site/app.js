@@ -3,6 +3,9 @@ import {
   PLATFORM_QR_META,
   businessNameVar,
   renderShareCardBlob,
+  embedCardPayload,
+  readCardPayload,
+  detectQrText,
   buildOfflineQrUrl,
   buildSmartQrUrl,
   decodeOfflinePayload,
@@ -12,7 +15,7 @@ import {
   parseShareFragment,
   renderQrPngBlob,
   renderQrSvg,
-} from "./qr-share.js?v=75aeb6518d";
+} from "./qr-share.js?v=4295cbd599";
 
 const REPO_URL = "https://github.com/amitbhakt/voice-agent-prompts";
 
@@ -433,19 +436,35 @@ function syncGiscusTheme() {
   );
 }
 
-function applyTheme(theme) {
+// Light is the default for everyone; dark only after someone picks it with the
+// toggle. (The old "vap-theme" key was saved automatically from the OS setting,
+// so it isn't a real choice and is ignored.)
+const THEME_KEY = "vap-theme-choice";
+
+function applyTheme(theme, { remember = false } = {}) {
   document.documentElement.dataset.theme = theme;
   el("theme-icon").textContent = theme === "light" ? "☾" : "☀";
-  localStorage.setItem("vap-theme", theme);
+  if (remember) {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* private mode: the choice lasts for this visit */
+    }
+  }
   syncGiscusTheme();
 }
 
 function initTheme() {
-  const saved = localStorage.getItem("vap-theme");
-  const preferred = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  applyTheme(saved || preferred);
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+    localStorage.removeItem("vap-theme");
+  } catch {
+    /* storage blocked */
+  }
+  applyTheme(saved === "dark" ? "dark" : "light");
   el("theme-toggle")?.addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", { remember: true });
   });
 }
 
@@ -1402,7 +1421,9 @@ function wireEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeAllDropdowns();
-      if (!el("qr-modal-backdrop")?.classList.contains("hidden")) {
+      if (!el("import-backdrop")?.classList.contains("hidden")) {
+        closeImportModal();
+      } else if (!el("qr-modal-backdrop")?.classList.contains("hidden")) {
         closeQrModal();
       } else if (!el("offline-qr-backdrop")?.classList.contains("hidden")) {
         closeOfflineQrModal();
@@ -2520,14 +2541,38 @@ async function refreshSharePanel() {
       siteLabel: shareSiteLabel(),
     });
     if (shareState.token !== myToken) return;
+    const cardBlob = await embedCardPayload(blob, await cardPayload(agent, link, sharedBy)).catch(() => blob);
+    if (shareState.token !== myToken) return;
     // Made ahead of the tap: Safari only opens the share sheet straight from a click.
-    shareState.file = new File([blob], `${agent.id}-share-card.png`, { type: "image/png" });
+    shareState.file = new File([cardBlob], `${agent.id}-share-card.png`, { type: "image/png" });
     if (shareState.cardUrl) URL.revokeObjectURL(shareState.cardUrl);
-    shareState.cardUrl = URL.createObjectURL(blob);
+    shareState.cardUrl = URL.createObjectURL(cardBlob);
     el("share-card-img").src = shareState.cardUrl;
   } catch {
     if (shareState.token === myToken) showToast("Could not draw the share card");
   }
+}
+
+// Everything needed to reopen this prompt from the card file alone.
+async function cardPayload(agent, link, sharedBy) {
+  const fragment = parseShareFragment(new URL(link.url).hash) || {};
+  let text = "";
+  try {
+    text = substituteVars(await fetchExport(agent, "markdown"));
+  } catch {
+    /* the card still opens the prompt from the catalog */
+  }
+  return {
+    v: 1,
+    id: agent.id,
+    title: agent.title,
+    platform: state.activePlatform,
+    fillVars: state.fillVars,
+    vars: fragment.vars || {},
+    platformValues: fragment.platformValues || {},
+    by: sharedBy,
+    text,
+  };
 }
 
 function trackShare(method) {
@@ -2599,6 +2644,36 @@ function cleanSharedValue(value) {
     .replace(/\s{2,}/g, " ")
     .trim()
     .slice(0, SHARED_VALUE_MAX);
+}
+
+// Applies platform/settings from a shared link or card; returns what
+// openAgentModal needs for the variables and the welcome banner.
+function applySharedFragment(fragment) {
+  let applied = false;
+  if (fragment.platform && PLATFORMS.some((p) => p.key === fragment.platform)) {
+    state.activePlatform = fragment.platform;
+    applied = true;
+  }
+  if (typeof fragment.fillVars === "boolean") {
+    state.fillVars = fragment.fillVars;
+    applied = true;
+  }
+  if (fragment.platformValues && typeof fragment.platformValues === "object") {
+    for (const [key, val] of Object.entries(fragment.platformValues)) {
+      if (Object.prototype.hasOwnProperty.call(state.platformValues, key)) {
+        state.platformValues[key] = cleanSharedValue(val);
+        applied = true;
+      }
+    }
+  }
+  const vars = fragment.vars && typeof fragment.vars === "object" ? fragment.vars : null;
+  if (vars && Object.keys(vars).length > 0) applied = true;
+  return {
+    vars,
+    applied,
+    shared: Boolean(fragment.shared),
+    sharedBy: cleanSharedValue(fragment.sharedBy).slice(0, 40),
+  };
 }
 
 function hideShareWelcome() {
@@ -2688,6 +2763,7 @@ function closeOfflineQrModal() {
 async function init() {
   initTheme();
   wireEvents();
+  wireImport();
   // Parse #fragment BEFORE openAgentModal() tidies the address bar.
   const startFragment = parseShareFragment(location.hash);
   // Crawler copies (prompt text, hub link lists) give way to the live gallery and dialog.
@@ -2721,35 +2797,7 @@ async function init() {
   if (startId) {
     const match = state.catalog.agents.find((a) => a.id === startId);
     if (match) {
-      let restoredState = null;
-      if (startFragment?.kind === "state") {
-        let applied = false;
-        if (startFragment.platform && PLATFORMS.some((p) => p.key === startFragment.platform)) {
-          state.activePlatform = startFragment.platform;
-          applied = true;
-        }
-        if (typeof startFragment.fillVars === "boolean") {
-          state.fillVars = startFragment.fillVars;
-          applied = true;
-        }
-        if (startFragment.platformValues) {
-          for (const [key, val] of Object.entries(startFragment.platformValues)) {
-            if (Object.prototype.hasOwnProperty.call(state.platformValues, key)) {
-              state.platformValues[key] = cleanSharedValue(val);
-              applied = true;
-            }
-          }
-        }
-        if (startFragment.vars && Object.keys(startFragment.vars).length > 0) {
-          applied = true;
-        }
-        restoredState = {
-          vars: startFragment.vars,
-          applied,
-          shared: startFragment.shared,
-          sharedBy: startFragment.sharedBy,
-        };
-      }
+      const restoredState = startFragment?.kind === "state" ? applySharedFragment(startFragment) : null;
       openAgentModal(match, restoredState);
     }
   }
@@ -2768,3 +2816,217 @@ window.addEventListener("hashchange", () => {
 });
 
 init();
+
+// --- Import: share cards, shared links, QR pictures ---------------------------
+
+const SITE_HOSTS = ["voiceaiprompts.pages.dev", "amitbhakt.github.io"];
+
+function setImportStatus(msg, isError = false) {
+  const status = el("import-status");
+  if (!status) return;
+  status.textContent = msg;
+  status.classList.toggle("import-error", isError);
+}
+
+function openImportModal() {
+  setImportStatus("");
+  const text = el("import-text");
+  if (text) text.value = "";
+  el("import-backdrop")?.classList.remove("hidden");
+}
+
+function closeImportModal() {
+  el("import-backdrop")?.classList.add("hidden");
+}
+
+function findSiteLink(text) {
+  for (const match of String(text || "").matchAll(/https?:\/\/[^\s"'<>]+/g)) {
+    try {
+      const url = new URL(match[0]);
+      if (SITE_HOSTS.includes(url.hostname) || url.origin === SITE_ROOT.origin) return url;
+    } catch {
+      /* not a URL */
+    }
+  }
+  return null;
+}
+
+function openImportedAgent(id, fragment, fallback = null) {
+  const match = state.catalog?.agents.find((a) => a.id === id);
+  if (!match) {
+    if (fallback?.text) {
+      closeImportModal();
+      showDecodedPrompt(fallback.title || "Shared Voice Prompt", `${id || "prompt"}.md`, fallback.text);
+      return true;
+    }
+    setImportStatus("That prompt isn't in this library.", true);
+    return false;
+  }
+  closeImportModal();
+  if (state.activeAgent) closeModal({ fromHistory: true });
+  openAgentModal(match, fragment ? applySharedFragment(fragment) : null);
+  return true;
+}
+
+function importLink(url) {
+  const fragment = parseShareFragment(url.hash);
+  if (fragment?.kind === "offline") {
+    closeImportModal();
+    openOfflineQrModal(fragment);
+    return true;
+  }
+  const m = url.pathname.match(/\/prompts\/([^/]+)\/?$/) || url.hash.match(/^#agent\/(.+)$/);
+  if (!m) {
+    setImportStatus("That link is to this site, but not to a prompt.", true);
+    return false;
+  }
+  return openImportedAgent(decodeURIComponent(m[1]), fragment?.kind === "state" ? fragment : null);
+}
+
+async function importFile(file) {
+  if (!state.catalog) {
+    setImportStatus("The library is still loading. Try again in a second.", true);
+    return;
+  }
+  setImportStatus("Reading…");
+  if (/^text\//.test(file.type) || /\.(txt|md)$/i.test(file.name)) {
+    const url = findSiteLink(await file.text());
+    if (url) {
+      if (importLink(url)) trackShare("import_link");
+    } else {
+      setImportStatus("No prompt link found in that file.", true);
+    }
+    return;
+  }
+  if (!file.type.startsWith("image/")) {
+    setImportStatus("Drop a share card picture, or paste a shared link.", true);
+    return;
+  }
+  try {
+    const payload = await readCardPayload(file);
+    if (payload?.id) {
+      const fragment = {
+        kind: "state",
+        shared: true,
+        sharedBy: payload.by,
+        platform: payload.platform,
+        fillVars: payload.fillVars,
+        vars: payload.vars,
+        platformValues: payload.platformValues,
+      };
+      if (openImportedAgent(String(payload.id), fragment, { title: String(payload.title || ""), text: String(payload.text || "") })) {
+        trackShare("import_card");
+        showToast("Opened from the share card");
+      }
+      return;
+    }
+  } catch {
+    /* fall through to reading the QR */
+  }
+  const qr = await detectQrText(file);
+  const url = findSiteLink(qr.text);
+  if (url) {
+    if (importLink(url)) trackShare("import_qr");
+    return;
+  }
+  setImportStatus(
+    qr.supported
+      ? "Couldn't find a prompt in that picture. Try the original card, or scan its QR with your phone camera."
+      : "This picture has no hidden prompt (chat apps strip it from photos). Scan its QR with your phone camera instead.",
+    true,
+  );
+}
+
+function importText(text) {
+  const url = findSiteLink(text);
+  if (!url) {
+    setImportStatus("Paste a link from this site, or drop a share card picture.", true);
+    return false;
+  }
+  if (!state.catalog) {
+    setImportStatus("The library is still loading. Try again in a second.", true);
+    return false;
+  }
+  const ok = importLink(url);
+  if (ok) trackShare("import_link");
+  return ok;
+}
+
+function showDecodedPrompt(title, filename, text) {
+  offlineQrState.filename = filename;
+  el("offline-qr-title").textContent = title;
+  el("offline-qr-filename").textContent = filename;
+  el("offline-qr-output").querySelector("code").textContent = text;
+  el("offline-qr-backdrop").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function isTypingTarget(node) {
+  return node && (node.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(node.tagName));
+}
+
+function wireImport() {
+  el("open-import-btn")?.addEventListener("click", openImportModal);
+  el("import-close")?.addEventListener("click", closeImportModal);
+  el("import-backdrop")?.addEventListener("click", (e) => {
+    if (e.target === el("import-backdrop")) closeImportModal();
+  });
+  el("import-file")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) importFile(file);
+    e.target.value = "";
+  });
+  el("import-go")?.addEventListener("click", () => importText(el("import-text")?.value));
+  el("import-text")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      importText(e.target.value);
+    }
+  });
+
+  // Drop a card anywhere on the site.
+  let dragDepth = 0;
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+  window.addEventListener("dragenter", (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth += 1;
+    document.body.classList.add("drag-import");
+  });
+  window.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) document.body.classList.remove("drag-import");
+  });
+  window.addEventListener("dragover", (e) => {
+    if (hasFiles(e)) e.preventDefault();
+  });
+  window.addEventListener("drop", (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove("drag-import");
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    openImportModal();
+    importFile(file);
+  });
+
+  // Paste a card or a shared link anywhere (except while typing in a field).
+  window.addEventListener("paste", (e) => {
+    const inImportBox = e.target === el("import-text");
+    if (isTypingTarget(e.target) && !inImportBox) return;
+    const file = [...(e.clipboardData?.files || [])][0];
+    if (file) {
+      e.preventDefault();
+      openImportModal();
+      importFile(file);
+      return;
+    }
+    if (inImportBox) return; // the textarea takes the text; Open/Enter imports it
+    const text = e.clipboardData?.getData("text") || "";
+    if (findSiteLink(text)) {
+      e.preventDefault();
+      openImportModal();
+      importText(text);
+    }
+  });
+}

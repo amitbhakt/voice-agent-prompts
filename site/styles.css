@@ -2218,3 +2218,34 @@ textarea.mono {
 @media (max-width: 640px) {
   .share-welcome-actions, .share-welcome-actions .btn { width: 100%; }
 }
+
+/* Import dialog and drop-anywhere overlay */
+.import-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%;
+  padding: 26px 16px; border-radius: 14px; border: 2px dashed var(--border-strong);
+  background: var(--bg); text-align: center; cursor: pointer; font-size: 0.85rem;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.import-drop:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+.import-drop strong { font-size: 0.95rem; color: var(--text); }
+.import-drop-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 4px;
+  border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800;
+}
+.import-text {
+  width: 100%; padding: 9px 11px; border-radius: 9px; font: inherit; font-size: 0.85rem; resize: vertical;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+}
+.import-status { color: var(--text); min-height: 1em; }
+.import-status:empty { display: none; }
+.import-status.import-error { color: #dc2626; }
+.share-file-tip { font-size: 0.72rem; }
+.drag-import-overlay { display: none; }
+body.drag-import .drag-import-overlay {
+  display: flex; position: fixed; inset: 0; z-index: 200; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent) 18%, rgba(0, 0, 0, 0.35)); pointer-events: none;
+}
+.drag-import-overlay > div {
+  padding: 22px 30px; border-radius: 16px; border: 2px dashed #fff; color: #fff; font-weight: 700; font-size: 1.1rem;
+  background: rgba(15, 23, 42, 0.55);
+}

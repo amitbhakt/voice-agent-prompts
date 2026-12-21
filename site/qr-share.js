@@ -614,3 +614,127 @@ export async function renderShareCardBlob(
   if (!blob) throw new Error("Failed to generate share card");
   return blob;
 }
+
+// --- Prompt hidden inside the card PNG ----------------------------------------
+// The card carries the whole prompt in a compressed iTXt chunk (a standard PNG
+// text field), so a card sent as a file (AirDrop, email, WhatsApp "document")
+// imports exactly, with no network. Apps that re-compress photos strip it; the
+// visible QR still works then.
+
+const CARD_KEYWORD = "voiceaiprompts";
+const MAX_CARD_PAYLOAD_BYTES = 512 * 1024;
+const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
+
+let crcTable = null;
+function crc32(bytes) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+async function streamBytes(bytes, transform, maxBytes = Infinity) {
+  const reader = new Blob([bytes]).stream().pipeThrough(transform).getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("Payload too large");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
+}
+
+function isPng(bytes) {
+  return bytes.length > 8 && PNG_SIGNATURE.every((b, i) => bytes[i] === b);
+}
+
+/** Returns a new PNG blob with `payload` (any JSON) stored before IEND. */
+export async function embedCardPayload(pngBlob, payload) {
+  if (!supportsDeflate()) return pngBlob;
+  const png = new Uint8Array(await pngBlob.arrayBuffer());
+  if (!isPng(png)) return pngBlob;
+  const zipped = await streamBytes(textEncoder.encode(JSON.stringify(payload)), new CompressionStream("deflate"));
+  // iTXt: keyword \0, compression flag 1, method 0, language \0, translated keyword \0, text
+  const head = textEncoder.encode(`${CARD_KEYWORD}\0\x01\x00\0\0`);
+  const data = new Uint8Array(head.length + zipped.length);
+  data.set(head);
+  data.set(zipped, head.length);
+  const typed = new Uint8Array(4 + data.length);
+  typed.set(textEncoder.encode("iTXt"));
+  typed.set(data, 4);
+  const chunk = new Uint8Array(12 + data.length);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, data.length);
+  chunk.set(typed, 4);
+  view.setUint32(8 + data.length, crc32(typed));
+  const iendAt = png.length - 12; // IEND is always the last 12 bytes
+  const out = new Uint8Array(png.length + chunk.length);
+  out.set(png.subarray(0, iendAt));
+  out.set(chunk, iendAt);
+  out.set(png.subarray(iendAt), iendAt + chunk.length);
+  return new Blob([out], { type: "image/png" });
+}
+
+/** Reads the payload from a card PNG, or null when there is none. */
+export async function readCardPayload(fileOrBlob) {
+  const bytes = new Uint8Array(await fileOrBlob.arrayBuffer());
+  if (!isPng(bytes)) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let pos = 8;
+  while (pos + 12 <= bytes.length) {
+    const len = view.getUint32(pos);
+    const type = textDecoder.decode(bytes.subarray(pos + 4, pos + 8));
+    const start = pos + 8;
+    if (start + len + 4 > bytes.length) break;
+    if (type === "iTXt") {
+      const data = bytes.subarray(start, start + len);
+      const kwEnd = data.indexOf(0);
+      if (kwEnd > 0 && textDecoder.decode(data.subarray(0, kwEnd)) === CARD_KEYWORD && data[kwEnd + 1] === 1) {
+        let p = kwEnd + 3;
+        p = data.indexOf(0, p) + 1; // language tag
+        p = data.indexOf(0, p) + 1; // translated keyword
+        if (p <= 0 || !supportsDeflate()) return null;
+        const json = await streamBytes(data.subarray(p), new DecompressionStream("deflate"), MAX_CARD_PAYLOAD_BYTES);
+        const payload = JSON.parse(textDecoder.decode(json));
+        return payload && typeof payload === "object" && !Array.isArray(payload) ? payload : null;
+      }
+    }
+    if (type === "IEND") break;
+    pos = start + len + 4;
+  }
+  return null;
+}
+
+/** Finds a QR code in an image with the browser's own detector, where there is one. */
+export async function detectQrText(fileOrBlob) {
+  if (typeof window === "undefined" || !("BarcodeDetector" in window)) return { supported: false, text: "" };
+  try {
+    const formats = await window.BarcodeDetector.getSupportedFormats?.();
+    if (formats && !formats.includes("qr_code")) return { supported: false, text: "" };
+    const bitmap = await createImageBitmap(fileOrBlob);
+    const codes = await new window.BarcodeDetector({ formats: ["qr_code"] }).detect(bitmap);
+    bitmap.close?.();
+    return { supported: true, text: codes[0]?.rawValue || "" };
+  } catch {
+    return { supported: true, text: "" };
+  }
+}
