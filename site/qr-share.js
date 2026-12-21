@@ -485,16 +485,12 @@ export async function renderShareCardBlob(
   out.height = H;
   const ctx = out.getContext("2d");
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#0b0d14");
-  bg.addColorStop(1, "#24195a");
-  ctx.fillStyle = bg;
+  // Flat colours only: gradients make every pixel different and balloon the
+  // PNG (~1.1 MB with a gradient vs a small fraction of that flat).
+  ctx.fillStyle = "#17133a";
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.85, 120, 0, W * 0.85, 120, 520);
-  glow.addColorStop(0, "rgba(124, 92, 255, 0.45)");
-  glow.addColorStop(1, "rgba(124, 92, 255, 0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#7c5cff";
+  ctx.fillRect(0, 0, W, 10);
 
   const left = 84;
   const maxW = W - left * 2;

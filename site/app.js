@@ -15,7 +15,7 @@ import {
   parseShareFragment,
   renderQrPngBlob,
   renderQrSvg,
-} from "./qr-share.js?v=4295cbd599";
+} from "./qr-share.js?v=a72c7028fd";
 
 const REPO_URL = "https://github.com/amitbhakt/voice-agent-prompts";
 
