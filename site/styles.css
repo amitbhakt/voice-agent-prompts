@@ -2324,14 +2324,37 @@ body.drag-import .drag-import-overlay {
   }
 }
 
-/* Send to Dograh: one-time bookmark setup */
-.dograh-setup {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong);
+/* Send to Dograh: two clean steps + one-time bookmark */
+.import-tip.is-dograh { padding: 14px; background: var(--bg-elev); }
+.dg-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dg-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.dg-steps b { display: block; font-size: 0.86rem; color: var(--text); }
+.dg-steps small { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+.dg-num {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700;
 }
-.dograh-bookmarklet {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
-  background: #0d9488; color: #fff !important; font-weight: 700; font-size: 0.85rem; text-decoration: none;
-  cursor: grab; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35); user-select: none;
+.dg-setup {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px;
+  border-radius: 10px; background: var(--accent-soft);
 }
-.dograh-bookmarklet:active { cursor: grabbing; }
+.dg-bm {
+  flex: none; padding: 6px 12px; border-radius: 8px; background: var(--accent); color: #fff !important;
+  font-weight: 600; font-size: 0.82rem; text-decoration: none; cursor: grab; user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.dg-bm:active { cursor: grabbing; }
+.dg-setup-text { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+.dg-setup-text b { color: var(--text); font-weight: 600; }
+.dg-setup kbd {
+  font: inherit; font-size: 0.72rem; padding: 1px 5px; border-radius: 4px;
+  border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); white-space: nowrap;
+}
+.dg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; font-size: 0.76rem; color: var(--muted); }
+.dg-foot span { margin-right: auto; }
+.dg-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.dg-link:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .dg-steps { grid-template-columns: 1fr; }
+  .dg-setup, .dg-link[data-dg="setup"] { display: none; } /* bookmarks are a computer thing */
+}

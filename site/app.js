@@ -999,18 +999,15 @@ async function renderCode() {
   const curlBtn = el("copy-curl-btn");
   if (curlBtn) curlBtn.classList.toggle("hidden", plat.key !== "vapi");
   el("send-dograh-btn")?.classList.toggle("hidden", plat.key !== "dograh");
-  el("import-tip").innerHTML = `
-    <div><strong>How to use:</strong> ${escapeHtml(plat.tip)}</div>
-    <div class="import-caveat"><strong>Note (${escapeHtml(plat.badge)}):</strong> ${escapeHtml(plat.caveat)}</div>
-    ${plat.key === "dograh" ? DOGRAH_SETUP_HTML : ""}
-  `;
-  const bookmarklet = el("dograh-bookmarklet");
-  if (bookmarklet) {
-    bookmarklet.href = DOGRAH_BOOKMARKLET;
-    bookmarklet.addEventListener("click", (e) => {
-      e.preventDefault();
-      showToast("Drag this button onto your bookmarks bar (don't click it here)");
-    });
+  const tipBox = el("import-tip");
+  tipBox.classList.toggle("is-dograh", plat.key === "dograh");
+  if (plat.key === "dograh") {
+    renderDograhTip(tipBox);
+  } else {
+    tipBox.innerHTML = `
+      <div><strong>How to use:</strong> ${escapeHtml(plat.tip)}</div>
+      <div class="import-caveat"><strong>Note (${escapeHtml(plat.badge)}):</strong> ${escapeHtml(plat.caveat)}</div>
+    `;
   }
   el("code-filename").textContent = `${agent.id}/${plat.filename}`;
   el("code-mode-label").textContent = state.fillVars
@@ -3277,12 +3274,39 @@ async function addToDograhBookmarklet() {
 
 const DOGRAH_BOOKMARKLET = `javascript:${encodeURIComponent(`(${addToDograhBookmarklet.toString()})()`)}`;
 
-const DOGRAH_SETUP_HTML = `
-  <div class="dograh-setup">
-    <div><strong>One-time setup:</strong> drag this button onto your bookmarks bar
-      <span class="muted">(show the bar with ⌘⇧B, or Ctrl+Shift+B on Windows)</span></div>
-    <a id="dograh-bookmarklet" class="dograh-bookmarklet" draggable="true">＋ Add to Dograh</a>
-  </div>`;
+const DOGRAH_BM_KEY = "vap_dograh_bookmark";
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+function renderDograhTip(box) {
+  const ready = localStorage.getItem(DOGRAH_BM_KEY) === "1";
+  const keys = IS_MAC ? "⌘ ⇧ B" : "Ctrl ⇧ B";
+  box.innerHTML = `
+    <ol class="dg-steps">
+      <li><span class="dg-num">1</span><span><b>Send to Dograh</b><small>Opens Dograh with this agent</small></span></li>
+      <li><span class="dg-num">2</span><span><b>Click “Add to Dograh”</b><small>in your bookmarks bar. Done.</small></span></li>
+    </ol>
+    <div class="dg-setup${ready ? " hidden" : ""}">
+      <a id="dograh-bookmarklet" class="dg-bm" draggable="true" title="Drag me to your bookmarks bar">＋ Add to Dograh</a>
+      <span class="dg-setup-text"><b>One-time:</b> drag this to your bookmarks bar <kbd>${keys}</kbd> shows it</span>
+    </div>
+    <div class="dg-foot">
+      <span>Tools are attached later in Dograh.</span>
+      <button type="button" class="dg-link" data-dg="download">Download file instead</button>
+      ${ready ? '<button type="button" class="dg-link" data-dg="setup">Set up bookmark</button>' : ""}
+    </div>`;
+  const bm = box.querySelector("#dograh-bookmarklet");
+  bm.href = DOGRAH_BOOKMARKLET;
+  bm.addEventListener("click", (e) => {
+    e.preventDefault();
+    showToast("Drag it onto your bookmarks bar instead of clicking");
+  });
+  bm.addEventListener("dragend", () => localStorage.setItem(DOGRAH_BM_KEY, "1"));
+  box.querySelector('[data-dg="download"]').addEventListener("click", () => el("download-code-btn")?.click());
+  box.querySelector('[data-dg="setup"]')?.addEventListener("click", () => {
+    localStorage.removeItem(DOGRAH_BM_KEY);
+    renderDograhTip(box);
+  });
+}
 
 async function sendToDograh() {
   const agent = state.activeAgent;
