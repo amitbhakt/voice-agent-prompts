@@ -47,7 +47,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=24f04d96e3" />
+  <link rel="stylesheet" href="styles.css?v=ed2a4caba4" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -437,6 +437,7 @@ office_hours = {{office_hours}}
         <div class="modal-header-actions">
           <div id="modal-stats" class="vote-bar" aria-label="Blueprint popularity"></div>
           <button id="copy-share-link" class="btn btn-outline btn-sm" type="button">Share Link</button>
+          <button id="open-qr-btn" class="btn btn-outline btn-sm" type="button" aria-label="Share as QR code">Share QR</button>
           <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </div>
       </div>
@@ -771,7 +772,62 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
     </aside>
   </div>
 
+  <!-- Share as QR Code Modal -->
+  <div id="qr-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="qr-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="qr-modal-title">Share as QR Code</h2>
+          <p id="qr-modal-subtitle" class="muted"></p>
+        </div>
+        <button id="qr-modal-close" class="icon-btn" type="button" aria-label="Close QR modal">✕</button>
+      </div>
+      <div class="qr-body">
+        <div id="qr-platform-row" class="qr-platform-row" role="tablist" aria-label="Target platform"></div>
+        <div class="qr-mode-toggle" role="tablist" aria-label="QR encoding mode">
+          <button id="qr-mode-smart" class="pill active" type="button" role="tab" aria-selected="true">Smart Link</button>
+          <button id="qr-mode-offline" class="pill" type="button" role="tab" aria-selected="false">Full Offline</button>
+        </div>
+        <div id="qr-code-wrap" class="qr-code-wrap">
+          <div id="qr-code-host" class="qr-code-host" aria-label="QR code"></div>
+        </div>
+        <p id="qr-meta" class="qr-meta"></p>
+        <input id="qr-url-preview" class="qr-url-input mono" type="text" readonly aria-label="QR link URL" />
+        <div class="qr-actions">
+          <button id="qr-copy-url" class="btn btn-primary btn-sm" type="button">Copy Link</button>
+          <button id="qr-native-share" class="btn btn-outline btn-sm hidden" type="button">Share…</button>
+          <button id="qr-download-png" class="btn btn-outline btn-sm" type="button">Download PNG</button>
+        </div>
+        <p id="qr-hint" class="qr-hint muted">Scan with any phone camera. Custom variables stay in the URL <code>#fragment</code> and are never sent to a server.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline QR Payload Viewer Modal -->
+  <div id="offline-qr-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="offline-qr-title">
+    <div class="modal-panel offline-qr-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="badge-row">
+            <span class="chip chip-accent">Decoded from QR</span>
+            <span class="chip chip-soft">0 bytes fetched from server</span>
+          </div>
+          <h2 id="offline-qr-title">Shared Voice Prompt</h2>
+          <p id="offline-qr-filename" class="muted mono"></p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="offline-qr-copy" class="btn btn-primary btn-sm" type="button">Copy</button>
+          <button id="offline-qr-download" class="btn btn-outline btn-sm" type="button">Download</button>
+          <button id="offline-qr-close" class="icon-btn" type="button" aria-label="Close decoded prompt modal">✕</button>
+        </div>
+      </div>
+      <div class="offline-qr-body">
+        <pre id="offline-qr-output" class="code-block"><code></code></pre>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=8754e6eb63"></script>
+  <script type="module" src="app.js?v=372041b2d4"></script>
 </body>
 </html>

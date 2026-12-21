@@ -1,3 +1,15 @@
+import {
+  buildOfflineQrUrl,
+  buildSmartQrUrl,
+  decodeOfflinePayload,
+  downloadQrPng,
+  formatBytes,
+  getPlatformQrMeta,
+  parseShareFragment,
+  renderQrPngBlob,
+  renderQrSvg,
+} from "./qr-share.js";
+
 const REPO_URL = "https://github.com/amitbhakt/voice-agent-prompts";
 
 // Deployed Cloudflare Worker + D1 API backing global download counts, unique copies,
@@ -1078,7 +1090,7 @@ function promptIdFromLocation() {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-async function openAgentModal(agent) {
+async function openAgentModal(agent, restoredState = null) {
   state.activeAgent = agent;
   el("modal-badges").innerHTML = [
     `<span class="chip chip-accent">${escapeHtml(agent.category)}</span>`,
@@ -1116,6 +1128,13 @@ async function openAgentModal(agent) {
   }
 
   state.varValues = Object.fromEntries((agent.variables || []).map((v) => [v.name, v.example || ""]));
+  if (restoredState?.vars) {
+    for (const [key, val] of Object.entries(restoredState.vars)) {
+      if (Object.prototype.hasOwnProperty.call(state.varValues, key)) {
+        state.varValues[key] = val;
+      }
+    }
+  }
   renderTabs();
   renderPlatformConfigCard();
   renderSidebar(agent);
@@ -1123,6 +1142,9 @@ async function openAgentModal(agent) {
   renderCode();
   renderComments(agent.id);
   trackEvent("agent_view", { agentId: agent.id, platform: state.activePlatform });
+  if (restoredState?.applied) {
+    showToast("Loaded shared prompt settings from QR link");
+  }
 }
 
 function closeModal({ fromHistory = false } = {}) {
@@ -1256,10 +1278,106 @@ function wireEvents() {
     if (state.activeAgent) trackEvent("share_click", { agentId: state.activeAgent.id });
   });
 
+  el("open-qr-btn")?.addEventListener("click", () => {
+    openQrModal();
+  });
+  el("qr-modal-close")?.addEventListener("click", closeQrModal);
+  el("qr-modal-backdrop")?.addEventListener("click", (e) => {
+    if (e.target === el("qr-modal-backdrop")) closeQrModal();
+  });
+  el("qr-mode-smart")?.addEventListener("click", () => setQrMode("smart"));
+  el("qr-mode-offline")?.addEventListener("click", () => setQrMode("offline"));
+  el("qr-copy-url")?.addEventListener("click", () => {
+    if (!qrState.activeUrl) return;
+    copyText(qrState.activeUrl, "QR link copied");
+    if (state.activeAgent) {
+      trackEvent("share_click", {
+        agentId: state.activeAgent.id,
+        platform: state.activePlatform,
+        meta: { method: "qr_copy_url", mode: qrState.mode },
+      });
+    }
+  });
+  el("qr-native-share")?.addEventListener("click", async () => {
+    if (!qrState.activeUrl || !state.activeAgent || !navigator.share) return;
+    const platKey = qrState.platform || state.activePlatform;
+    const plat = PLATFORMS.find((p) => p.key === platKey) || PLATFORMS[0];
+    const badge = getPlatformQrMeta(platKey);
+    const suffix = qrState.mode === "offline" ? `${plat.key}-offline` : plat.key;
+    try {
+      const blob = await renderQrPngBlob(qrState.activeUrl, {
+        title: state.activeAgent.title,
+        subtitle: `${plat.label} · ${qrState.mode === "offline" ? "Full Offline QR" : "Smart QR Link"}`,
+        badge,
+      });
+      const file = new File([blob], `${state.activeAgent.id}-${suffix}-qr.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: `${state.activeAgent.title} (${plat.label})`,
+          text: `Voice AI prompt for ${plat.label}`,
+          url: qrState.activeUrl,
+          files: [file],
+        });
+      } else {
+        await navigator.share({
+          title: `${state.activeAgent.title} (${plat.label})`,
+          url: qrState.activeUrl,
+        });
+      }
+      trackEvent("share_click", {
+        agentId: state.activeAgent.id,
+        platform: plat.key,
+        meta: { method: "qr_native_share", mode: qrState.mode },
+      });
+    } catch (err) {
+      if (err?.name !== "AbortError") showToast("Could not open share sheet");
+    }
+  });
+  el("qr-download-png")?.addEventListener("click", async () => {
+    if (!qrState.activeUrl || !state.activeAgent) return;
+    const platKey = qrState.platform || state.activePlatform;
+    const plat = PLATFORMS.find((p) => p.key === platKey) || PLATFORMS[0];
+    const badge = getPlatformQrMeta(platKey);
+    const suffix = qrState.mode === "offline" ? `${plat.key}-offline` : plat.key;
+    try {
+      await downloadQrPng(qrState.activeUrl, {
+        filename: `${state.activeAgent.id}-${suffix}-qr.png`,
+        title: state.activeAgent.title,
+        subtitle: `${plat.label} · ${qrState.mode === "offline" ? "Full Offline QR" : "Smart QR Link"}`,
+        badge,
+      });
+      showToast("QR code PNG downloaded");
+      trackEvent("share_click", {
+        agentId: state.activeAgent.id,
+        platform: plat.key,
+        meta: { method: "qr_download_png", mode: qrState.mode },
+      });
+    } catch {
+      showToast("Could not generate QR PNG");
+    }
+  });
+
+  el("offline-qr-close")?.addEventListener("click", closeOfflineQrModal);
+  el("offline-qr-backdrop")?.addEventListener("click", (e) => {
+    if (e.target === el("offline-qr-backdrop")) closeOfflineQrModal();
+  });
+  el("offline-qr-copy")?.addEventListener("click", () => {
+    const text = el("offline-qr-output")?.querySelector("code")?.textContent || "";
+    if (text) copyText(text, `Copied ${offlineQrState.filename}`);
+  });
+  el("offline-qr-download")?.addEventListener("click", () => {
+    const text = el("offline-qr-output")?.querySelector("code")?.textContent || "";
+    if (text) downloadFile(offlineQrState.filename, text);
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeAllDropdowns();
-      if (!el("guide-backdrop").classList.contains("hidden")) {
+      if (!el("qr-modal-backdrop")?.classList.contains("hidden")) {
+        closeQrModal();
+      } else if (!el("offline-qr-backdrop")?.classList.contains("hidden")) {
+        closeOfflineQrModal();
+      } else if (!el("guide-backdrop").classList.contains("hidden")) {
         closeGuide();
       } else if (!el("submit-modal-backdrop").classList.contains("hidden")) {
         closeSubmitModal();
@@ -2053,9 +2171,244 @@ function buildGithubSubmissionUrl(data) {
   return { url, clipboard };
 }
 
+// --- Ampixa-style QR Share & Offline Decoder ---------------------------------
+const qrState = {
+  mode: "smart",
+  platform: "markdown",
+  smart: null,
+  offline: null,
+  activeUrl: "",
+  token: 0,
+};
+
+const offlineQrState = {
+  filename: "prompt.txt",
+};
+
+function renderQrPlatformRow() {
+  const row = el("qr-platform-row");
+  if (!row) return;
+  row.innerHTML = "";
+  for (const p of PLATFORMS) {
+    const meta = getPlatformQrMeta(p.key);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "tab";
+    const isActive = qrState.platform === p.key;
+    btn.className = `qr-plat-chip ${isActive ? "active" : ""}`;
+    btn.setAttribute("aria-selected", String(isActive));
+    btn.style.setProperty("--plat-color", meta.color);
+    btn.innerHTML = `<span class="qr-plat-badge">${escapeHtml(meta.code)}</span><span>${escapeHtml(meta.label)}</span>`;
+    btn.addEventListener("click", () => {
+      if (qrState.platform === p.key) return;
+      qrState.platform = p.key;
+      state.activePlatform = p.key;
+      renderTabs();
+      renderPlatformConfigCard();
+      renderCode();
+      rebuildQrForCurrentPlatform();
+    });
+    row.appendChild(btn);
+  }
+}
+
+async function renderQrModalView() {
+  const host = el("qr-code-host");
+  const wrap = el("qr-code-wrap");
+  const metaEl = el("qr-meta");
+  const urlInput = el("qr-url-preview");
+  const hintEl = el("qr-hint");
+  const smartBtn = el("qr-mode-smart");
+  const offlineBtn = el("qr-mode-offline");
+  const copyBtn = el("qr-copy-url");
+  const dlBtn = el("qr-download-png");
+  const shareBtn = el("qr-native-share");
+  if (!host || !metaEl || !urlInput) return;
+
+  const badge = getPlatformQrMeta(qrState.platform);
+  if (wrap) wrap.style.setProperty("--plat-color", badge.color);
+
+  const isOffline = qrState.mode === "offline";
+  smartBtn?.classList.toggle("active", !isOffline);
+  smartBtn?.setAttribute("aria-selected", String(!isOffline));
+  offlineBtn?.classList.toggle("active", isOffline);
+  offlineBtn?.setAttribute("aria-selected", String(isOffline));
+
+  const current = isOffline ? qrState.offline : qrState.smart;
+  if (!current || !current.fits) {
+    qrState.activeUrl = "";
+    host.innerHTML = `<span class="muted" style="font-size:0.8rem;text-align:center;padding:12px">Too large for a single QR code</span>`;
+    urlInput.value = "";
+    if (copyBtn) copyBtn.disabled = true;
+    if (dlBtn) dlBtn.disabled = true;
+    if (shareBtn) shareBtn.classList.add("hidden");
+    if (isOffline && current) {
+      metaEl.textContent = current.supported === false
+        ? "Offline compression is not supported in this browser."
+        : `Compressed export is ${formatBytes(current.compressedBytes)} (${formatBytes(current.byteLength)} URL) — over the ${formatBytes(current.maxBytes)} QR limit.`;
+    } else if (current) {
+      metaEl.textContent = `Custom link is ${formatBytes(current.byteLength)} — over the ${formatBytes(current.maxBytes)} QR limit.`;
+    }
+    return;
+  }
+
+  qrState.activeUrl = current.url;
+  urlInput.value = current.url;
+  if (copyBtn) copyBtn.disabled = false;
+  if (dlBtn) dlBtn.disabled = false;
+  if (shareBtn) shareBtn.classList.toggle("hidden", typeof navigator.share !== "function");
+
+  if (isOffline) {
+    metaEl.textContent = `Full ${badge.label} export embedded inside QR (${formatBytes(current.compressedBytes)} compressed from ${formatBytes(current.rawBytes)} · ${formatBytes(current.byteLength)} / ${formatBytes(current.maxBytes)}).`;
+    if (hintEl) {
+      hintEl.innerHTML = `Self-contained QR (Ampixa-style): scanning decodes the full <strong>${escapeHtml(badge.label)}</strong> file in the browser with <strong>zero server fetch</strong>.`;
+    }
+  } else {
+    const details = current.hasCustomizations
+      ? `Includes ${current.summaryParts.join(" · ")}`
+      : `Opens straight on ${badge.label}`;
+    const offlineNote = qrState.offline && !qrState.offline.fits && qrState.offline.supported !== false
+      ? ` · Full file is ${formatBytes(qrState.offline.compressedBytes)} compressed (too big for offline QR)`
+      : "";
+    metaEl.textContent = `${details} (${formatBytes(current.byteLength)})${offlineNote}.`;
+    if (hintEl) {
+      hintEl.innerHTML = `Center <strong>${escapeHtml(badge.code)}</strong> badge marks <strong>${escapeHtml(badge.label)}</strong>. Custom variables stay in the URL <code>#fragment</code> and are never sent to a server.`;
+    }
+  }
+
+  const myToken = ++qrState.token;
+  try {
+    const svg = await renderQrSvg(current.url, { margin: 2, badge });
+    if (qrState.token === myToken) host.innerHTML = svg;
+  } catch {
+    if (qrState.token === myToken) {
+      host.innerHTML = `<span class="muted" style="font-size:0.8rem;text-align:center">Could not render QR code</span>`;
+    }
+  }
+}
+
+async function rebuildQrForCurrentPlatform() {
+  const agent = state.activeAgent;
+  if (!agent) return;
+  const plat = PLATFORMS.find((p) => p.key === qrState.platform) || PLATFORMS[0];
+  const badge = getPlatformQrMeta(plat.key);
+  const myToken = ++qrState.token;
+
+  renderQrPlatformRow();
+  el("qr-modal-subtitle").textContent = `${agent.title} · ${plat.label} (${badge.code})`;
+  el("qr-code-host").innerHTML = `<span class="muted" style="font-size:0.82rem">Generating QR…</span>`;
+
+  const defaultVarValues = Object.fromEntries((agent.variables || []).map((v) => [v.name, v.example || ""]));
+  const smart = buildSmartQrUrl(promptUrl(agent.id), {
+    platform: plat.key,
+    platformLabel: plat.label,
+    fillVars: state.fillVars,
+    varValues: state.varValues,
+    defaultVarValues,
+    platformValues: state.platformValues,
+  });
+
+  let exportText = "";
+  try {
+    const raw = await fetchExport(agent, plat.key);
+    exportText = applyPlatformOverrides(substituteVars(raw), plat.key);
+  } catch {
+    exportText = "";
+  }
+  const offline = exportText
+    ? await buildOfflineQrUrl(SITE_ROOT.href, {
+        text: exportText,
+        filename: `${agent.id}-${plat.filename}`,
+        title: agent.title,
+      })
+    : null;
+
+  if (qrState.token !== myToken) return;
+  qrState.smart = smart;
+  qrState.offline = offline;
+
+  const offlineBtn = el("qr-mode-offline");
+  if (offlineBtn) {
+    const canOffline = Boolean(qrState.offline && qrState.offline.fits);
+    offlineBtn.disabled = !canOffline;
+    offlineBtn.title = canOffline
+      ? "Embed the full compressed export inside the QR code (zero server fetch)"
+      : qrState.offline && qrState.offline.supported !== false
+        ? `Export is ${formatBytes(qrState.offline.compressedBytes)} compressed — exceeds the ${formatBytes(qrState.offline.maxBytes)} QR limit`
+        : "Browser does not support offline compression";
+  }
+
+  if (qrState.mode === "offline" && (!qrState.offline || !qrState.offline.fits)) {
+    qrState.mode = "smart";
+  }
+  await renderQrModalView();
+}
+
+function setQrMode(mode) {
+  if (mode === "offline" && (!qrState.offline || !qrState.offline.fits)) return;
+  qrState.mode = mode;
+  renderQrModalView();
+}
+
+async function openQrModal() {
+  const agent = state.activeAgent;
+  if (!agent) return;
+  const backdrop = el("qr-modal-backdrop");
+  if (!backdrop) return;
+
+  qrState.platform = state.activePlatform;
+  qrState.mode = "smart";
+  backdrop.classList.remove("hidden");
+  await rebuildQrForCurrentPlatform();
+  trackEvent("share_click", {
+    agentId: agent.id,
+    platform: qrState.platform,
+    meta: { method: "qr_open", offline_fits: Boolean(qrState.offline?.fits) },
+  });
+}
+
+function closeQrModal() {
+  el("qr-modal-backdrop")?.classList.add("hidden");
+  qrState.token += 1;
+}
+
+async function openOfflineQrModal(fragment) {
+  const backdrop = el("offline-qr-backdrop");
+  const titleEl = el("offline-qr-title");
+  const fileEl = el("offline-qr-filename");
+  const codeEl = el("offline-qr-output")?.querySelector("code");
+  if (!backdrop || !codeEl) return;
+
+  offlineQrState.filename = fragment.filename || "prompt.txt";
+  if (titleEl) titleEl.textContent = fragment.title || "Shared Voice Prompt";
+  if (fileEl) fileEl.textContent = offlineQrState.filename;
+  codeEl.textContent = "Decoding QR payload locally…";
+  backdrop.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+
+  try {
+    const decoded = await decodeOfflinePayload(fragment.compressed);
+    codeEl.textContent = decoded;
+  } catch {
+    codeEl.textContent = "Could not decode this QR payload. The link may be truncated or corrupted.";
+  }
+}
+
+function closeOfflineQrModal() {
+  el("offline-qr-backdrop")?.classList.add("hidden");
+  if (!state.activeAgent) {
+    document.body.style.overflow = "";
+  }
+  if (parseShareFragment(location.hash)?.kind === "offline") {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+
 async function init() {
   initTheme();
   wireEvents();
+  // Parse #fragment BEFORE openAgentModal() tidies the address bar.
+  const startFragment = parseShareFragment(location.hash);
   // Crawler copies (prompt text, hub link lists) give way to the live gallery and dialog.
   document.querySelectorAll("[data-seo-only]").forEach((node) => node.classList.add("hidden"));
   // Hub pages (/categories/x/, /languages/x/, /platforms/x/) start pre-filtered.
@@ -2063,6 +2416,10 @@ async function init() {
   if (hub.hubCategory) state.category = hub.hubCategory;
   if (hub.hubLanguage) state.language = hub.hubLanguage;
   if (hub.hubPlatform && PLATFORMS.some((p) => p.key === hub.hubPlatform)) state.activePlatform = hub.hubPlatform;
+
+  if (startFragment?.kind === "offline") {
+    openOfflineQrModal(startFragment);
+  }
 
   // Start catalog & API calls in parallel so cards render immediately without
   // waiting on the stats Worker cold start.
@@ -2082,7 +2439,33 @@ async function init() {
   const startId = promptIdFromLocation();
   if (startId) {
     const match = state.catalog.agents.find((a) => a.id === startId);
-    if (match) openAgentModal(match);
+    if (match) {
+      let restoredState = null;
+      if (startFragment?.kind === "state") {
+        let applied = false;
+        if (startFragment.platform && PLATFORMS.some((p) => p.key === startFragment.platform)) {
+          state.activePlatform = startFragment.platform;
+          applied = true;
+        }
+        if (typeof startFragment.fillVars === "boolean") {
+          state.fillVars = startFragment.fillVars;
+          applied = true;
+        }
+        if (startFragment.platformValues) {
+          for (const [key, val] of Object.entries(startFragment.platformValues)) {
+            if (Object.prototype.hasOwnProperty.call(state.platformValues, key)) {
+              state.platformValues[key] = val;
+              applied = true;
+            }
+          }
+        }
+        if (startFragment.vars && Object.keys(startFragment.vars).length > 0) {
+          applied = true;
+        }
+        restoredState = { vars: startFragment.vars, applied };
+      }
+      openAgentModal(match, restoredState);
+    }
   }
 
   // Refresh vote/copy counts & sort order once live stats arrive.
@@ -2090,5 +2473,12 @@ async function init() {
   renderAgents();
   if (state.activeAgent) renderModalStats(state.activeAgent.id);
 }
+
+window.addEventListener("hashchange", () => {
+  const fragment = parseShareFragment(location.hash);
+  if (fragment?.kind === "offline") {
+    openOfflineQrModal(fragment);
+  }
+});
 
 init();
