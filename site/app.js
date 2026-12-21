@@ -3731,9 +3731,49 @@ function tryInChat(target, source = "try") {
 
 const DOGRAH_APP_URL = "https://app.dograh.com/workflow";
 
-// Runs on app.dograh.com when the bookmark is clicked. Self-contained on purpose.
+// Runs on app.dograh.com when the bookmark is clicked. Self-contained on purpose:
+// it draws its own small guide card (in a shadow root, so Dograh's styles and
+// ours never mix), then hands the agent to Dograh's own upload box.
 async function addToDograhBookmarklet() {
-  const say = (msg) => alert(`Add to Dograh: ${msg}`);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let host = document.getElementById("vap-dograh-card");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "vap-dograh-card";
+    host.style.cssText = "position:fixed;top:18px;right:18px;z-index:2147483647";
+    document.body.appendChild(host);
+  }
+  const root = host.shadowRoot || host.attachShadow({ mode: "open" });
+  const css = `<style>
+    .c{width:330px;box-sizing:border-box;padding:18px;border-radius:16px;background:#fff;color:#0f172a;
+      font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+      box-shadow:0 18px 50px rgba(15,23,42,.28),0 2px 6px rgba(15,23,42,.12);animation:in .25s ease-out}
+    @keyframes in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+    .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b3df5;margin:0 0 6px}
+    h3{margin:0 0 6px;font-size:17px;line-height:1.3}
+    p{margin:0;color:#475569}
+    b{color:#0f172a}
+    .r{display:flex;gap:8px;margin-top:14px}
+    button{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;
+      font:inherit;font-weight:600;cursor:pointer}
+    button.p{background:#5b3df5;border-color:#5b3df5;color:#fff}
+    button:active{transform:scale(.97)}
+    .s{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:50%;
+      border:2px solid #c7bdfc;border-top-color:#5b3df5;animation:sp .8s linear infinite}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .ok{color:#16a34a}
+  </style>`;
+  const card = (html) => {
+    root.innerHTML = `${css}<div class="c" role="dialog" aria-live="polite">${html}</div>`;
+    return root;
+  };
+  const close = () => host.remove();
+  const info = (title, text) => {
+    card(`<p class="k">Add to Dograh</p><h3></h3><p class="t"></p><div class="r"><button class="p" data-x>Got it</button></div>`);
+    root.querySelector("h3").textContent = title;
+    root.querySelector(".t").textContent = text;
+    root.querySelector("[data-x]").onclick = close;
+  };
   try {
     const params = new URLSearchParams(location.hash.slice(1));
     const packed = params.get("vap-import");
@@ -3750,45 +3790,78 @@ async function addToDograhBookmarklet() {
     try {
       def = JSON.parse(text);
     } catch {
-      return say("No agent to add yet. On voiceaiprompts.pages.dev, click Send to Dograh first.");
+      def = null;
     }
     if (!def || typeof def !== "object" || !def.workflow_definition) {
-      return say("That isn't a Dograh agent definition.");
+      return info(
+        "Nothing to add yet",
+        "On voiceaiprompts.pages.dev, open a prompt, pick Dograh and click Send to Dograh. Then click this bookmark on the Dograh tab it opens.",
+      );
     }
     const name = String(def.name || "Voice agent").slice(0, 80);
-    if (!confirm(`Add "${name}" to your Dograh agents?`)) return;
+    card(`<p class="k">Add to Dograh</p><h3>Add this agent?</h3><p><b class="n"></b> will be added to your Dograh agents.</p>
+      <div class="r"><button data-no>Cancel</button><button class="p" data-yes>Add agent</button></div>`);
+    root.querySelector(".n").textContent = name;
+    const yes = await new Promise((resolve) => {
+      root.querySelector("[data-yes]").onclick = () => resolve(true);
+      root.querySelector("[data-no]").onclick = () => resolve(false);
+      root.querySelector("[data-yes]").focus();
+    });
+    if (!yes) return close();
+    card(`<p class="k">Add to Dograh</p><h3><span class="s"></span>Adding your agent…</h3><p>This takes a few seconds.</p>`);
     const findInput = () => document.querySelector('input[type=file][accept=".json"]');
     let input = findInput();
     if (!input) {
       const btn = [...document.querySelectorAll("button")].find((b) => /upload agent definition/i.test(b.innerText));
-      if (!btn) return say("Open your agents list in Dograh (the page with Upload Agent Definition), then click this again.");
+      if (!btn) {
+        return info(
+          "Open your agents list first",
+          "Go to your Agents page in Dograh (the one with Upload Agent Definition), then click Add to Dograh again.",
+        );
+      }
       btn.click();
-      for (let i = 0; i < 30 && !(input = findInput()); i++) await new Promise((r) => setTimeout(r, 100));
+      for (let i = 0; i < 30 && !(input = findInput()); i++) await wait(100);
     }
-    if (!input) return say("Couldn't find Dograh's upload box. Use Upload Agent Definition and pick the downloaded file instead.");
+    if (!input) {
+      return info("Couldn't reach Dograh's upload box", "Use Upload Agent Definition in Dograh and pick the file downloaded from the prompt page.");
+    }
+    const startPath = location.pathname;
     const transfer = new DataTransfer();
     transfer.items.add(new File([text], `${name.replace(/[^\w-]+/g, "-")}.json`, { type: "application/json" }));
     input.files = transfer.files;
     input.dispatchEvent(new Event("change", { bubbles: true }));
     history.replaceState(null, "", location.pathname + location.search);
+    for (let i = 0; i < 80 && location.pathname === startPath; i++) await wait(100);
+    if (location.pathname !== startPath) {
+      card(`<p class="k">Add to Dograh</p><h3 class="ok">✓ Added</h3><p>Opening <b class="n"></b> now.</p>`);
+      root.querySelector(".n").textContent = name;
+      await wait(2200);
+      close();
+    } else {
+      info("Still working", "If Dograh doesn't open the new agent in a moment, check your Agents list. It may already be there.");
+    }
   } catch (err) {
-    say(err?.message || String(err));
+    info("Something went wrong", err?.message || String(err));
   }
 }
 
 const DOGRAH_BOOKMARKLET = `javascript:${encodeURIComponent(`(${addToDograhBookmarklet.toString()})()`)}`;
 
 const DOGRAH_BM_KEY = "vap_dograh_bookmark";
+// Bump when the bookmark's code changes, so people re-drag the new one.
+const DOGRAH_BM_VERSION = "2";
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 function renderDograhTip(box) {
-  const ready = localStorage.getItem(DOGRAH_BM_KEY) === "1";
+  const saved = localStorage.getItem(DOGRAH_BM_KEY);
+  const ready = saved === DOGRAH_BM_VERSION;
+  const outdated = Boolean(saved) && !ready;
   const keys = IS_MAC ? "⌘⇧B" : "Ctrl+Shift+B";
   box.innerHTML = `
     <p class="dg-line">Opens Dograh. Then click <b>Add to Dograh</b> in your bookmarks bar.</p>
     ${ready ? '<p class="bm-done"><span>✓ Bookmark set up</span><button type="button" class="dg-link" data-dg="setup">Show the button again</button></p>' : ""}
     <div class="bm-setup${ready ? " hidden" : ""}">
-      <p class="bm-step">First time only: add the button to your browser</p>
+      <p class="bm-step">${outdated ? "New version: drag it again to replace your old bookmark" : "First time only: add the button to your browser"}</p>
       <div class="bm-demo" aria-hidden="true">
         <div class="bm-bar"><i></i><i></i><i></i><span class="bm-slot"></span></div>
         <div class="bm-ghost"><span class="bm-grip">⠿</span>Add to Dograh</div>
@@ -3819,7 +3892,7 @@ function renderDograhTip(box) {
       showToast("Drop it on your bookmarks bar, at the top of the browser", 3500);
       return;
     }
-    localStorage.setItem(DOGRAH_BM_KEY, "1");
+    localStorage.setItem(DOGRAH_BM_KEY, DOGRAH_BM_VERSION);
     haptic("success");
     showToast("Added? Now click Send to Dograh.", 3500);
     renderDograhTip(box);
@@ -3841,7 +3914,7 @@ async function sendToDograh() {
     // Also on the clipboard, in case Dograh asks them to sign in first and the address is lost.
     navigator.clipboard?.writeText(compact).catch(() => {});
     const packed = bytesToBase64Url(await deflateRawBytes(new TextEncoder().encode(compact)));
-    const url = `${DOGRAH_APP_URL}#vap-import=${packed}`;
+    const url = `${DOGRAH_APP_URL}#next=click-Add-to-Dograh-in-your-bookmarks-bar&vap-import=${packed}`;
     if (tab) {
       tab.opener = null;
       tab.location.href = url;
