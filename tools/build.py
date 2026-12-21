@@ -321,6 +321,20 @@ def _version_assets(out_dir: Path) -> None:
     a cached old stylesheet/script can pair with a new HTML document and break
     after a deploy (especially on hosts that copy site/ directly).
     """
+    # app.js imports qr-share.js: stamp that import first, so a cached old
+    # module can never pair with a new app.js (and app.js's own hash changes).
+    module = out_dir / "qr-share.js"
+    app = out_dir / "app.js"
+    if module.exists() and app.exists():
+        module_digest = hashlib.sha256(module.read_bytes()).hexdigest()[:10]
+        app.write_text(
+            re.sub(
+                r'from "\./qr-share\.js(?:\?v=[0-9a-f]+)?"',
+                f'from "./qr-share.js?v={module_digest}"',
+                app.read_text(encoding="utf-8"),
+            ),
+            encoding="utf-8",
+        )
     digests = {
         name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest()[:10]
         for name in VERSIONED_ASSETS
