@@ -185,6 +185,32 @@ const state = {
 
 const el = (id) => document.getElementById(id);
 
+// Dialogs slide/fade out before they hide; opening again mid-animation wins.
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function isOpen(node) {
+  return Boolean(node) && !node.classList.contains("hidden") && !node.classList.contains("is-closing");
+}
+
+function showDialog(node) {
+  if (!node) return;
+  node.classList.remove("is-closing", "hidden");
+}
+
+function hideDialog(node) {
+  if (!node || node.classList.contains("hidden")) return;
+  if (prefersReducedMotion()) {
+    node.classList.add("hidden");
+    return;
+  }
+  node.classList.add("is-closing");
+  setTimeout(() => {
+    if (!node.classList.contains("is-closing")) return;
+    node.classList.remove("is-closing");
+    node.classList.add("hidden");
+  }, 200);
+}
+
 function getVoterId() {
   let id = localStorage.getItem("vap-voter-id");
   if (!id) {
@@ -1125,8 +1151,11 @@ async function openAgentModal(agent, restoredState = null) {
   el("modal-summary").textContent = agent.summary;
   el("fill-vars-toggle").checked = state.fillVars;
 
-  el("modal-backdrop").classList.remove("hidden");
+  showDialog(el("modal-backdrop"));
   document.body.style.overflow = "hidden";
+  const modalBody = el("modal-backdrop").querySelector(".modal-body");
+  if (modalBody) modalBody.scrollTop = 0;
+  el("modal-backdrop").querySelector(".modal-panel")?.classList.remove("compact");
   const target = promptUrl(agent.id);
   if (location.origin + location.pathname !== target || location.hash) {
     if (promptIdFromLocation() === agent.id) {
@@ -1178,7 +1207,7 @@ async function openAgentModal(agent, restoredState = null) {
 }
 
 function closeModal({ fromHistory = false } = {}) {
-  el("modal-backdrop").classList.add("hidden");
+  hideDialog(el("modal-backdrop"));
   document.body.style.overflow = "";
   state.activeAgent = null;
   const host = el("comments-host");
@@ -1421,15 +1450,15 @@ function wireEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeAllDropdowns();
-      if (!el("import-backdrop")?.classList.contains("hidden")) {
+      if (isOpen(el("import-backdrop"))) {
         closeImportModal();
-      } else if (!el("qr-modal-backdrop")?.classList.contains("hidden")) {
+      } else if (isOpen(el("qr-modal-backdrop"))) {
         closeQrModal();
-      } else if (!el("offline-qr-backdrop")?.classList.contains("hidden")) {
+      } else if (isOpen(el("offline-qr-backdrop"))) {
         closeOfflineQrModal();
-      } else if (!el("guide-backdrop").classList.contains("hidden")) {
+      } else if (isOpen(el("guide-backdrop"))) {
         closeGuide();
-      } else if (!el("submit-modal-backdrop").classList.contains("hidden")) {
+      } else if (isOpen(el("submit-modal-backdrop"))) {
         closeSubmitModal();
       } else if (state.activeAgent) {
         closeModal();
@@ -1809,19 +1838,19 @@ function openGuide() {
 
 function closeGuide() {
   el("guide-backdrop").classList.add("hidden");
-  if (!state.activeAgent && el("submit-modal-backdrop").classList.contains("hidden")) {
+  if (!state.activeAgent && !isOpen(el("submit-modal-backdrop"))) {
     document.body.style.overflow = "";
   }
 }
 
 function openSubmitModal() {
-  el("submit-modal-backdrop").classList.remove("hidden");
+  showDialog(el("submit-modal-backdrop"));
   document.body.style.overflow = "hidden";
   trackEvent("submit_open");
 }
 
 function closeSubmitModal() {
-  el("submit-modal-backdrop").classList.add("hidden");
+  hideDialog(el("submit-modal-backdrop"));
   document.body.style.overflow = "";
 }
 
@@ -2413,7 +2442,7 @@ async function openQrModal() {
   qrState.advancedBuilt = false;
   const advanced = el("qr-advanced");
   if (advanced) advanced.open = false;
-  backdrop.classList.remove("hidden");
+  showDialog(backdrop);
   const byInput = el("share-by-input");
   if (byInput) byInput.value = readSharedByName();
   await refreshSharePanel();
@@ -2724,7 +2753,7 @@ function makeOwnCopy() {
 }
 
 function closeQrModal() {
-  el("qr-modal-backdrop")?.classList.add("hidden");
+  hideDialog(el("qr-modal-backdrop"));
   qrState.token += 1;
 }
 
@@ -2739,7 +2768,7 @@ async function openOfflineQrModal(fragment) {
   if (titleEl) titleEl.textContent = fragment.title || "Shared Voice Prompt";
   if (fileEl) fileEl.textContent = offlineQrState.filename;
   codeEl.textContent = "Decoding QR payload locally…";
-  backdrop.classList.remove("hidden");
+  showDialog(backdrop);
   document.body.style.overflow = "hidden";
 
   try {
@@ -2751,7 +2780,7 @@ async function openOfflineQrModal(fragment) {
 }
 
 function closeOfflineQrModal() {
-  el("offline-qr-backdrop")?.classList.add("hidden");
+  hideDialog(el("offline-qr-backdrop"));
   if (!state.activeAgent) {
     document.body.style.overflow = "";
   }
@@ -2764,6 +2793,7 @@ async function init() {
   initTheme();
   wireEvents();
   wireImport();
+  wireMotion();
   // Parse #fragment BEFORE openAgentModal() tidies the address bar.
   const startFragment = parseShareFragment(location.hash);
   // Crawler copies (prompt text, hub link lists) give way to the live gallery and dialog.
@@ -2832,11 +2862,11 @@ function openImportModal() {
   setImportStatus("");
   const text = el("import-text");
   if (text) text.value = "";
-  el("import-backdrop")?.classList.remove("hidden");
+  showDialog(el("import-backdrop"));
 }
 
 function closeImportModal() {
-  el("import-backdrop")?.classList.add("hidden");
+  hideDialog(el("import-backdrop"));
 }
 
 function findSiteLink(text) {
@@ -2957,12 +2987,48 @@ function showDecodedPrompt(title, filename, text) {
   el("offline-qr-title").textContent = title;
   el("offline-qr-filename").textContent = filename;
   el("offline-qr-output").querySelector("code").textContent = text;
-  el("offline-qr-backdrop").classList.remove("hidden");
+  showDialog(el("offline-qr-backdrop"));
   document.body.style.overflow = "hidden";
 }
 
 function isTypingTarget(node) {
   return node && (node.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(node.tagName));
+}
+
+function wireMotion() {
+  // Phones: fold the prompt header away while reading, bring it back near the top.
+  const body = document.querySelector("#modal-backdrop .modal-body");
+  const panel = document.querySelector("#modal-backdrop .modal-panel");
+  if (body && panel) {
+    let ticking = false;
+    body.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          const y = body.scrollTop;
+          if (y > 72) panel.classList.add("compact");
+          else if (y < 16) panel.classList.remove("compact");
+        });
+      },
+      { passive: true },
+    );
+  }
+  // Soft fade when the code changes (platform tab, variables toggle).
+  const code = el("code-output")?.querySelector("code");
+  if (code) {
+    let last = "";
+    new MutationObserver(() => {
+      const head = code.textContent.slice(0, 200);
+      if (head === last) return;
+      last = head;
+      code.classList.remove("vap-swap");
+      void code.offsetWidth;
+      code.classList.add("vap-swap");
+    }).observe(code, { childList: true, characterData: true, subtree: true });
+  }
 }
 
 function wireImport() {

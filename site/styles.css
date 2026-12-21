@@ -2249,3 +2249,77 @@ body.drag-import .drag-import-overlay {
   padding: 22px 30px; border-radius: 16px; border: 2px dashed #fff; color: #fff; font-weight: 700; font-size: 1.1rem;
   background: rgba(15, 23, 42, 0.55);
 }
+
+/* --- Prompt dialog on phones: no overflow, compact header, rounder shapes --- */
+@media (max-width: 640px) {
+  .modal-header { padding: 12px 16px 12px; gap: 10px; transition: padding 0.22s ease; }
+  .modal-title-group h2 {
+    margin: 6px 0 2px; font-size: 1.12rem; line-height: 1.25;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .modal-title-group .badge-row,
+  .modal-title-group #modal-summary {
+    max-height: 120px; overflow: hidden;
+    transition: max-height 0.24s ease, opacity 0.18s ease, margin 0.24s ease;
+  }
+  #modal-summary { font-size: 0.84rem; line-height: 1.4; }
+
+  /* Header folds away while reading, so the prompt gets the screen. */
+  .modal-panel.compact .modal-header { padding-top: 10px; padding-bottom: 10px; }
+  .modal-panel.compact .modal-title-group .badge-row,
+  .modal-panel.compact .modal-title-group #modal-summary { max-height: 0; opacity: 0; margin: 0; }
+  .modal-panel.compact .modal-title-group h2 { margin-top: 2px; -webkit-line-clamp: 1; }
+  .modal-panel.compact #modal-close { top: 8px; }
+
+  .modal-body { padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); gap: 14px; }
+
+  .tabs-bar { flex-wrap: nowrap; gap: 10px; min-width: 0; }
+  .tabs {
+    min-width: 0;
+    margin: 0 -14px;
+    padding: 2px 14px 4px;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 32px), transparent);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { padding: 8px 14px; border-radius: 999px; scroll-snap-align: start; }
+
+  .code-actions { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); min-width: 0; }
+  .code-actions .btn { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 12px; justify-content: center; }
+
+  .import-tip { border-radius: 14px; font-size: 0.82rem; }
+  .code-card { border-radius: 16px; }
+  .code-block { border-radius: 0 0 16px 16px; }
+  .modal-side > *, .side-card, .modal-sidebar > * { border-radius: 16px; }
+  .share-welcome { border-radius: 16px; padding: 14px 44px 14px 14px; }
+}
+
+/* --- Motion: dialogs slide and fade in and out --- */
+@keyframes vap-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vap-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vap-pop-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes vap-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(0.985); } }
+@keyframes vap-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes vap-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-backdrop:not(.hidden) { animation: vap-fade-in 0.2s ease both; }
+  .modal-backdrop:not(.hidden) > * { animation: vap-pop-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .modal-backdrop.is-closing { animation: vap-fade-out 0.18s ease both; pointer-events: none; }
+  .modal-backdrop.is-closing > * { animation: vap-pop-out 0.18s ease both; }
+
+  .btn, .tab-btn, .share-target, .icon-btn, .pill {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .btn:active, .tab-btn:active, .share-target:active, .icon-btn:active, .pill:active { transform: scale(0.97); }
+  .code-block code.vap-swap { animation: vap-fade-in 0.2s ease both; }
+  .modal-body { scroll-behavior: smooth; }
+
+  @media (max-width: 640px) {
+    .modal-backdrop:not(.hidden) > * { animation: vap-sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .modal-backdrop.is-closing > * { animation: vap-sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+  }
+}
