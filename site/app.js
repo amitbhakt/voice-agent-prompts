@@ -931,6 +931,7 @@ function renderTabs() {
     btn.textContent = p.chip;
     btn.title = p.caveat;
     btn.addEventListener("click", () => {
+      if (state.activePlatform !== p.key) haptic("light");
       state.activePlatform = p.key;
       try {
         localStorage.setItem(PLATFORM_PREF_KEY, p.key);
@@ -938,6 +939,7 @@ function renderTabs() {
         // Private mode: the choice just isn't remembered.
       }
       renderTabs();
+      el("platform-tabs").querySelector(".chip-btn.active")?.classList.add("just-picked");
       renderPlatformConfigCard();
       renderCode({ fade: true });
       if (state.activeAgent) {
@@ -1119,6 +1121,7 @@ function syncFillSegment() {
 // Brief "done" state on a button: the clearest feedback is where you clicked.
 function flashButton(btn, text) {
   if (!btn) return;
+  haptic("success");
   if (!btn.dataset.label) btn.dataset.label = btn.textContent;
   btn.textContent = text;
   btn.classList.add("is-done");
@@ -1414,6 +1417,7 @@ function wireEvents() {
       const toggle = el("fill-vars-toggle");
       const want = b.dataset.fill === "1";
       if (toggle.checked === want) return;
+      haptic("light");
       toggle.checked = want;
       toggle.dispatchEvent(new Event("change"));
     });
@@ -1440,8 +1444,14 @@ function wireEvents() {
     e.preventDefault();
     submitKeySheet();
   });
-  el("try-chatgpt")?.addEventListener("click", () => tryInChat("chatgpt"));
-  el("try-claude")?.addEventListener("click", () => tryInChat("claude"));
+  el("try-chatgpt")?.addEventListener("click", () => {
+    haptic("light");
+    tryInChat("chatgpt");
+  });
+  el("try-claude")?.addEventListener("click", () => {
+    haptic("light");
+    tryInChat("claude");
+  });
 
   el("copy-curl-btn")?.addEventListener("click", () => {
     const agent = state.activeAgent;
@@ -2591,6 +2601,7 @@ function setQrMode(mode) {
 }
 
 async function openQrModal() {
+  haptic("light");
   const agent = state.activeAgent;
   if (!agent) return;
   const backdrop = el("qr-modal-backdrop");
@@ -2780,6 +2791,7 @@ function trackShare(method) {
 
 async function shareNative() {
   if (!shareState.url || typeof navigator.share !== "function") return;
+  haptic("light");
   const agent = state.activeAgent;
   const message = `${shareState.text}\n${shareState.url}`;
   try {
@@ -3342,6 +3354,38 @@ async function openShortLinkFromLocation() {
   }
 }
 
+// --- Haptics: a light tap on phones where it means something ---------------------
+// Android: the Vibration API. iPhone (iOS 18+): flipping a hidden system switch
+// gives the same tick as a native toggle. Computers: nothing happens.
+const HAPTIC_PATTERNS = { light: 8, success: [10, 60, 14], error: [24, 50, 24] };
+let hapticLabel = null;
+
+function haptic(kind = "light") {
+  try {
+    if (typeof navigator.vibrate === "function" && matchMedia("(pointer: coarse)").matches) {
+      navigator.vibrate(HAPTIC_PATTERNS[kind] || HAPTIC_PATTERNS.light);
+      return;
+    }
+    if (!/iPhone|iPad/.test(navigator.userAgent)) return;
+    if (!hapticLabel) {
+      hapticLabel = document.createElement("label");
+      hapticLabel.setAttribute("aria-hidden", "true");
+      hapticLabel.style.display = "none";
+      const sw = document.createElement("input");
+      sw.type = "checkbox";
+      sw.setAttribute("switch", "");
+      sw.tabIndex = -1;
+      hapticLabel.appendChild(sw);
+      document.body.appendChild(hapticLabel);
+    }
+    hapticLabel.click();
+    // A second tick reads as "done" or "something's wrong".
+    if (kind !== "light") setTimeout(() => hapticLabel.click(), 90);
+  } catch {
+    // Haptics are a nicety; never let them break a click.
+  }
+}
+
 // --- Use this agent: one main action per platform ----------------------------
 
 const PLATFORM_PREF_KEY = "vap_platform";
@@ -3464,6 +3508,13 @@ function openKeySheet(platform) {
   setTimeout(() => el("key-input").focus(), 50);
 }
 
+function shakeKeySheet() {
+  const panel = el("key-backdrop").querySelector(".key-panel");
+  panel.classList.remove("shake");
+  void panel.offsetWidth;
+  panel.classList.add("shake");
+}
+
 function closeKeySheet() {
   hideDialog(el("key-backdrop"));
   el("key-input").value = "";
@@ -3474,6 +3525,8 @@ async function submitKeySheet() {
   const key = el("key-input").value.trim();
   if (!API_KEY_RE.test(key)) {
     el("key-status").textContent = "That doesn't look like an API key. Copy it again from your dashboard.";
+    haptic("error");
+    shakeKeySheet();
     return;
   }
   // Opened inside the click so popup blockers allow it.
@@ -3490,6 +3543,7 @@ async function submitKeySheet() {
     updateUseActions(PLATFORMS.find((p) => p.key === state.activePlatform), state.activeAgent);
   } else {
     el("key-status").textContent = lastCreateError;
+    shakeKeySheet();
   }
 }
 
@@ -3573,12 +3627,14 @@ async function createOnPlatform(platform, key, tab) {
     } else {
       window.open(openUrl, "_blank", "noopener");
     }
+    haptic("success");
     showToast(`Created in ${PLATFORM_APIS[platform].name}. Opening it now.`, 3500);
     recordDownload(agent.id, "download", platform);
     trackEvent("share_click", { agentId: agent.id, platform, meta: { method: `create_${platform}` } });
     return true;
   } catch (err) {
     tab?.close();
+    haptic("error");
     const name = PLATFORM_APIS[platform].name;
     lastCreateError =
       err instanceof TypeError
