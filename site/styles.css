@@ -2432,3 +2432,22 @@ body.drag-import .drag-import-overlay {
   .chip-btn { flex: none; }
   .dg-setup, .dg-link[data-dg="setup"] { display: none; } /* bookmarks are a computer thing */
 }
+
+/* Connect Vapi / Retell key sheet */
+.key-panel { width: min(420px, 100%); }
+.key-body { display: flex; flex-direction: column; gap: 10px; }
+.key-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.key-input {
+  width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--bg); color: var(--text); font: inherit; font-family: var(--font-mono); font-size: 0.88rem;
+}
+.key-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.key-where { margin: -2px 0 0; font-size: 0.78rem; color: var(--muted); }
+.key-where a { color: var(--accent); font-weight: 600; }
+.key-remember { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+.key-body .use-primary { margin-top: 4px; }
+.key-status { min-height: 1.2em; margin: 0; font-size: 0.82rem; color: #dc2626; }
+.key-status:empty { min-height: 0; }
+.key-safety { margin: 2px 0 0; padding: 12px 14px 12px 28px; border-radius: 10px; background: var(--accent-soft); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.link-btn-quiet { color: var(--muted); font-weight: 500; }
+.key-status.busy { color: var(--muted); }
