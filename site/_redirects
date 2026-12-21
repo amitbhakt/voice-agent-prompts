@@ -1,0 +1,3 @@
+# Short share links: /s/<id>#<key> opens the gallery, which decrypts the link.
+# Browsers keep the #key across this redirect and never send it to a server.
+/s/:id  /?l=:id  302

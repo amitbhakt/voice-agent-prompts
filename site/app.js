@@ -4,6 +4,8 @@ import {
   businessNameVar,
   renderShareCardBlob,
   embedCardPayload,
+  bytesToBase64Url,
+  base64UrlToBytes,
   readCardPayload,
   detectQrText,
   buildOfflineQrUrl,
@@ -1351,7 +1353,7 @@ function wireEvents() {
   el("share-by-input")?.addEventListener("input", (e) => {
     saveSharedByName(e.target.value.trim());
     clearTimeout(byTimer);
-    byTimer = setTimeout(refreshSharePanel, 250);
+    byTimer = setTimeout(refreshSharePanel, 600);
   });
   el("qr-advanced")?.addEventListener("toggle", (e) => {
     if (e.target.open && !qrState.advancedBuilt) {
@@ -2529,13 +2531,17 @@ async function refreshSharePanel() {
   const badge = badgeKey === "markdown" ? null : getPlatformQrMeta(badgeKey);
 
   const link = buildShareLink(agent, sharedBy);
-  shareState.url = link.url;
-  // Long custom details make a QR too dense to scan off a photo: the card then
-  // opens the template, while the link itself still carries everything.
-  const cardQrUrl = link.byteLength <= CARD_QR_MAX_BYTES
+  // Links with details become a short private link: the QR stays small and
+  // easy to scan however long the details are.
+  const short = link.byteLength > SHORT_LINK_MIN_BYTES ? await createShortLink(link.url) : null;
+  if (shareState.token !== myToken) return;
+  shareState.url = short || link.url;
+  // Without a short link, long custom details make a QR too dense to scan off
+  // a photo: the card then opens the template, the link still carries them.
+  const cardQrUrl = short || (link.byteLength <= CARD_QR_MAX_BYTES
     ? link.url
-    : buildSmartQrUrl(promptUrl(agent.id), { shared: true, sharedBy }).url;
-  const cardCarriesDetails = cardQrUrl === link.url;
+    : buildSmartQrUrl(promptUrl(agent.id), { shared: true, sharedBy }).url);
+  const cardCarriesDetails = Boolean(short) || cardQrUrl === link.url;
 
   shareState.text = business
     ? `I set up an AI phone agent for ${business} with this free prompt (${agent.title}). Open it and make your own:`
@@ -2552,7 +2558,9 @@ async function refreshSharePanel() {
   const note = el("share-card-note");
   if (note) {
     note.textContent = cardCarriesDetails
-      ? business || link.hasCustomizations
+      ? short
+        ? "Scanning the card opens this prompt with your details filled in. Your details are encrypted: only people with the link can read them."
+        : business || link.hasCustomizations
         ? "Scanning the card opens this prompt with your details filled in."
         : "Tip: fill in your business details first and they travel with the card."
       : "Your details are too long for the card's QR, so it opens the template. The link you share still carries them.";
@@ -2794,6 +2802,7 @@ async function init() {
   wireEvents();
   wireImport();
   wireMotion();
+  await openShortLinkFromLocation();
   // Parse #fragment BEFORE openAgentModal() tidies the address bar.
   const startFragment = parseShareFragment(location.hash);
   // Crawler copies (prompt text, hub link lists) give way to the live gallery and dialog.
@@ -2845,7 +2854,6 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-init();
 
 // --- Import: share cards, shared links, QR pictures ---------------------------
 
@@ -2898,7 +2906,16 @@ function openImportedAgent(id, fragment, fallback = null) {
   return true;
 }
 
-function importLink(url) {
+async function importLink(url) {
+  const short = shortLinkParts(url);
+  if (short) {
+    try {
+      url = await resolveShortLink(short.id, short.key);
+    } catch {
+      setImportStatus("That short link couldn't be opened. It may be cut off or mistyped.", true);
+      return false;
+    }
+  }
   const fragment = parseShareFragment(url.hash);
   if (fragment?.kind === "offline") {
     closeImportModal();
@@ -2922,7 +2939,7 @@ async function importFile(file) {
   if (/^text\//.test(file.type) || /\.(txt|md)$/i.test(file.name)) {
     const url = findSiteLink(await file.text());
     if (url) {
-      if (importLink(url)) trackShare("import_link");
+      if (await importLink(url)) trackShare("import_link");
     } else {
       setImportStatus("No prompt link found in that file.", true);
     }
@@ -2956,7 +2973,7 @@ async function importFile(file) {
   const qr = await detectQrText(file);
   const url = findSiteLink(qr.text);
   if (url) {
-    if (importLink(url)) trackShare("import_qr");
+    if (await importLink(url)) trackShare("import_qr");
     return;
   }
   setImportStatus(
@@ -2967,7 +2984,7 @@ async function importFile(file) {
   );
 }
 
-function importText(text) {
+async function importText(text) {
   const url = findSiteLink(text);
   if (!url) {
     setImportStatus("Paste a link from this site, or drop a share card picture.", true);
@@ -2977,7 +2994,7 @@ function importText(text) {
     setImportStatus("The library is still loading. Try again in a second.", true);
     return false;
   }
-  const ok = importLink(url);
+  const ok = await importLink(url);
   if (ok) trackShare("import_link");
   return ok;
 }
@@ -3096,3 +3113,100 @@ function wireImport() {
     }
   });
 }
+
+// --- Short private links --------------------------------------------------------
+// The browser encrypts the share link (AES-256-GCM, a fresh random key per link)
+// and the stats Worker stores only the ciphertext under an 8-character id. The
+// key travels in the #fragment, which browsers never send to any server.
+
+const SHORT_LINK_MIN_BYTES = 120;
+const SHORT_ID_RE = /^[A-Za-z0-9]{8}$/;
+const SHORT_KEY_RE = /^[A-Za-z0-9_-]{43}$/;
+// Hosts where /s/<id> redirects to the gallery (Cloudflare Pages _redirects).
+const SHORT_PATH_HOSTS = ["voiceaiprompts.pages.dev"];
+const shortLinkCache = new Map();
+
+function shortLinkFor(id, key) {
+  if (SHORT_PATH_HOSTS.includes(SITE_ROOT.hostname) && SITE_ROOT.pathname === "/") {
+    return `${SITE_ROOT.origin}/s/${id}#${key}`;
+  }
+  return `${SITE_ROOT.href}?l=${id}#${key}`;
+}
+
+function createShortLink(longUrl) {
+  if (!STATS_API_URL || !window.crypto?.subtle) return Promise.resolve(null);
+  if (shortLinkCache.has(longUrl)) return shortLinkCache.get(longUrl);
+  const pending = (async () => {
+    const target = new URL(longUrl);
+    if (target.origin !== SITE_ROOT.origin || !target.pathname.startsWith(SITE_ROOT.pathname)) return null;
+    const rel = target.pathname.slice(SITE_ROOT.pathname.length) + target.hash;
+    const rawKey = crypto.getRandomValues(new Uint8Array(32));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["encrypt"]);
+    const plain = new TextEncoder().encode(JSON.stringify({ v: 1, u: rel }));
+    const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
+    const data = new Uint8Array(iv.length + sealed.length);
+    data.set(iv);
+    data.set(sealed, iv.length);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const res = await fetch(`${STATS_API_URL.replace(/\/$/, "")}/s`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: bytesToBase64Url(data) }),
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const { id } = await res.json();
+      return SHORT_ID_RE.test(String(id)) ? shortLinkFor(id, bytesToBase64Url(rawKey)) : null;
+    } finally {
+      clearTimeout(timer);
+    }
+  })().catch(() => null);
+  pending.then((url) => {
+    if (!url) shortLinkCache.delete(longUrl);
+  });
+  shortLinkCache.set(longUrl, pending);
+  return pending;
+}
+
+function shortLinkParts(url) {
+  const key = url.hash.slice(1);
+  const path = url.pathname.match(/\/s\/([A-Za-z0-9]{8})\/?$/);
+  const id = path ? path[1] : url.searchParams.get("l");
+  return id && SHORT_ID_RE.test(id) ? { id, key } : null;
+}
+
+/** Fetches and decrypts a short link; returns the full prompt URL on this site. */
+async function resolveShortLink(id, keyText) {
+  if (!SHORT_ID_RE.test(id) || !SHORT_KEY_RE.test(keyText || "")) throw new Error("Malformed short link");
+  const res = await fetch(`${STATS_API_URL.replace(/\/$/, "")}/s/${id}`);
+  if (!res.ok) throw new Error("Short link not found");
+  const { data } = await res.json();
+  const bytes = base64UrlToBytes(String(data || ""));
+  if (bytes.length < 13) throw new Error("Short link damaged");
+  const key = await crypto.subtle.importKey("raw", base64UrlToBytes(keyText), "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
+  const { u } = JSON.parse(new TextDecoder().decode(plain));
+  // Only ever a prompt page on this site, whatever the stored data says.
+  if (!/^prompts\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:#[^\s]*)?$/.test(String(u))) throw new Error("Unexpected link target");
+  const url = new URL(u, SITE_ROOT);
+  if (url.origin !== SITE_ROOT.origin) throw new Error("Unexpected link target");
+  return url;
+}
+
+async function openShortLinkFromLocation() {
+  const short = shortLinkParts(new URL(location.href));
+  if (!short || !new URLSearchParams(location.search).has("l")) return;
+  try {
+    const url = await resolveShortLink(short.id, short.key);
+    history.replaceState(null, "", url.href);
+  } catch {
+    history.replaceState(null, "", SITE_ROOT.href);
+    showToast("This share link couldn't be opened. It may be cut off or mistyped.");
+  }
+}
+
+// Last, so every module-level constant above is initialized before it runs.
+init();
