@@ -564,6 +564,7 @@ def _strip_head(template: str) -> str:
     )
     doc = re.sub(r'\s*<link rel="canonical"[^>]*/>', "", doc)
     doc = re.sub(r'\s*<script type="application/ld\+json">[\s\S]*?</script>', "", doc)
+    doc = re.sub(r"\s*<!-- homepage-only:start -->[\s\S]*?<!-- homepage-only:end -->", "", doc)
     return doc
 
 

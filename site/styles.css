@@ -877,6 +877,19 @@ select:focus {
 .footer-links { display: flex; gap: 18px; }
 .footer-links a:hover { color: var(--text); }
 
+.footer-badge {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.footer-badge a {
+  display: inline-block;
+  width: 100%;
+  max-width: 240px;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
