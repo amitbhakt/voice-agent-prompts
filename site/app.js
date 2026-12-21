@@ -121,7 +121,7 @@ const PLATFORMS = [
     actionLabel: "Download agent.py",
     hint: "Add your plugin keys to .env, fill in the tool functions, then run it.",
     label: "LiveKit",
-    filename: "livekit.py",
+    filename: "agent.py",
     badge: "Needs tool code",
     caveat: "Starter script: implement @function_tool bodies (currently NotImplementedError), fill {{placeholders}}, and set plugin API keys in .env.",
     tip: "1) Drop into your LiveKit Agents project. 2) Install deepgram, openai & cartesia plugins, wire tool stubs, and run.",
@@ -434,6 +434,12 @@ async function copyText(text, label = "Copied to clipboard", ms) {
     area.remove();
   }
   showToast(label, ms);
+}
+
+// Scripts save under the name on the button (agent.py, pipecat.py) so they run as-is;
+// JSON keeps the prompt id in front, since people download several of those.
+function downloadName(agentId, plat) {
+  return plat.filename.endsWith(".py") ? plat.filename : `${agentId}-${plat.filename}`;
 }
 
 function downloadFile(filename, content) {
@@ -1493,7 +1499,7 @@ function wireEvents() {
     if (!state.activeAgent) return;
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
-    downloadFile(`${state.activeAgent.id}-${plat.filename}`, code);
+    downloadFile(downloadName(state.activeAgent.id, plat), code);
     recordDownload(state.activeAgent.id, "download", plat.key);
   });
 
@@ -2569,7 +2575,7 @@ async function rebuildQrForCurrentPlatform() {
   const offline = exportText
     ? await buildOfflineQrUrl(SITE_ROOT.href, {
         text: exportText,
-        filename: `${agent.id}-${plat.filename}`,
+        filename: downloadName(agent.id, plat),
         title: agent.title,
       })
     : null;
