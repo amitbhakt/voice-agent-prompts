@@ -3412,7 +3412,7 @@ function updateUseActions(plat, agent) {
   const tipBox = el("import-tip");
   tipBox.classList.toggle("is-dograh", plat.key === "dograh");
   if (dograhKeyed) {
-    tipBox.textContent = "Makes the agent in your Dograh account and opens it. Uses the key you connected.";
+    tipBox.textContent = "Makes the agent in your Dograh account and opens it. Uses the key you connected. To use the bookmark instead, click Forget my key.";
   } else if (plat.key === "dograh") {
     renderDograhTip(tipBox);
   } else {
@@ -3785,8 +3785,8 @@ function renderDograhTip(box) {
   const ready = localStorage.getItem(DOGRAH_BM_KEY) === "1";
   const keys = IS_MAC ? "⌘⇧B" : "Ctrl+Shift+B";
   box.innerHTML = `
-    <p class="dg-line">Opens Dograh. Then click <b>Add to Dograh</b> in your bookmarks bar.
-      ${ready ? '<button type="button" class="dg-link" data-dg="setup">Get the bookmark again</button>' : ""}</p>
+    <p class="dg-line">Opens Dograh. Then click <b>Add to Dograh</b> in your bookmarks bar.</p>
+    ${ready ? '<p class="bm-done"><span>✓ Bookmark set up</span><button type="button" class="dg-link" data-dg="setup">Show the button again</button></p>' : ""}
     <div class="bm-setup${ready ? " hidden" : ""}">
       <p class="bm-step">First time only: add the button to your browser</p>
       <div class="bm-demo" aria-hidden="true">
@@ -3812,11 +3812,17 @@ function renderDograhTip(box) {
     showToast("Drag it up to your bookmarks bar instead of clicking", 3000);
   });
   bm.addEventListener("dragstart", () => box.classList.add("is-dragging"));
-  bm.addEventListener("dragend", () => {
+  bm.addEventListener("dragend", (e) => {
     box.classList.remove("is-dragging");
+    // A drag let go back on the page (or cancelled) didn't add anything.
+    if (e.dataTransfer?.dropEffect === "none") {
+      showToast("Drop it on your bookmarks bar, at the top of the browser", 3500);
+      return;
+    }
     localStorage.setItem(DOGRAH_BM_KEY, "1");
     haptic("success");
     showToast("Added? Now click Send to Dograh.", 3500);
+    renderDograhTip(box);
   });
   box.querySelector('[data-dg="setup"]')?.addEventListener("click", () => {
     localStorage.removeItem(DOGRAH_BM_KEY);

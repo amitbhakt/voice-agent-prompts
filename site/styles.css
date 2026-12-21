@@ -2615,3 +2615,7 @@ mark.pv-var.is-ph { background: transparent; border: 1px dashed rgba(91, 61, 245
   }
 }
 @media (max-width: 640px) { .bm-setup { display: none; } }
+.bm-done { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 0; font-size: 0.8rem; }
+.bm-done span { color: #15803d; font-weight: 600; }
+[data-theme="dark"] .bm-done span { color: #4ade80; }
+@media (max-width: 640px) { .bm-done { display: none; } }
