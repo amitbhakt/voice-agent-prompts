@@ -1431,6 +1431,7 @@ function wireEvents() {
   el("use-primary")?.addEventListener("click", runPrimaryAction);
   el("retell-evals-btn")?.addEventListener("click", downloadRetellEvals);
   el("curl-link-btn")?.addEventListener("click", () => el("copy-curl-btn")?.click());
+  el("dograh-key-btn")?.addEventListener("click", () => openKeySheet("dograh"));
   el("forget-key-btn")?.addEventListener("click", () => {
     forgetApiKey(state.activePlatform);
     updateUseActions(PLATFORMS.find((p) => p.key === state.activePlatform), state.activeAgent);
@@ -3397,18 +3398,22 @@ function friendlyVarLabel(name) {
 
 function updateUseActions(plat, agent) {
   const primary = el("use-primary");
-  primary.textContent = plat.actionLabel;
-  primary.dataset.action = plat.action;
+  const dograhKeyed = plat.key === "dograh" && Boolean(readApiKey("dograh"));
+  primary.textContent = dograhKeyed ? "Create in Dograh" : plat.actionLabel;
+  primary.dataset.action = dograhKeyed ? "create" : plat.action;
   // The main button already copies or downloads; don't repeat it below.
   el("copy-code-btn").classList.toggle("hidden", plat.action === "copy");
   el("download-code-btn").classList.toggle("hidden", plat.action === "download");
   el("retell-evals-btn").classList.toggle("hidden", plat.key !== "retell" || !agent.exports?.retell_evals);
   el("curl-link-btn").classList.toggle("hidden", plat.key !== "vapi");
+  el("dograh-key-btn").classList.toggle("hidden", plat.key !== "dograh" || dograhKeyed);
   const keyed = PLATFORM_APIS[plat.key] && readApiKey(plat.key);
   el("forget-key-btn").classList.toggle("hidden", !keyed);
   const tipBox = el("import-tip");
   tipBox.classList.toggle("is-dograh", plat.key === "dograh");
-  if (plat.key === "dograh") {
+  if (dograhKeyed) {
+    tipBox.textContent = "Makes the agent in your Dograh account and opens it. Uses the key you connected.";
+  } else if (plat.key === "dograh") {
     renderDograhTip(tipBox);
   } else {
     tipBox.textContent = plat.hint;
@@ -3461,6 +3466,12 @@ const PLATFORM_APIS = {
     keyHint: "Retell dashboard → API Keys",
     keysUrl: "https://dashboard.retellai.com/apiKey",
   },
+  dograh: {
+    name: "Dograh",
+    keyHint: "Dograh → API Keys",
+    keysUrl: "https://app.dograh.com/api-keys",
+    viaServer: true,
+  },
 };
 const API_KEY_PREFIX = "vap_key_";
 const API_KEY_RE = /^[A-Za-z0-9_\-.]{16,200}$/;
@@ -3504,6 +3515,9 @@ function openKeySheet(platform) {
   el("key-remember").checked = false;
   el("key-status").textContent = "";
   el("key-go").textContent = `Create in ${api.name}`;
+  el("key-safety-route").textContent = api.viaServer
+    ? `${api.name} blocks direct calls from other websites, so your key passes through our server to ${api.name}. It's used for that one request and never stored or logged.`
+    : "Your key goes straight from this browser to the platform. It never reaches our servers.";
   showDialog(el("key-backdrop"));
   setTimeout(() => el("key-input").focus(), 50);
 }
@@ -3605,7 +3619,27 @@ async function createOnPlatform(platform, key, tab) {
   try {
     if (!agent) throw new Error("Open a prompt first.");
     let openUrl;
-    if (platform === "vapi") {
+    if (platform === "dograh") {
+      const definition = JSON.parse(applyPlatformOverrides(substituteVars(await fetchExport(agent, "dograh")), "dograh"));
+      const res = await fetch(`${STATS_API_URL}/dograh/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, definition }),
+        credentials: "omit",
+      });
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+      if (!res.ok) {
+        lastCreateStatus = res.status;
+        throw new Error(data?.error || `Request failed (${res.status})`);
+      }
+      if (!Number.isInteger(data?.id)) throw new Error("Dograh didn't return an agent id.");
+      openUrl = `https://app.dograh.com/workflow/${data.id}`;
+    } else if (platform === "vapi") {
       const body = JSON.parse(applyPlatformOverrides(substituteVars(await fetchExport(agent, "vapi")), "vapi"));
       if (body.voice?.voiceId === "REPLACE_WITH_VOICE_ID") body.voice = { provider: "vapi", voiceId: "Elliot" };
       const made = await platformPost("https://api.vapi.ai/assistant", key, body);
@@ -3752,18 +3786,38 @@ function renderDograhTip(box) {
   const keys = IS_MAC ? "⌘⇧B" : "Ctrl+Shift+B";
   box.innerHTML = `
     <p class="dg-line">Opens Dograh. Then click <b>Add to Dograh</b> in your bookmarks bar.
-      ${ready ? '<button type="button" class="dg-link" data-dg="setup">Get the bookmark</button>' : ""}</p>
-    <div class="dg-setup${ready ? " hidden" : ""}">
-      <a id="dograh-bookmarklet" class="dg-bm" draggable="true" title="Drag me to your bookmarks bar">＋ Add to Dograh</a>
-      <span class="dg-setup-text"><b>One-time:</b> drag this to your bookmarks bar. <kbd>${keys}</kbd> shows the bar.</span>
+      ${ready ? '<button type="button" class="dg-link" data-dg="setup">Get the bookmark again</button>' : ""}</p>
+    <div class="bm-setup${ready ? " hidden" : ""}">
+      <p class="bm-step">First time only: add the button to your browser</p>
+      <div class="bm-demo" aria-hidden="true">
+        <div class="bm-bar"><i></i><i></i><i></i><span class="bm-slot"></span></div>
+        <div class="bm-ghost"><span class="bm-grip">⠿</span>Add to Dograh</div>
+        <span class="bm-cursor">➚</span>
+      </div>
+      <div class="bm-row">
+        <a id="dograh-bookmarklet" class="bm-chip" draggable="true" title="Drag me up to your bookmarks bar">
+          <span class="bm-grip" aria-hidden="true">⠿</span>Add to Dograh</a>
+        <span class="bm-hint"><b>↑ Drag me</b> up to your bookmarks bar</span>
+      </div>
+      <p class="bm-sub">Don't see the bar? Press <kbd>${keys}</kbd>.</p>
     </div>`;
   const bm = box.querySelector("#dograh-bookmarklet");
   bm.href = DOGRAH_BOOKMARKLET;
   bm.addEventListener("click", (e) => {
     e.preventDefault();
-    showToast("Drag it onto your bookmarks bar instead of clicking");
+    haptic("error");
+    bm.classList.remove("nudge");
+    void bm.offsetWidth;
+    bm.classList.add("nudge");
+    showToast("Drag it up to your bookmarks bar instead of clicking", 3000);
   });
-  bm.addEventListener("dragend", () => localStorage.setItem(DOGRAH_BM_KEY, "1"));
+  bm.addEventListener("dragstart", () => box.classList.add("is-dragging"));
+  bm.addEventListener("dragend", () => {
+    box.classList.remove("is-dragging");
+    localStorage.setItem(DOGRAH_BM_KEY, "1");
+    haptic("success");
+    showToast("Added? Now click Send to Dograh.", 3500);
+  });
   box.querySelector('[data-dg="setup"]')?.addEventListener("click", () => {
     localStorage.removeItem(DOGRAH_BM_KEY);
     renderDograhTip(box);

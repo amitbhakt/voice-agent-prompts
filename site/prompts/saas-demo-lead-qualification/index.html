@@ -41,7 +41,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=93a3fe2462" />
+  <link rel="stylesheet" href="styles.css?v=4140078a90" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -511,6 +511,7 @@ calling_hours = {{calling_hours}}
               <button id="download-code-btn" class="link-btn" type="button">Download</button>
               <button id="retell-evals-btn" class="link-btn hidden" type="button">Test cases for Retell</button>
               <button id="curl-link-btn" class="link-btn hidden" type="button">Copy Terminal command</button>
+              <button id="dograh-key-btn" class="link-btn hidden" type="button">Use an API key instead</button>
               <button id="forget-key-btn" class="link-btn link-btn-quiet hidden" type="button">Forget my key</button>
             </div>
             <button id="copy-curl-btn" class="hidden" type="button" hidden></button>
@@ -897,7 +898,7 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
         <button id="key-go" class="btn btn-primary use-primary" type="submit">Create</button>
         <p id="key-status" class="key-status" role="status"></p>
         <ul class="key-safety">
-          <li>Your key goes straight from this browser to the platform. It never reaches our servers.</li>
+          <li id="key-safety-route">Your key goes straight from this browser to the platform. It never reaches our servers.</li>
           <li>Forgotten when you close the tab, unless you tick Remember.</li>
           <li>Safest: make a separate key you can delete after.</li>
         </ul>
@@ -956,6 +957,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=bf8f51aa94"></script>
+  <script type="module" src="app.js?v=bdf4496b9f"></script>
 </body>
 </html>
