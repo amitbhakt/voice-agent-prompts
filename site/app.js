@@ -939,7 +939,7 @@ function renderTabs() {
       }
       renderTabs();
       renderPlatformConfigCard();
-      renderCode();
+      renderCode({ fade: true });
       if (state.activeAgent) {
         trackEvent("platform_tab", { agentId: state.activeAgent.id, platform: p.key });
       }
@@ -1019,23 +1019,115 @@ function renderPlatformConfigCard() {
   }
 }
 
-async function renderCode() {
+// Values are wrapped in invisible markers so the preview can highlight them;
+// the text people copy or download is exactly what it was before.
+const VAR_OPEN = "\u0001";
+const VAR_MID = "\u0003";
+const VAR_CLOSE = "\u0002";
+const VAR_MARK_RE = /\u0001([^\u0003]*)\u0003([^\u0002]*)\u0002/g;
+let codeRenderToken = 0;
+
+function markVars(text) {
+  if (!state.activeAgent) return text;
+  return text.replace(/\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g, (match, name) => {
+    const val = state.varValues[name];
+    const shown = state.fillVars && val !== undefined && val !== "" ? val : match;
+    return `${VAR_OPEN}${name}${VAR_MID}${shown}${VAR_CLOSE}`;
+  });
+}
+
+function previewLineHtml(line) {
+  let html = "";
+  let last = 0;
+  for (const m of line.matchAll(VAR_MARK_RE)) {
+    html += escapeHtml(line.slice(last, m.index));
+    const isPlaceholder = m[2].startsWith("{{");
+    html += `<mark class="pv-var${isPlaceholder ? " is-ph" : ""}" data-v="${escapeHtml(m[1])}">${escapeHtml(m[2])}</mark>`;
+    last = m.index + m[0].length;
+  }
+  return html + escapeHtml(line.slice(last));
+}
+
+function previewHtml(text, prose) {
+  return text
+    .split("\n")
+    .map((line) => {
+      const inner = previewLineHtml(line);
+      if (!prose) return inner;
+      if (/^#{1,6}\s/.test(line)) return `<span class="pv-h">${inner}</span>`;
+      if (/^>\s?/.test(line) || /^```/.test(line)) return `<span class="pv-dim">${inner}</span>`;
+      return inner;
+    })
+    .join("\n");
+}
+
+function flashVar(codeEl, name) {
+  const marks = codeEl.querySelectorAll(`mark[data-v="${CSS.escape(name)}"]`);
+  if (!marks.length) return;
+  for (const m of marks) {
+    m.classList.remove("pv-flash");
+    void m.offsetWidth;
+    m.classList.add("pv-flash");
+  }
+  // Keep the edited value in view inside the preview, without moving the page.
+  const block = el("code-output");
+  const first = marks[0];
+  const top = first.offsetTop;
+  if (top < block.scrollTop + 24 || top > block.scrollTop + block.clientHeight - 48) {
+    block.scrollTo({ top: Math.max(0, top - 60), behavior: "smooth" });
+  }
+}
+
+async function renderCode(opts = {}) {
   const agent = state.activeAgent;
   if (!agent) return;
   const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
   updateUseActions(plat, agent);
-  el("code-filename").textContent = `${agent.id}/${plat.filename}`;
-  el("code-mode-label").textContent = state.fillVars
-    ? "Previewing with sample values"
-    : "Keeping {{placeholders}} (cache-friendly)";
-  const codeEl = el("code-output").querySelector("code");
-  codeEl.textContent = "Loading…";
+  el("code-filename").textContent = plat.filename;
+  syncFillSegment();
+  const block = el("code-output");
+  const codeEl = block.querySelector("code");
+  block.classList.toggle("is-prose", plat.key === "markdown");
+  const token = ++codeRenderToken;
+  const path = agent.exports?.[plat.key];
+  if (!path || !state.rawCache.has(siteUrl(path))) codeEl.textContent = "Loading…";
   try {
     const raw = await fetchExport(agent, plat.key);
-    codeEl.textContent = applyPlatformOverrides(substituteVars(raw), plat.key);
+    if (token !== codeRenderToken) return;
+    const marked = applyPlatformOverrides(markVars(raw), plat.key);
+    codeEl.innerHTML = previewHtml(marked, plat.key === "markdown");
+    if (opts.fade) {
+      codeEl.classList.remove("vap-swap");
+      void codeEl.offsetWidth;
+      codeEl.classList.add("vap-swap");
+      block.scrollTop = 0;
+    }
+    if (opts.focusVar) flashVar(codeEl, opts.focusVar);
   } catch (err) {
-    codeEl.textContent = `Could not load export file: ${err.message}`;
+    if (token === codeRenderToken) codeEl.textContent = `Could not load export file: ${err.message}`;
   }
+}
+
+function syncFillSegment() {
+  for (const b of document.querySelectorAll("#fill-seg [data-fill]")) {
+    const on = (b.dataset.fill === "1") === state.fillVars;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+
+// Brief "done" state on a button: the clearest feedback is where you clicked.
+function flashButton(btn, text) {
+  if (!btn) return;
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = text;
+  btn.classList.add("is-done");
+  clearTimeout(btn._flashT);
+  btn._flashT = setTimeout(() => {
+    btn.textContent = btn.dataset.label;
+    delete btn.dataset.label;
+    btn.classList.remove("is-done");
+  }, 1600);
 }
 
 function renderSidebar(agent) {
@@ -1054,9 +1146,13 @@ function renderSidebar(agent) {
       input.type = "text";
       input.value = state.varValues[v.name] ?? v.example ?? "";
       input.placeholder = v.example || "";
+      const markCustom = () =>
+        wrap.classList.toggle("is-custom", Boolean(input.value.trim()) && input.value !== (v.example || ""));
+      markCustom();
       input.addEventListener("input", () => {
         state.varValues[v.name] = input.value;
-        renderCode();
+        markCustom();
+        renderCode({ focusVar: v.name });
       });
       wrap.appendChild(input);
       varsBox.appendChild(wrap);
@@ -1311,7 +1407,20 @@ function wireEvents() {
 
   el("fill-vars-toggle")?.addEventListener("change", (e) => {
     state.fillVars = e.target.checked;
-    renderCode();
+    renderCode({ fade: true });
+  });
+  for (const b of document.querySelectorAll("#fill-seg [data-fill]")) {
+    b.addEventListener("click", () => {
+      const toggle = el("fill-vars-toggle");
+      const want = b.dataset.fill === "1";
+      if (toggle.checked === want) return;
+      toggle.checked = want;
+      toggle.dispatchEvent(new Event("change"));
+    });
+  }
+  el("pv-copy")?.addEventListener("click", (e) => {
+    el("copy-code-btn")?.click();
+    flashButton(e.currentTarget, "Copied ✓");
   });
 
   el("send-dograh-btn")?.addEventListener("click", sendToDograh);
@@ -1360,14 +1469,16 @@ function wireEvents() {
     recordDownload(agent.id, "copy", "vapi");
   });
 
-  el("copy-code-btn")?.addEventListener("click", () => {
+  el("copy-code-btn")?.addEventListener("click", (e) => {
+    if (e.isTrusted) flashButton(e.currentTarget, "Copied ✓");
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
     copyText(code, `Copied ${plat.label} (${plat.filename})`);
     if (state.activeAgent) recordDownload(state.activeAgent.id, "copy", plat.key);
   });
 
-  el("download-code-btn")?.addEventListener("click", () => {
+  el("download-code-btn")?.addEventListener("click", (e) => {
+    if (e.isTrusted) flashButton(e.currentTarget, "Downloaded ✓");
     if (!state.activeAgent) return;
     const code = el("code-output").querySelector("code").textContent;
     const plat = PLATFORMS.find((p) => p.key === state.activePlatform);
@@ -3069,19 +3180,6 @@ function wireMotion() {
       { passive: true },
     );
   }
-  // Soft fade when the code changes (platform tab, variables toggle).
-  const code = el("code-output")?.querySelector("code");
-  if (code) {
-    let last = "";
-    new MutationObserver(() => {
-      const head = code.textContent.slice(0, 200);
-      if (head === last) return;
-      last = head;
-      code.classList.remove("vap-swap");
-      void code.offsetWidth;
-      code.classList.add("vap-swap");
-    }).observe(code, { childList: true, characterData: true, subtree: true });
-  }
 }
 
 function wireImport() {
@@ -3279,11 +3377,14 @@ function updateUseActions(plat, agent) {
 }
 
 function runPrimaryAction() {
-  const action = el("use-primary").dataset.action;
+  const btn = el("use-primary");
+  const action = btn.dataset.action;
   if (action === "create") {
     createInPlatform(state.activePlatform);
     return;
   }
+  const done = { copy: "Copied ✓", curl: "Command copied ✓", download: "Downloaded ✓", dograh: "Opening Dograh…" }[action];
+  if (done) flashButton(btn, done);
   const target = { dograh: "send-dograh-btn", curl: "copy-curl-btn", copy: "copy-code-btn", download: "download-code-btn" }[action];
   el(target)?.click();
 }

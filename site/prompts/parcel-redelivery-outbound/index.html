@@ -41,7 +41,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=519a9e3fef" />
+  <link rel="stylesheet" href="styles.css?v=a83899bab0" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -461,12 +461,16 @@ customer_name = {{customer_name}}
         <div class="modal-main">
           <div class="code-card">
             <div class="code-card-meta">
-              <span id="code-filename" class="mono"></span>
-              <span id="code-mode-label" class="muted"></span>
-              <label class="toggle-inline" title="Off keeps {{placeholders}}, which some platforms cache">
-                <input id="fill-vars-toggle" type="checkbox" checked />
-                <span>Fill in my details</span>
-              </label>
+              <div class="pv-title">
+                <strong>Preview</strong>
+                <span id="code-filename" class="pv-file"></span>
+              </div>
+              <div id="fill-seg" class="seg" role="group" aria-label="Show">
+                <button type="button" data-fill="1" class="active" aria-pressed="true">My details</button>
+                <button type="button" data-fill="0" aria-pressed="false" title="Keeps {{placeholders}}, which some platforms cache">Placeholders</button>
+              </div>
+              <button id="pv-copy" class="pv-copy" type="button" aria-label="Copy this file">Copy</button>
+              <input id="fill-vars-toggle" type="checkbox" checked hidden />
             </div>
             <pre id="code-output" class="code-block"><code></code></pre>
           </div>
@@ -892,6 +896,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=4315ffb320"></script>
+  <script type="module" src="app.js?v=95b81408fe"></script>
 </body>
 </html>
