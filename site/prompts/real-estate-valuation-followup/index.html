@@ -45,7 +45,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=ebd8275e5e" />
+  <link rel="stylesheet" href="styles.css?v=1434636253" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -460,25 +460,79 @@ lead_name = {{lead_name}}
           </div>
           <button id="share-welcome-close" class="icon-btn share-welcome-close" type="button" aria-label="Dismiss">✕</button>
         </div>
-        <div class="modal-main">
-          <div class="tabs-bar">
-            <div id="platform-tabs" class="tabs" role="tablist" aria-label="Export platform"></div>
-            <div class="code-actions">
-              <button id="copy-curl-btn" class="btn btn-primary btn-sm hidden" type="button">Copy curl</button>
-              <button id="send-dograh-btn" class="btn btn-primary btn-sm hidden" type="button" title="Opens Dograh with this agent ready to add">Send to Dograh</button>
-              <button id="copy-code-btn" class="btn btn-primary btn-sm" type="button">Copy</button>
-              <button id="download-code-btn" class="btn btn-outline btn-sm" type="button">Download</button>
+        <aside class="use-card" aria-label="Use this agent">
+          <section class="use-step">
+            <h3 class="use-step-title"><span class="step-num">1</span>Make it yours</h3>
+            <div id="vars-container" class="vars-list"></div>
+          </section>
+
+          <section class="use-step">
+            <h3 class="use-step-title"><span class="step-num">2</span>Try it now</h3>
+            <p class="use-step-hint">Chat with it as a caller, with your details filled in.</p>
+            <div class="try-row">
+              <button id="try-chatgpt" class="btn btn-outline btn-sm try-btn" type="button">Try in ChatGPT</button>
+              <button id="try-claude" class="btn btn-outline btn-sm try-btn" type="button">Try in Claude</button>
             </div>
-          </div>
+          </section>
 
-          <div id="import-tip" class="import-tip"></div>
+          <section class="use-step">
+            <h3 class="use-step-title"><span class="step-num">3</span>Put it on your platform</h3>
+            <div id="platform-tabs" class="platform-chips" role="tablist" aria-label="Platform"></div>
+            <button id="use-primary" class="btn btn-primary use-primary" type="button">Copy prompt</button>
+            <div id="import-tip" class="import-tip"></div>
+            <details id="platform-config-card" class="platform-config hidden">
+              <summary id="platform-config-title">Settings</summary>
+              <div id="platform-config-fields" class="vars-list"></div>
+            </details>
+            <div class="use-secondary">
+              <button id="copy-code-btn" class="link-btn" type="button">Copy</button>
+              <button id="download-code-btn" class="link-btn" type="button">Download</button>
+              <button id="retell-evals-btn" class="link-btn hidden" type="button">Test cases for Retell</button>
+            </div>
+            <button id="copy-curl-btn" class="hidden" type="button" hidden></button>
+            <button id="send-dograh-btn" class="hidden" type="button" hidden></button>
+          </section>
+        </aside>
 
+        <div class="modal-main">
           <div class="code-card">
             <div class="code-card-meta">
               <span id="code-filename" class="mono"></span>
               <span id="code-mode-label" class="muted"></span>
+              <label class="toggle-inline" title="Off keeps {{placeholders}}, which some platforms cache">
+                <input id="fill-vars-toggle" type="checkbox" checked />
+                <span>Fill in my details</span>
+              </label>
             </div>
             <pre id="code-output" class="code-block"><code></code></pre>
+          </div>
+
+          <div class="info-grid">
+            <div id="tools-card" class="side-card hidden">
+              <h3>Tools it needs</h3>
+              <ul id="tools-list" class="clean-list"></ul>
+            </div>
+
+            <div id="evals-card" class="side-card hidden">
+              <h3>Test calls</h3>
+              <div id="evals-list" class="evals-list"></div>
+            </div>
+
+            <div id="cache-card" class="side-card hidden">
+              <div class="side-card-head">
+                <h3>Prompt caching</h3>
+                <span id="cache-pct-badge" class="chip chip-accent"></span>
+              </div>
+              <div class="cache-bar-track" aria-hidden="true">
+                <div id="cache-bar-fill" class="cache-bar-fill"></div>
+              </div>
+              <div id="cache-stats-meta" class="cache-stats-meta"></div>
+            </div>
+          </div>
+
+          <div class="side-meta">
+            <div id="modal-author"></div>
+            <a id="modal-source-link" target="_blank" rel="noreferrer">View source YAML →</a>
           </div>
 
           <section class="comments-section" aria-label="Comments">
@@ -489,54 +543,6 @@ lead_name = {{lead_name}}
             <div id="comments-host" class="comments-host"></div>
           </section>
         </div>
-
-        <aside class="modal-side">
-          <div id="platform-config-card" class="side-card hidden">
-            <h3 id="platform-config-title">Platform Settings</h3>
-            <p class="side-hint">Fill these once — Copy &amp; Download will include them automatically.</p>
-            <div id="platform-config-fields" class="vars-list"></div>
-          </div>
-
-          <div class="side-card">
-            <div class="side-card-head">
-              <h3>Variable Preview</h3>
-              <label class="toggle-inline">
-                <input id="fill-vars-toggle" type="checkbox" checked />
-                <span>Fill values</span>
-              </label>
-            </div>
-            <p class="side-hint">
-              Toggle off to keep <code>{{placeholders}}</code> for prompt caching.
-            </p>
-            <div id="vars-container" class="vars-list"></div>
-          </div>
-
-          <div id="cache-card" class="side-card hidden">
-            <div class="side-card-head">
-              <h3>Prompt Caching</h3>
-              <span id="cache-pct-badge" class="chip chip-accent"></span>
-            </div>
-            <div class="cache-bar-track" aria-hidden="true">
-              <div id="cache-bar-fill" class="cache-bar-fill"></div>
-            </div>
-            <div id="cache-stats-meta" class="cache-stats-meta"></div>
-          </div>
-
-          <div id="tools-card" class="side-card hidden">
-            <h3>Tools Needed</h3>
-            <ul id="tools-list" class="clean-list"></ul>
-          </div>
-
-          <div id="evals-card" class="side-card hidden">
-            <h3>Test Scenarios</h3>
-            <div id="evals-list" class="evals-list"></div>
-          </div>
-
-          <div class="side-card side-meta">
-            <div id="modal-author"></div>
-            <a id="modal-source-link" target="_blank" rel="noreferrer">View source YAML →</a>
-          </div>
-        </aside>
       </div>
     </div>
   </div>
@@ -897,6 +903,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5549b51ab3"></script>
+  <script type="module" src="app.js?v=64fc9ab574"></script>
 </body>
 </html>
