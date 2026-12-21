@@ -106,10 +106,16 @@ export async function inflateRawBytes(inputBytes, maxBytes = MAX_OFFLINE_DECOMPR
 
 export function buildSmartQrUrl(
   promptUrl,
-  { platform = "markdown", platformLabel = "Plain Prompt", fillVars = true, varValues = {}, defaultVarValues = {}, platformValues = {} } = {},
+  { platform = "markdown", platformLabel = "Plain Prompt", fillVars = true, varValues = {}, defaultVarValues = {}, platformValues = {}, shared = false, sharedBy = "" } = {},
 ) {
   const params = new URLSearchParams();
   const summaryParts = [];
+
+  // s=1 marks a link sent through Share, so the receiver gets the welcome
+  // banner; b= carries the sharer's optional first name.
+  if (shared) params.set("s", "1");
+  const by = String(sharedBy || "").trim().slice(0, 40);
+  if (shared && by) params.set("b", by);
 
   if (platform && platform !== "markdown") {
     params.set("p", platform);
@@ -231,12 +237,14 @@ export function parseShareFragment(hash) {
     };
   }
 
-  if (!params.has("p") && !params.has("f") && !params.has("v") && !params.has("c")) {
+  if (!["p", "f", "v", "c", "s", "b"].some((k) => params.has(k))) {
     return null;
   }
 
   const result = {
     kind: "state",
+    shared: params.get("s") === "1",
+    sharedBy: (params.get("b") || "").trim().slice(0, 40),
     platform: params.get("p") || null,
     fillVars: params.has("f") ? params.get("f") !== "0" : null,
     vars: null,
@@ -415,4 +423,194 @@ export async function downloadQrPng(text, { filename = "voice-prompt-qr.png", ti
 export function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+// --- Share card ---------------------------------------------------------------
+
+// Variables that hold a person rather than the business the agent works for.
+const PERSON_NAME_VARS = /^(agent|customer|lead|caller|owner|referee|respondent|supporter|applicant|contact|patient|student|user|employee|candidate|guest|member|driver|rep|tenant|parent|donor|buyer|seller|host)_name$/;
+
+// The variable holding the business name, e.g. clinic_name or company_name.
+export function businessNameVar(variables = []) {
+  const names = variables.map((v) => v.name);
+  return (
+    names.find((n) => /^(company|business|brand|organization|org)_name$/.test(n)) ||
+    names.find((n) => n.endsWith("_name") && !PERSON_NAME_VARS.test(n)) ||
+    null
+  );
+}
+
+// Past this size the QR gets too dense to scan from a phone photo of a screen,
+// so the card falls back to the plain prompt link.
+export const CARD_QR_MAX_BYTES = 900;
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width <= maxWidth || !line) {
+      line = next;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    const kept = lines.slice(0, maxLines);
+    let last = kept[maxLines - 1];
+    while (last && ctx.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
+    kept[maxLines - 1] = `${last.trimEnd()}…`;
+    return kept;
+  }
+  return lines;
+}
+
+const CARD_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+/**
+ * A 1080x1350 picture card for chats and feeds: who it's for, what it is,
+ * which platform, and a QR that opens the prompt with the sharer's details.
+ */
+export async function renderShareCardBlob(
+  qrText,
+  { title = "", business = "", platformLine = "", sharedBy = "", badge = null, siteLabel = "voiceaiprompts.pages.dev" } = {},
+) {
+  const W = 1080;
+  const H = 1350;
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const ctx = out.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#0b0d14");
+  bg.addColorStop(1, "#24195a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W * 0.85, 120, 0, W * 0.85, 120, 520);
+  glow.addColorStop(0, "rgba(124, 92, 255, 0.45)");
+  glow.addColorStop(1, "rgba(124, 92, 255, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  const left = 84;
+  const maxW = W - left * 2;
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+
+  // Brand row
+  ctx.fillStyle = "#7c5cff";
+  drawRoundedRect(ctx, left, 78, 44, 44, 12);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 26px ${CARD_FONT}`;
+  ctx.textAlign = "center";
+  ctx.fillText("V", left + 22, 110);
+  ctx.textAlign = "left";
+  ctx.font = `700 30px ${CARD_FONT}`;
+  ctx.fillText("Voice AI Prompts", left + 62, 110);
+  ctx.fillStyle = "#b9a8ff";
+  ctx.font = `700 24px ${CARD_FONT}`;
+  ctx.textAlign = "right";
+  ctx.fillText("FREE · OPEN SOURCE", W - left, 108);
+  ctx.textAlign = "left";
+
+  // Headline
+  let y = 214;
+  ctx.fillStyle = "#b9a8ff";
+  ctx.font = `700 28px ${CARD_FONT}`;
+  ctx.fillText(business ? "AI PHONE AGENT FOR" : "AI PHONE AGENT PROMPT", left, y);
+  y += 22;
+  ctx.fillStyle = "#ffffff";
+  const headline = business || title;
+  ctx.font = `800 72px ${CARD_FONT}`;
+  for (const line of wrapLines(ctx, headline, maxW, 2)) {
+    y += 82;
+    ctx.fillText(line, left, y);
+  }
+  if (business && title) {
+    ctx.fillStyle = "#c7cede";
+    ctx.font = `500 36px ${CARD_FONT}`;
+    for (const line of wrapLines(ctx, title, maxW, 2)) {
+      y += 50;
+      ctx.fillText(line, left, y);
+    }
+  }
+
+  // Platform chip
+  if (platformLine) {
+    y += 40;
+    ctx.font = `600 28px ${CARD_FONT}`;
+    const chipW = Math.min(maxW, ctx.measureText(platformLine).width + 44 + (badge ? 46 : 0));
+    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    drawRoundedRect(ctx, left, y, chipW, 56, 28);
+    ctx.fill();
+    let tx = left + 22;
+    if (badge) {
+      ctx.fillStyle = badge.color;
+      drawRoundedRect(ctx, left + 12, y + 10, 36, 36, 10);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 22px ${CARD_FONT}`;
+      ctx.textAlign = "center";
+      ctx.fillText(badge.code, left + 30, y + 36);
+      ctx.textAlign = "left";
+      tx = left + 60;
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `600 28px ${CARD_FONT}`;
+    ctx.fillText(platformLine, tx, y + 38);
+  }
+
+  // QR on a white tile, anchored to the bottom so long titles never overlap it.
+  const tile = 520;
+  const tileX = (W - tile) / 2;
+  const tileY = H - 150 - tile - 70;
+  ctx.fillStyle = "#ffffff";
+  drawRoundedRect(ctx, tileX, tileY, tile, tile, 36);
+  ctx.fill();
+  const qrSize = tile - 56;
+  const qrCanvas = document.createElement("canvas");
+  const canShowBadge = Boolean(badge && utf8ByteLength(qrText) <= EC_H_THRESHOLD_BYTES);
+  await QRCode.toCanvas(qrCanvas, qrText, {
+    width: qrSize,
+    margin: 1,
+    errorCorrectionLevel: pickErrorCorrectionLevel(qrText, canShowBadge),
+    color: { dark: "#0b0d14", light: "#ffffff" },
+  });
+  ctx.drawImage(qrCanvas, tileX + 28, tileY + 28, qrSize, qrSize);
+  if (canShowBadge) {
+    const box = Math.round(qrSize * 0.19);
+    const cx = W / 2;
+    const cy = tileY + tile / 2;
+    ctx.fillStyle = "#ffffff";
+    drawRoundedRect(ctx, cx - box / 2 - 12, cy - box / 2 - 12, box + 24, box + 24, box * 0.3);
+    ctx.fill();
+    ctx.fillStyle = badge.color;
+    drawRoundedRect(ctx, cx - box / 2, cy - box / 2, box, box, box * 0.22);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round(box * 0.6)}px ${CARD_FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badge.code, cx, cy + 2);
+    ctx.textBaseline = "alphabetic";
+  }
+
+  // Footer
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `700 36px ${CARD_FONT}`;
+  ctx.fillText("Scan to open it and make your own", W / 2, H - 140);
+  ctx.fillStyle = "#98a2b3";
+  ctx.font = `500 28px ${CARD_FONT}`;
+  const by = String(sharedBy || "").trim();
+  ctx.fillText(by ? `Shared by ${by.slice(0, 40)} · ${siteLabel}` : siteLabel, W / 2, H - 88);
+
+  const blob = await new Promise((resolve) => out.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("Failed to generate share card");
+  return blob;
 }

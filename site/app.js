@@ -1,4 +1,8 @@
 import {
+  CARD_QR_MAX_BYTES,
+  PLATFORM_QR_META,
+  businessNameVar,
+  renderShareCardBlob,
   buildOfflineQrUrl,
   buildSmartQrUrl,
   decodeOfflinePayload,
@@ -1141,9 +1145,16 @@ async function openAgentModal(agent, restoredState = null) {
   renderModalStats(agent.id);
   renderCode();
   renderComments(agent.id);
-  trackEvent("agent_view", { agentId: agent.id, platform: state.activePlatform });
-  if (restoredState?.applied) {
-    showToast("Loaded shared prompt settings from QR link");
+  trackEvent("agent_view", {
+    agentId: agent.id,
+    platform: state.activePlatform,
+    meta: restoredState?.shared ? { via: "share" } : null,
+  });
+  if (restoredState?.shared) {
+    showShareWelcome(agent, restoredState);
+  } else {
+    hideShareWelcome();
+    if (restoredState?.applied) showToast("Loaded shared prompt settings from QR link");
   }
 }
 
@@ -1270,13 +1281,6 @@ function wireEvents() {
     recordDownload(state.activeAgent.id, "download", plat.key);
   });
 
-  el("copy-share-link")?.addEventListener("click", () => {
-    const shareUrl = state.activeAgent
-      ? promptUrl(state.activeAgent.id)
-      : location.href;
-    copyText(shareUrl, "Share link copied");
-    if (state.activeAgent) trackEvent("share_click", { agentId: state.activeAgent.id });
-  });
 
   el("open-qr-btn")?.addEventListener("click", () => {
     openQrModal();
@@ -1285,6 +1289,31 @@ function wireEvents() {
   el("qr-modal-backdrop")?.addEventListener("click", (e) => {
     if (e.target === el("qr-modal-backdrop")) closeQrModal();
   });
+  el("share-native")?.addEventListener("click", shareNative);
+  el("share-download")?.addEventListener("click", downloadShareCard);
+  el("share-copy")?.addEventListener("click", () => {
+    if (!shareState.url) return;
+    copyText(`${shareState.text} ${shareState.url}`, "Link copied");
+    trackShare("copy_link");
+  });
+  for (const [id, method] of [["share-whatsapp", "whatsapp"], ["share-x", "x"], ["share-linkedin", "linkedin"], ["share-email", "email"]]) {
+    el(id)?.addEventListener("click", () => trackShare(method));
+  }
+  let byTimer = 0;
+  el("share-by-input")?.addEventListener("input", (e) => {
+    saveSharedByName(e.target.value.trim());
+    clearTimeout(byTimer);
+    byTimer = setTimeout(refreshSharePanel, 250);
+  });
+  el("qr-advanced")?.addEventListener("toggle", (e) => {
+    if (e.target.open && !qrState.advancedBuilt) {
+      qrState.advancedBuilt = true;
+      rebuildQrForCurrentPlatform();
+    }
+  });
+  el("share-welcome-try")?.addEventListener("click", talkInChatGpt);
+  el("share-welcome-make")?.addEventListener("click", makeOwnCopy);
+  el("share-welcome-close")?.addEventListener("click", hideShareWelcome);
   el("qr-mode-smart")?.addEventListener("click", () => setQrMode("smart"));
   el("qr-mode-offline")?.addEventListener("click", () => setQrMode("offline"));
   el("qr-copy-url")?.addEventListener("click", () => {
@@ -2190,6 +2219,7 @@ function renderQrPlatformRow() {
   if (!row) return;
   row.innerHTML = "";
   for (const p of PLATFORMS) {
+    if (!PLATFORM_QR_META[p.key]) continue;
     const meta = getPlatformQrMeta(p.key);
     const btn = document.createElement("button");
     btn.type = "button";
@@ -2207,6 +2237,7 @@ function renderQrPlatformRow() {
       renderPlatformConfigCard();
       renderCode();
       rebuildQrForCurrentPlatform();
+      refreshSharePanel();
     });
     row.appendChild(btn);
   }
@@ -2356,15 +2387,251 @@ async function openQrModal() {
   const backdrop = el("qr-modal-backdrop");
   if (!backdrop) return;
 
-  qrState.platform = state.activePlatform;
+  qrState.platform = qrPlatformFor(state.activePlatform);
   qrState.mode = "smart";
+  qrState.advancedBuilt = false;
+  const advanced = el("qr-advanced");
+  if (advanced) advanced.open = false;
   backdrop.classList.remove("hidden");
-  await rebuildQrForCurrentPlatform();
+  const byInput = el("share-by-input");
+  if (byInput) byInput.value = readSharedByName();
+  await refreshSharePanel();
   trackEvent("share_click", {
     agentId: agent.id,
-    platform: qrState.platform,
-    meta: { method: "qr_open", offline_fits: Boolean(qrState.offline?.fits) },
+    platform: state.activePlatform,
+    meta: { method: "share_open" },
   });
+}
+
+function qrPlatformFor(platformKey) {
+  if (PLATFORM_QR_META[platformKey]) return platformKey;
+  return platformKey === "retell_evals" ? "retell" : "markdown";
+}
+
+// --- Share panel: picture card, one-tap targets, receiver welcome ------------
+
+const shareState = {
+  url: "",
+  text: "",
+  file: null,
+  cardUrl: "",
+  token: 0,
+};
+
+const SHARED_BY_KEY = "vap_share_by";
+
+function readSharedByName() {
+  try {
+    return localStorage.getItem(SHARED_BY_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function saveSharedByName(name) {
+  try {
+    if (name) localStorage.setItem(SHARED_BY_KEY, name);
+    else localStorage.removeItem(SHARED_BY_KEY);
+  } catch {
+    /* private mode: the name just isn't remembered */
+  }
+}
+
+function defaultVarValuesFor(agent) {
+  return Object.fromEntries((agent.variables || []).map((v) => [v.name, v.example || ""]));
+}
+
+// The business the sharer filled in (e.g. clinic_name), or "" when it's still the example.
+function customBusinessName(agent, varValues = state.varValues) {
+  const key = businessNameVar(agent.variables || []);
+  if (!key) return "";
+  const value = String(varValues[key] ?? "").trim();
+  const example = String(defaultVarValuesFor(agent)[key] ?? "").trim();
+  return value && value !== example ? value : "";
+}
+
+function shareSiteLabel() {
+  return SITE_ROOT.host + SITE_ROOT.pathname.replace(/\/$/, "");
+}
+
+function buildShareLink(agent, sharedBy) {
+  const plat = PLATFORMS.find((p) => p.key === state.activePlatform) || PLATFORMS[0];
+  return buildSmartQrUrl(promptUrl(agent.id), {
+    platform: plat.key,
+    platformLabel: plat.label,
+    fillVars: state.fillVars,
+    varValues: state.varValues,
+    defaultVarValues: defaultVarValuesFor(agent),
+    platformValues: state.platformValues,
+    shared: true,
+    sharedBy,
+  });
+}
+
+async function refreshSharePanel() {
+  const agent = state.activeAgent;
+  if (!agent) return;
+  const myToken = ++shareState.token;
+  const sharedBy = (el("share-by-input")?.value || "").trim();
+  const business = customBusinessName(agent);
+  const plat = PLATFORMS.find((p) => p.key === state.activePlatform) || PLATFORMS[0];
+  const badgeKey = qrPlatformFor(plat.key);
+  const badge = badgeKey === "markdown" ? null : getPlatformQrMeta(badgeKey);
+
+  const link = buildShareLink(agent, sharedBy);
+  shareState.url = link.url;
+  // Long custom details make a QR too dense to scan off a photo: the card then
+  // opens the template, while the link itself still carries everything.
+  const cardQrUrl = link.byteLength <= CARD_QR_MAX_BYTES
+    ? link.url
+    : buildSmartQrUrl(promptUrl(agent.id), { shared: true, sharedBy }).url;
+  const cardCarriesDetails = cardQrUrl === link.url;
+
+  shareState.text = business
+    ? `I set up an AI phone agent for ${business} with this free prompt (${agent.title}). Open it and make your own:`
+    : `Free AI phone agent prompt: ${agent.title}. Ready for Vapi, Retell AI, Dograh, LiveKit and Pipecat. Open it and make it yours:`;
+
+  el("share-modal-subtitle").textContent = business ? `${business} · ${agent.title}` : agent.title;
+  const enc = encodeURIComponent;
+  const full = `${shareState.text} ${shareState.url}`;
+  el("share-whatsapp").href = `https://wa.me/?text=${enc(full)}`;
+  el("share-x").href = `https://x.com/intent/post?text=${enc(shareState.text)}&url=${enc(shareState.url)}`;
+  el("share-linkedin").href = `https://www.linkedin.com/sharing/share-offsite/?url=${enc(shareState.url)}`;
+  el("share-email").href = `mailto:?subject=${enc(business ? `${business}'s AI phone agent` : agent.title)}&body=${enc(`${shareState.text}\n\n${shareState.url}`)}`;
+
+  const note = el("share-card-note");
+  if (note) {
+    note.textContent = cardCarriesDetails
+      ? business || link.hasCustomizations
+        ? "Scanning the card opens this prompt with your details filled in."
+        : "Tip: fill in your business details first and they travel with the card."
+      : "Your details are too long for the card's QR, so it opens the template. The link you share still carries them.";
+  }
+
+  shareState.file = null;
+  el("share-native")?.classList.toggle("hidden", typeof navigator.share !== "function");
+  try {
+    const blob = await renderShareCardBlob(cardQrUrl, {
+      title: agent.title,
+      business,
+      sharedBy,
+      badge,
+      platformLine: badge ? `Ready for ${plat.label}` : "Works with Vapi · Retell · Dograh · LiveKit · Pipecat",
+      siteLabel: shareSiteLabel(),
+    });
+    if (shareState.token !== myToken) return;
+    // Made ahead of the tap: Safari only opens the share sheet straight from a click.
+    shareState.file = new File([blob], `${agent.id}-share-card.png`, { type: "image/png" });
+    if (shareState.cardUrl) URL.revokeObjectURL(shareState.cardUrl);
+    shareState.cardUrl = URL.createObjectURL(blob);
+    el("share-card-img").src = shareState.cardUrl;
+  } catch {
+    if (shareState.token === myToken) showToast("Could not draw the share card");
+  }
+}
+
+function trackShare(method) {
+  if (!state.activeAgent) return;
+  trackEvent("share_click", {
+    agentId: state.activeAgent.id,
+    platform: state.activePlatform,
+    meta: { method, business: Boolean(customBusinessName(state.activeAgent)) },
+  });
+}
+
+async function shareNative() {
+  if (!shareState.url || typeof navigator.share !== "function") return;
+  const agent = state.activeAgent;
+  const message = `${shareState.text}\n${shareState.url}`;
+  try {
+    if (shareState.file && navigator.canShare?.({ files: [shareState.file] })) {
+      // Many apps drop `url` when a file comes along, so the link rides in the text.
+      await navigator.share({ files: [shareState.file], title: agent?.title || "Voice AI prompt", text: message });
+    } else {
+      await navigator.share({ title: agent?.title || "Voice AI prompt", text: shareState.text, url: shareState.url });
+    }
+    trackShare("native");
+  } catch (err) {
+    if (err?.name !== "AbortError") showToast("Could not open the share sheet");
+  }
+}
+
+function downloadShareCard() {
+  if (!shareState.cardUrl || !state.activeAgent) return;
+  const a = document.createElement("a");
+  a.href = shareState.cardUrl;
+  a.download = `${state.activeAgent.id}-share-card.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast("Card saved");
+  trackShare("save_card");
+}
+
+// What the receiver sees when they open a shared link.
+const welcomeState = { prompt: "" };
+
+function showShareWelcome(agent, restoredState) {
+  const box = el("share-welcome");
+  if (!box) return;
+  const business = customBusinessName(agent);
+  const by = restoredState.sharedBy;
+  el("share-welcome-eyebrow").textContent = by ? `${by} shared this with you` : "Shared with you";
+  el("share-welcome-title").textContent = business ? `${business}'s AI phone agent · ${agent.title}` : agent.title;
+  box.classList.remove("hidden");
+  welcomeState.prompt = "";
+  // Fetched now so the button can copy and open ChatGPT inside the click itself.
+  fetchExport(agent, "markdown")
+    .then((raw) => {
+      if (state.activeAgent === agent) welcomeState.prompt = substituteVars(raw);
+    })
+    .catch(() => {});
+}
+
+function hideShareWelcome() {
+  el("share-welcome")?.classList.add("hidden");
+}
+
+// ChatGPT sends ?q= straight away; ~25,000 encoded characters were tested whole
+// (Dec 2026). Longer prompts fall back to copy and paste.
+const CHATGPT_Q_MAX = 24000;
+
+function talkInChatGpt() {
+  const agent = state.activeAgent;
+  if (!agent) return;
+  if (!welcomeState.prompt) {
+    showToast("Still loading the prompt, try again in a second");
+    return;
+  }
+  const brief =
+    "Role-play test. You are the voice AI phone agent described by the system prompt below. " +
+    "Stay in character and keep replies short, like a phone call. I am the caller. " +
+    "Start with your opening line, then wait for me.\n\n---\n\n" +
+    welcomeState.prompt;
+  const q = encodeURIComponent(brief);
+  copyText(brief, "Prompt copied");
+  const fits = q.length <= CHATGPT_Q_MAX;
+  window.open(fits ? `https://chatgpt.com/?q=${q}` : "https://chatgpt.com/", "_blank", "noopener");
+  showToast(fits ? "Opening ChatGPT. Reply as the caller, or switch to voice mode to talk." : "Prompt copied. Paste it into ChatGPT and press send.");
+  trackShare("receiver_try");
+}
+
+function makeOwnCopy() {
+  const agent = state.activeAgent;
+  if (!agent) return;
+  state.varValues = defaultVarValuesFor(agent);
+  renderSidebar(agent);
+  renderCode();
+  hideShareWelcome();
+  const key = businessNameVar(agent.variables || []) || agent.variables?.[0]?.name;
+  const input = key ? el(`var-${key}`) : null;
+  if (input) {
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+  showToast("Add your business details, then tap Share");
+  trackShare("receiver_make_own");
 }
 
 function closeQrModal() {
@@ -2462,7 +2729,12 @@ async function init() {
         if (startFragment.vars && Object.keys(startFragment.vars).length > 0) {
           applied = true;
         }
-        restoredState = { vars: startFragment.vars, applied };
+        restoredState = {
+          vars: startFragment.vars,
+          applied,
+          shared: startFragment.shared,
+          sharedBy: startFragment.sharedBy,
+        };
       }
       openAgentModal(match, restoredState);
     }

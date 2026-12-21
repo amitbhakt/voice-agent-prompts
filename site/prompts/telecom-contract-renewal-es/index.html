@@ -47,7 +47,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="fetch" href="dist/catalog-index.json" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=ed2a4caba4" />
+  <link rel="stylesheet" href="styles.css?v=275eecf18f" />
   <script src="clarity.js" async></script>
 </head>
 <body>
@@ -465,13 +465,24 @@ customer_name = {{customer_name}}
         </div>
         <div class="modal-header-actions">
           <div id="modal-stats" class="vote-bar" aria-label="Blueprint popularity"></div>
-          <button id="copy-share-link" class="btn btn-outline btn-sm" type="button">Share Link</button>
-          <button id="open-qr-btn" class="btn btn-outline btn-sm" type="button" aria-label="Share as QR code">Share QR</button>
+          <button id="open-qr-btn" class="btn btn-primary btn-sm" type="button" aria-label="Share this prompt">Share</button>
           <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </div>
       </div>
 
       <div class="modal-body">
+        <div id="share-welcome" class="share-welcome hidden" role="status">
+          <div class="share-welcome-text">
+            <p id="share-welcome-eyebrow" class="share-welcome-eyebrow"></p>
+            <p id="share-welcome-title" class="share-welcome-title"></p>
+            <p class="share-welcome-sub muted">Hear how it sounds, or make a copy for your own business in under a minute.</p>
+          </div>
+          <div class="share-welcome-actions">
+            <button id="share-welcome-try" class="btn btn-primary btn-sm" type="button">Talk to it in ChatGPT</button>
+            <button id="share-welcome-make" class="btn btn-outline btn-sm" type="button">Make one for my business</button>
+          </div>
+          <button id="share-welcome-close" class="icon-btn share-welcome-close" type="button" aria-label="Dismiss">✕</button>
+        </div>
         <div class="modal-main">
           <div class="tabs-bar">
             <div id="platform-tabs" class="tabs" role="tablist" aria-label="Export platform"></div>
@@ -801,33 +812,56 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
     </aside>
   </div>
 
-  <!-- Share as QR Code Modal -->
+  <!-- Share Modal: picture card + share targets; per-platform/offline QR under Advanced -->
   <div id="qr-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
     <div class="qr-panel">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 id="qr-modal-title">Share as QR Code</h2>
-          <p id="qr-modal-subtitle" class="muted"></p>
+          <h2 id="qr-modal-title">Share this prompt</h2>
+          <p id="share-modal-subtitle" class="muted"></p>
         </div>
-        <button id="qr-modal-close" class="icon-btn" type="button" aria-label="Close QR modal">✕</button>
+        <button id="qr-modal-close" class="icon-btn" type="button" aria-label="Close share dialog">✕</button>
       </div>
       <div class="qr-body">
-        <div id="qr-platform-row" class="qr-platform-row" role="tablist" aria-label="Target platform"></div>
-        <div class="qr-mode-toggle" role="tablist" aria-label="QR encoding mode">
-          <button id="qr-mode-smart" class="pill active" type="button" role="tab" aria-selected="true">Smart Link</button>
-          <button id="qr-mode-offline" class="pill" type="button" role="tab" aria-selected="false">Full Offline</button>
+        <div class="share-card-frame">
+          <img id="share-card-img" class="share-card-img" alt="Share card with a QR code for this prompt" />
         </div>
-        <div id="qr-code-wrap" class="qr-code-wrap">
-          <div id="qr-code-host" class="qr-code-host" aria-label="QR code"></div>
+        <p id="share-card-note" class="qr-hint muted"></p>
+        <label class="share-by-field" for="share-by-input">
+          <span>Your name <span class="muted">(optional, shown on the card)</span></span>
+          <input id="share-by-input" type="text" maxlength="40" placeholder="e.g. Priya" autocomplete="given-name" />
+        </label>
+        <button id="share-native" class="btn btn-primary share-native-btn hidden" type="button">Share…</button>
+        <div class="share-targets" role="group" aria-label="Share to">
+          <a id="share-whatsapp" class="share-target" target="_blank" rel="noopener"><span class="share-ico" style="--ico:#25d366">W</span>WhatsApp</a>
+          <a id="share-x" class="share-target" target="_blank" rel="noopener"><span class="share-ico" style="--ico:#111827">X</span>X</a>
+          <a id="share-linkedin" class="share-target" target="_blank" rel="noopener"><span class="share-ico" style="--ico:#0a66c2">in</span>LinkedIn</a>
+          <a id="share-email" class="share-target"><span class="share-ico" style="--ico:#64748b">@</span>Email</a>
+          <button id="share-copy" class="share-target" type="button"><span class="share-ico" style="--ico:#7c5cff">⧉</span>Copy link</button>
+          <button id="share-download" class="share-target" type="button"><span class="share-ico" style="--ico:#0d9488">↓</span>Save card</button>
         </div>
-        <p id="qr-meta" class="qr-meta"></p>
-        <input id="qr-url-preview" class="qr-url-input mono" type="text" readonly aria-label="QR link URL" />
-        <div class="qr-actions">
-          <button id="qr-copy-url" class="btn btn-primary btn-sm" type="button">Copy Link</button>
-          <button id="qr-native-share" class="btn btn-outline btn-sm hidden" type="button">Share…</button>
-          <button id="qr-download-png" class="btn btn-outline btn-sm" type="button">Download PNG</button>
-        </div>
-        <p id="qr-hint" class="qr-hint muted">Scan with any phone camera. Custom variables stay in the URL <code>#fragment</code> and are never sent to a server.</p>
+        <details id="qr-advanced" class="qr-advanced">
+          <summary>Advanced: QR per platform, offline QR</summary>
+          <div class="qr-advanced-body">
+            <p id="qr-modal-subtitle" class="muted qr-advanced-sub"></p>
+            <div id="qr-platform-row" class="qr-platform-row" role="tablist" aria-label="Target platform"></div>
+            <div class="qr-mode-toggle" role="tablist" aria-label="QR encoding mode">
+              <button id="qr-mode-smart" class="pill active" type="button" role="tab" aria-selected="true">Smart Link</button>
+              <button id="qr-mode-offline" class="pill" type="button" role="tab" aria-selected="false">Full Offline</button>
+            </div>
+            <div id="qr-code-wrap" class="qr-code-wrap">
+              <div id="qr-code-host" class="qr-code-host" aria-label="QR code"></div>
+            </div>
+            <p id="qr-meta" class="qr-meta"></p>
+            <input id="qr-url-preview" class="qr-url-input mono" type="text" readonly aria-label="QR link URL" />
+            <div class="qr-actions">
+              <button id="qr-copy-url" class="btn btn-outline btn-sm" type="button">Copy Link</button>
+              <button id="qr-native-share" class="btn btn-outline btn-sm hidden" type="button">Share…</button>
+              <button id="qr-download-png" class="btn btn-outline btn-sm" type="button">Download PNG</button>
+            </div>
+            <p id="qr-hint" class="qr-hint muted">Scan with any phone camera. Custom variables stay in the URL <code>#fragment</code> and are never sent to a server.</p>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -857,6 +891,6 @@ Agent: "Sure, I have two o'clock or four thirty tomorrow. Which one works better
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=372041b2d4"></script>
+  <script type="module" src="app.js?v=6a34bc5444"></script>
 </body>
 </html>
