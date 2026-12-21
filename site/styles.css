@@ -877,17 +877,53 @@ select:focus {
 .footer-links { display: flex; gap: 18px; }
 .footer-links a:hover { color: var(--text); }
 
-.footer-badge {
+.footer-badges {
   flex-basis: 100%;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.footer-badges-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.footer-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  padding-top: 12px;
+  gap: 16px;
 }
 
 .footer-badge a {
-  display: inline-block;
-  width: 100%;
-  max-width: 240px;
+  display: block;
+  border-radius: 10px;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.footer-badge a:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.footer-badge--aiunicorn a {
+  width: 168px;
+}
+
+.footer-badge--theaitoolsdir img {
+  display: block;
+  height: 44px;
+  width: auto;
 }
 
 /* Modal */
