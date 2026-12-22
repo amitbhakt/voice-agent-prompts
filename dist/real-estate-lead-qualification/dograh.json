@@ -27,6 +27,7 @@
           "greeting_type": "text",
           "greeting": "Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?",
           "allow_greeting_interrupt": true,
+          "allow_interrupt": true,
           "add_global_prompt": true,
           "prompt": "Greet the caller warmly and open the conversation: Hi {{lead_name}}, this is {{agent_name}} calling from {{brokerage_name}} about your inquiry on {{project_name}}. Do you have two quick minutes?"
         }
@@ -42,6 +43,7 @@
           "name": "Qualify Buyer Interest",
           "prompt": "Confirm they remember inquiring about {{project_name}}, then naturally learn three things without reading a checklist: their rough budget, what type of home or area they prefer, and when they hope to decide.\n\nIf they sound genuinely interested, transition to scheduling a quick site visit or a call with a senior advisor.",
           "add_global_prompt": true,
+          "allow_interrupt": true,
           "extraction_enabled": true,
           "extraction_variables": [
             {
@@ -78,6 +80,7 @@
           "name": "Schedule Site Visit or Callback",
           "prompt": "Offer a quick site visit or a short callback with a property advisor, whichever feels easier for {{lead_name}}. Ask for a specific day and time window, repeat it back to confirm, and call `schedule_visit`.",
           "add_global_prompt": true,
+          "allow_interrupt": true,
           "extraction_enabled": true,
           "extraction_variables": [
             {

@@ -27,6 +27,7 @@
           "greeting_type": "text",
           "greeting": "Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?",
           "allow_greeting_interrupt": true,
+          "allow_interrupt": true,
           "add_global_prompt": true,
           "prompt": "Greet the caller warmly and open the conversation: Namaste, {{brand_name}} support mein aapka swagat hai! Aapko apne order mein kis tarah help kar sakta hoon?"
         }
@@ -42,6 +43,7 @@
           "name": "Identify Order & Resolve",
           "prompt": "Ask for the caller's order ID if they have not shared it yet, and confirm it back once if it sounds unclear.\n\nUse `get_order_status` before quoting any delivery status or date. Never guess tracking updates.\n\nIf the item arrived damaged, is missing, or is delayed past the promised date, apologize warmly and raise a ticket using `create_support_ticket`, then tell the caller the team will follow up shortly.",
           "add_global_prompt": true,
+          "allow_interrupt": true,
           "extraction_enabled": true,
           "extraction_variables": [
             {

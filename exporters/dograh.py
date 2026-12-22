@@ -14,6 +14,8 @@ def export_dograh(agent: LoadedAgent) -> dict[str, Any]:
     """Generate a Dograh `{ name, workflow_definition }` JSON payload."""
     nodes: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
+    # Dograh mutes the caller while the agent speaks unless each step opts in.
+    barge_in = bool(agent.voice_guidelines.get("barge_in_friendly", True))
     node_id_map: dict[str, str] = {}
 
     y_cursor = 40
@@ -41,9 +43,8 @@ def export_dograh(agent: LoadedAgent) -> dict[str, Any]:
                 "is_start": True,
                 "greeting_type": "text",
                 "greeting": agent.opening_line,
-                "allow_greeting_interrupt": bool(
-                    agent.voice_guidelines.get("barge_in_friendly", True)
-                ),
+                "allow_greeting_interrupt": barge_in,
+                "allow_interrupt": barge_in,
                 "add_global_prompt": bool(agent.global_prompt_text),
                 "prompt": f"Greet the caller warmly and open the conversation: {agent.opening_line}",
             },
@@ -60,6 +61,8 @@ def export_dograh(agent: LoadedAgent) -> dict[str, Any]:
             "prompt": node.prompt_text,
             "add_global_prompt": bool(agent.global_prompt_text),
         }
+        if not is_end:
+            data["allow_interrupt"] = barge_in
         if not is_end and node.extract:
             data["extraction_enabled"] = True
             data["extraction_variables"] = [

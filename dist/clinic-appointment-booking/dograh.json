@@ -27,6 +27,7 @@
           "greeting_type": "text",
           "greeting": "Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?",
           "allow_greeting_interrupt": true,
+          "allow_interrupt": true,
           "add_global_prompt": true,
           "prompt": "Greet the caller warmly and open the conversation: Thanks for calling {{clinic_name}}! Are you looking to book an appointment, reschedule, or ask a quick question?"
         }
@@ -41,7 +42,8 @@
         "data": {
           "name": "Understand Need & Find Slot",
           "prompt": "Find out whether the caller wants to book a new visit, reschedule, or ask a basic clinic question.\n\nFor booking or rescheduling, ask briefly what the visit is for and which day works best. Use `check_availability` before offering slots, and give at most two options at a time so it is easy to hear on a phone call.\n\nOnce the caller picks a slot, ask for their full name and call `book_appointment` only after they confirm the slot.",
-          "add_global_prompt": true
+          "add_global_prompt": true,
+          "allow_interrupt": true
         }
       },
       {
@@ -55,6 +57,7 @@
           "name": "Confirm & Wrap Up",
           "prompt": "Read back the appointment clearly: patient name, day, date, time, and reason for the visit. Ask if everything sounds right or if they need anything else before wrapping up.",
           "add_global_prompt": true,
+          "allow_interrupt": true,
           "extraction_enabled": true,
           "extraction_variables": [
             {

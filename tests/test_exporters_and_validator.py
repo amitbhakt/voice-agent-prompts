@@ -138,3 +138,14 @@ def test_build_site_versions_script_and_style_links(tmp_path):
     html = (out / "index.html").read_text(encoding="utf-8")
     assert re.search(r'src="app\.js\?v=[0-9a-f]{10}"', html)
     assert re.search(r'href="styles\.css\?v=[0-9a-f]{10}"', html)
+
+
+def test_dograh_export_lets_callers_interrupt_every_reply():
+    """Dograh mutes the caller during replies unless each speaking step opts in."""
+    agent = load_agent(discover_agents(AGENTS_DIR)[0])
+    for friendly in (True, False):
+        agent.voice_guidelines["barge_in_friendly"] = friendly
+        nodes = export_dograh(agent)["workflow_definition"]["nodes"]
+        speaking = [n for n in nodes if n["type"] in ("startCall", "agentNode")]
+        assert speaking
+        assert all(n["data"]["allow_interrupt"] is friendly for n in speaking)
