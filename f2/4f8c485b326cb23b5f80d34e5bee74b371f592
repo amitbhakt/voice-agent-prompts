@@ -1,0 +1,379 @@
+dist/electrician-job-intake-triage/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/gig-worker-courier-onboarding/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/product-safety-recall-notice-es/dograh.json
+  ai_agent 18,33-34
+dist/interview-shift-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/ecommerce-order-status-returns-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mock-sales-discovery-roleplay/dograh.json
+  ai_agent 18,33-34
+dist/electrician-job-intake-triage-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/cleaning-pest-gardening-bookings-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-quote-intake-outbound/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/clinic-new-patient-intake-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/internal-it-helpdesk-intake/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/law-firm-new-client-intake-de/dograh.json
+  ai_agent 18,33-34
+dist/law-firm-new-client-intake-fr/dograh.json
+  ai_agent 18,33-34
+dist/mock-sales-discovery-roleplay-es/dograh.json
+  ai_agent 18,33-34
+dist/parcel-redelivery-inbound/dograh.json
+  ai_agent 18,33-34
+dist/appliance-warranty-repair-booking-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/b2b-inbound-order-line/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-bill-tariff-queries-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hotel-booking-enquiries-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/plumbing-job-intake-triage-it/dograh.json
+  ai_agent 18,33-34
+dist/after-hours-small-business-receptionist-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hotel-booking-enquiries-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/event-ticket-holder-info-line/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/real-estate-valuation-booking-it/dograh.json
+  ai_agent 18,33-34
+dist/outage-service-disruption-alerts-it/dograh.json
+  ai_agent 18,33-34
+dist/gym-trial-followup-reactivation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/restaurant-reservation-line-it/dograh.json
+  ai_agent 18,33-34
+dist/hotel-booking-enquiries/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/results-ready-call-no-results/dograh.json
+  ai_agent 18,33-34
+dist/event-webinar-registration-followup/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/saas-demo-lead-qualification/dograh.json
+  ai_agent 18,33-34
+exporters/dograh.py
+  ai_agent 17-18,46-47,64-65
+dist/hotel-pre-arrival-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/store-hours-stock-click-collect/dograh.json
+  ai_agent 18,33-34
+dist/subscription-renewal-failed-payment/dograh.json
+  ai_agent 18,33-34
+dist/angry-customer-deescalation-roleplay-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/clinic-appointment-booking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 30,45-46,60
+dist/logistics-driver-checkin-eta/dograh.json
+  ai_agent 18,33-34
+dist/energy-utility-meter-reading-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-claim-status-line/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/blood-donation-appointment-reminder/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/ecommerce-order-status-returns-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-bill-tariff-queries/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mortgage-loan-pre-qualification/dograh.json
+  ai_agent 18,33-34
+dist/veterinary-clinic-appointment-line/dograh.json
+  ai_agent 18,33-34
+dist/hvac-boiler-service-reminder-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/back-in-stock-preorder-ready/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/wellbeing-checkin-older-isolated-es/dograh.json
+  ai_agent 18,33-34
+dist/home-care-visit-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/local-council-municipal-services-es/dograh.json
+  ai_agent 18,33-34
+dist/real-estate-valuation-booking-de/dograh.json
+  ai_agent 18,33-34
+dist/gym-trial-followup-reactivation-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/language-practice-customer-roleplay-es/dograh.json
+  ai_agent 18,33-34
+dist/cleaning-pest-gardening-bookings-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/employment-reference-check/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-bill-tariff-queries-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-bill-tariff-queries-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hvac-boiler-service-reminder-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/waitlist-fill-cancelled-slot/dograh.json
+  ai_agent 18,33-34
+dist/cold-call-gatekeeper-roleplay/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/bank-branch-appointment-booking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/garage-service-inspection-reminder-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hotel-booking-enquiries-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/cleaning-pest-gardening-bookings-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-claim-fnol-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/law-firm-new-client-intake-it/dograh.json
+  ai_agent 18,33-34
+dist/staff-absence-reporting-line-es/dograh.json
+  ai_agent 18,33-34
+dist/university-admissions-followup/dograh.json
+  ai_agent 18,33-34
+dist/bank-suspicious-transaction-check-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-meter-reading-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/b2b-reorder-call/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-meter-reading-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mock-job-interview-roleplay-it/dograh.json
+  ai_agent 18,33-34
+dist/insurance-claim-fnol-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/compliance-check-call-roleplay-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mock-support-call-roleplay-es/dograh.json
+  ai_agent 18,33-34
+dist/delivery-service-visit-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/car-dealership-test-drive-booking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/clinical-trial-enquiry-prescreening/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/onboarding-welcome-activation/dograh.json
+  ai_agent 18,33-34
+dist/compliance-check-call-roleplay-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/flight-trip-disruption-rebooking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hvac-boiler-service-reminder-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/b2b-invoice-chase/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-renewal-reminder/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-meter-reading/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/clinic-new-patient-intake-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-claim-fnol-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/exit-interview/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/home-care-missed-visit-line/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/ecommerce-order-status-returns-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/objection-handling-drill-roleplay/dograh.json
+  ai_agent 18,33-34
+dist/car-dealership-test-drive-enquiry/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/post-discharge-followup-check-es/dograh.json
+  ai_agent 18,33-34
+dist/electrician-job-intake-triage-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-quote-intake-inbound/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mystery-shopper-call/dograh.json
+  ai_agent 18,33-34
+dist/bank-suspicious-transaction-check/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/b2b-invoice-chase-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/collections-empathy-roleplay-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/dental-checkup-hygiene-recall/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/driving-school-lesson-booking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/cold-call-gatekeeper-roleplay-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/trades-quote-followup-de/dograh.json
+  ai_agent 18,33-34
+dist/delivery-service-visit-rescheduling/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-policy-change-requests/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/clinic-new-patient-intake/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/doctor-appointment-booking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/compliance-check-call-roleplay/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/ecommerce-order-status-returns-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hotel-guest-services-line/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hinglish-order-support/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 30,46
+dist/logistics-driver-checkin-eta-es/dograh.json
+  ai_agent 18,33-34
+dist/accountant-tax-document-reminder/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/clinic-new-patient-intake-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/unreturned-equipment-recovery/dograh.json
+  ai_agent 18,33-34
+dist/after-hours-small-business-receptionist/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/ecommerce-order-status-returns/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/after-hours-small-business-receptionist-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/bank-suspicious-transaction-check-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/energy-utility-meter-reading-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/parcel-redelivery-outbound/dograh.json
+  ai_agent 18,33-34
+dist/energy-utility-bill-tariff-queries-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/high-value-cod-order-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-claim-fnol/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/plumbing-job-intake-triage-es/dograh.json
+  ai_agent 18,33-34
+dist/restaurant-reservation-line-de/dograh.json
+  ai_agent 18,33-34
+dist/objection-handling-drill-roleplay-es/dograh.json
+  ai_agent 18,33-34
+dist/abandoned-cart-application-followup/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/churned-customer-winback/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/after-hours-small-business-receptionist-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/appliance-warranty-repair-booking/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/angry-customer-deescalation-roleplay-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/after-hours-small-business-receptionist-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hvac-boiler-service-reminder-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hotel-pre-arrival-confirmation-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/locksmith-roadside-urgent-dispatch-es/dograh.json
+  ai_agent 18,33-34
+dist/clinical-trial-volunteer-prescreening/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/angry-customer-deescalation-roleplay/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/bank-suspicious-transaction-check-fr/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/cleaning-pest-gardening-bookings-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/employment-reference-check-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/electrician-job-intake-triage-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hvac-boiler-service-reminder/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/b2b-sales-meeting-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+tests/test_exporters_and_validator.py
+  ai_agent 145
+dist/clinic-insurer-eligibility-check/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/hotel-pre-arrival-confirmation-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mystery-shopper-call-it/dograh.json
+  ai_agent 18,33-34
+dist/objection-handling-drill-roleplay-it/dograh.json
+  ai_agent 18,33-34
+dist/customer-upsell-plan-upgrade/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/mystery-shopper-call-es/dograh.json
+  ai_agent 18,33-34
+dist/online-learner-not-started-followup/dograh.json
+  ai_agent 18,33-34
+dist/cleaning-pest-gardening-bookings/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/cold-call-gatekeeper-roleplay-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/event-venue-wedding-enquiry-intake/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/pharmacy-prescription-ready-notice/dograh.json
+  ai_agent 18,33-34
+dist/prescription-refill-request-line-es/dograh.json
+  ai_agent 18,33-34
+dist/car-rental-pickup-confirmation/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/restaurant-reservation-line-es/dograh.json
+  ai_agent 18,33-34
+dist/clinic-new-patient-intake-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/property-management-maintenance-line-it/dograh.json
+  ai_agent 18,33-34
+dist/angry-customer-deescalation-roleplay-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/fixed-rate-mortgage-ending-reminder/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/telecom-contract-renewal/dograh.json
+  ai_agent 18,33-34
+dist/market-research-voc-interview/dograh.json
+  ai_agent 18,33-34
+dist/trades-quote-followup/dograh.json
+  ai_agent 18,33-34
+dist/school-absence-reporting-line-es/dograh.json
+  ai_agent 18,33-34
+dist/angry-customer-deescalation-roleplay-de/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/collections-empathy-roleplay-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/garage-service-inspection-reminder/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/plumbing-job-intake-triage/dograh.json
+  ai_agent 18,33-34
+dist/internal-it-helpdesk-intake-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/real-estate-valuation-booking/dograh.json
+  ai_agent 18,33-34
+dist/collections-empathy-roleplay/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/bank-suspicious-transaction-check-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/electrician-job-intake-triage-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/school-absence-reporting-line/dograh.json
+  ai_agent 18,33-34
+dist/hotel-booking-enquiries-it/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-renewal-queries/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+dist/insurance-claim-fnol-es/dograh.json
+  s_7aff49a6e9f7df::t_fa5f6816d34523 18,33-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "f24f8c485b326cb23b5f80d34e5bee74b371f592",
+  "prompts": {},
+  "sessions": {
+    "s_7aff49a6e9f7df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cb9deac-b35f-4667-88cd-fc7b77ccb007",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Amit Bhakt <yashubhakt@gmail.com>"
+    }
+  }
+}
